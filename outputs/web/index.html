@@ -47,6 +47,9 @@
 <link rel="stylesheet" href="styles/v36m70a.css?v=36.0.26310.1203">
 <link rel="stylesheet" href="styles/v36b1.css?v=36.0.26310.1203">
 <link rel="stylesheet" href="styles/vsplit.css?v=36.0.26310.1203">
+<link rel="stylesheet" href="styles/dev2410.css?v=36.0.26310.1203">
+<link rel="stylesheet" href="styles/dev3104.css?v=36.0.26310.1203">
+<link rel="stylesheet" href="styles/merge.css?v=36.0.26310.1203">
 </head>
 <body>
 <body>
@@ -729,6 +732,29 @@
       <span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>
     </div>
     <div class="dialog__body">
+<!-- ===== Merged Tester ===== -->
+      <h1 class="dlg-h" data-i18n="wn_merge_title">Tester 合并版有什么新功能</h1>
+      <p class="dlg-sub" data-i18n="wn_desc_merge">Beta Stable、Dev Feature Update 与 Tester 已合并为公开的 Windows Simulator Tester。</p>
+      <div class="wn-group" data-i18n="wn_v_merge">MERGED TESTER</div>
+      <div class="wn-item"><b data-i18n="wn_merge_channels">三通道合并</b><span data-i18n="wn_merge_channels_d">保留 Beta 26300.1234、Dev 26320.3104 与 Tester 26310.1203 的版本记录。</span></div>
+      <div class="wn-item"><b data-i18n="wn_merge_features">能力完整继承</b><span data-i18n="wn_merge_features_d">真实文件、USB/CD、真实截屏、Base64、模拟浏览器与功能更新中心全部并入 Tester。</span></div>
+      <div class="wn-item"><b data-i18n="wn_merge_public">公开仓库</b><span data-i18n="wn_merge_public_d">Windows-Simulator-Tester 已设为公开仓库。</span></div>
+      
+<!-- ===== Dev 26320.3104 Feature Update ===== -->
+      <h1 class="dlg-h" data-i18n="wn3104_title">Dev 26320.3104 Feature Update 有什么新功能</h1>
+      <p class="dlg-sub" data-i18n="wn_desc3104">功能更新中心、真实能力状态总览、推送信息与预览开关。</p>
+      <div class="wn-group" data-i18n="wn_v3104">FEATURE UPDATE</div>
+      <div class="wn-item"><b data-i18n="wn3104_hub">功能更新中心</b><span data-i18n="wn3104_hub_d">集中查看真实文件、USB/CD、截屏、Base64 与网页能力的发布状态。</span></div>
+      <div class="wn-item"><b data-i18n="wn3104_rollout">推送信息</b><span data-i18n="wn3104_rollout_d">展示 Dev 通道、完整版本号与功能预览开关。</span></div>
+      
+<!-- ===== Dev 26320.2410 ===== -->
+      <h1 class="dlg-h" data-i18n="wn_dev_title">Dev 26320.2410 有什么新功能</h1>
+      <p class="dlg-sub" data-i18n="wn_desc_dev">真实文件、USB/CD 卷读取、真实截屏、Base64 解码，以及模拟浏览器中打开部分网页。</p>
+      <div class="wn-group" data-i18n="wn_v_dev">REAL CAPABILITIES</div>
+      <div class="wn-item"><b data-i18n="wn_dev_files">真实文件与外部卷</b><span data-i18n="wn_dev_files_d">可打开本机文件、拖拽导入、另存文件；选择 USB/CD 挂载目录读取卷内文件，并支持 WebUSB 设备枚举。</span></div>
+      <div class="wn-item"><b data-i18n="wn_dev_tools">截图与 Base64</b><span data-i18n="wn_dev_tools_d">截屏工具使用浏览器屏幕捕获，支持区域选择与复制；Base64 支持文本、文件互转。</span></div>
+      <div class="wn-item"><b data-i18n="wn_dev_web">模拟浏览器</b><span data-i18n="wn_dev_web_d">Edge 模拟浏览器可在白名单中打开部分真实网页，被拦截的站点提供外部打开链接。</span></div>
+      
 <!-- ===== Windows Simulator Tester Beta 26310.1203 ===== -->
       <h1 class="dlg-h" data-i18n="wn_split_title">Windows Simulator Tester 26310.1203 有什么新功能</h1>
       <p class="dlg-sub" data-i18n="wn_desc_split">项目拆分完成：Windows Simulator Tester 独立运行于 Tester 通道，版本 36.0.26310.1203。</p>
@@ -1829,6 +1855,11 @@
       <div class="sm-app" data-open="camera"><span class="i14 t-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#v14-camera"/></svg></span><span data-i18n="app_camera">相机</span></div>
       <div class="sm-app" data-open="mail"><span class="i14 t-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#v14-mail"/></svg></span><span data-i18n="app_mail">邮件</span></div>
       <div class="sm-app" data-open="weather"><span class="i14 t-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#v14-weather"/></svg></span><span data-i18n="app_weather">天气</span></div>
+      <div class="sm-app" data-open="mergehub"><span class="i14 t-pink"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#e3008c"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">MERGE</text></svg></span><span data-i18n="app_mergehub">合并中心</span></div>
+      <div class="sm-app" data-open="featurehub"><span class="i14 t-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0067c0"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">FEAT</text></svg></span><span data-i18n="app_featurehub">功能更新</span></div>
+      <div class="sm-app" data-open="realfile"><span class="i14 t-green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0f9d58"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">FILE</text></svg></span><span data-i18n="app_realfile">真实文件</span></div>
+      <div class="sm-app" data-open="removable"><span class="i14 t-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#f0a500"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">USB</text></svg></span><span data-i18n="app_removable">USB / CD</span></div>
+      <div class="sm-app" data-open="base64"><span class="i14 t-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#8b5cf6"/><text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">B64</text></svg></span><span data-i18n="app_base64">Base64</span></div>
       <div class="sm-app" data-open="buildinfo"><span class="i14 t-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0067c0"/><text x="12" y="16" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">INFO</text></svg></span><span data-i18n="app_buildinfo">Windows Simulator Tester</span></div>
       <div class="sm-app" data-open="betacenter"><span class="i14 t-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0067c0"/><text x="12" y="16" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">B1</text></svg></span><span data-i18n="app_betacenter">Beta 中心</span></div>
       <div class="sm-app" data-open="feedback"><span class="i14 t-green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#0f9d58"/><text x="12" y="16" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">FB</text></svg></span><span data-i18n="app_feedback">反馈中心</span></div>
@@ -1937,7 +1968,7 @@
 
   <div class="toast-win" id="welcomeToast">
     <svg width="30" height="30" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#0067c0"/><g fill="#fff"><rect x="8" y="8" width="7" height="7" rx="1"/><rect x="17" y="8" width="7" height="7" rx="1"/><rect x="8" y="17" width="7" height="7" rx="1"/><rect x="17" y="17" width="7" height="7" rx="1"/></g></svg>
-    <div><div class="t" data-i18n="welcome_title">欢迎使用 Windows 11</div><div class="d" data-i18n="welcome_body_vsplit">项目拆分完成：Windows Simulator Tester 独立运行于 Tester 通道，版本 36.0.26310.1203。</div></div>
+    <div><div class="t" data-i18n="welcome_title">欢迎使用 Windows 11</div><div class="d" data-i18n="welcome_body_merge">安装已完成。Beta、Dev、Tester 已合并为 Windows Simulator Tester 26310.1203。</div></div>
   </div>
 
   <div class="taskbar">

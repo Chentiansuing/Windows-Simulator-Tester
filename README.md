@@ -1,3 +1,7 @@
+## Merged build
+
+Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.1203). The repository is public.
+
 ## Project identity
 
 - **Product:** Windows Simulator Tester

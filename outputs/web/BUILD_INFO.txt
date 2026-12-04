@@ -1,0 +1,4 @@
+Windows Simulator Tester
+Channel: Beta
+Version: 36.0.26310.1203
+Repository: Windows-Simulator-Tester

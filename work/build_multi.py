@@ -1,0 +1,1209 @@
+"""把工程拆成"带外部依赖"的多文件 Web 工程（v9.0，单文件版已放弃）。
+
+产出 outputs/web/：
+  index.html                 仅结构 + <link>/<script src> 引用
+  styles/app.css             基础样式
+  styles/windows.css         窗口管理 + 语言切换样式
+  locales/index.json         语言清单（驱动顶部语言按钮）
+  locales/zh-CN.json         语言包（fetch 加载，5 种语言）
+  locales/zh-TW.json
+  locales/en-US.json
+  locales/ja-JP.json
+  locales/ko-KR.json
+  scripts/i18n.js            清单 + 语言包异步加载器（依赖 fetch → 必须 http）
+  scripts/app.js             主逻辑（依赖 i18n.ready）
+  serve.py                   本地服务器 + /api/save /api/list /api/load（写入系统 Temp）
+  package.json               显式声明 serve 依赖
+  启动（需本地服务器）.bat
+"""
+import json, pathlib, re, runpy, shutil, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PARTS = ROOT / "work" / "parts"
+OUT = ROOT / "outputs" / "web"
+VERSION = "36.0.26310.1203"
+
+sys.path.insert(0, str(ROOT / "work"))
+from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
+from extra_v3 import EXTRA_V3  # noqa: E402
+from extra_v4 import EXTRA_V4  # noqa: E402
+from extra_v5 import EXTRA_V5  # noqa: E402
+from extra_v6 import EXTRA_V6  # noqa: E402
+from extra_v7 import EXTRA_V7  # noqa: E402
+from extra_v8 import EXTRA_V8  # noqa: E402
+from extra_v81 import EXTRA_V81  # noqa: E402
+from extra_v9 import EXTRA_V9  # noqa: E402
+from extra_v10 import EXTRA_V10  # noqa: E402
+from extra_v11 import EXTRA_V11  # noqa: E402
+from extra_v12 import EXTRA_V12  # noqa: E402
+from extra_v13 import EXTRA_V13  # noqa: E402
+from extra_v14 import EXTRA_V14  # noqa: E402
+from extra_v15 import EXTRA_V15  # noqa: E402
+from extra_v15_1 import EXTRA_V151  # noqa: E402
+from extra_v16 import EXTRA_V16  # noqa: E402
+from extra_v17 import EXTRA_V17  # noqa: E402
+from extra_v18 import EXTRA_V18  # noqa: E402
+from extra_v19 import EXTRA_V19  # noqa: E402
+from extra_v20 import EXTRA_V20  # noqa: E402
+from extra_v201 import EXTRA_V201  # noqa: E402
+from extra_v21 import EXTRA_V21  # noqa: E402
+from extra_cam import EXTRA_CAM  # noqa: E402
+
+for _code in LANG_ORDER:
+    # v28.1：新增语言只存在于部分旧补丁中，缺失时安全跳过；最终由 add_locales_extended.py 完整补齐。
+    LANG_JSON[_code].update(EXTRA_V3.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V4.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V5.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V6.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V7.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V8.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V81.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V9.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V10.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V11.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V12.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V13.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V14.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V15.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V151.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V16.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V17.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V18.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V19.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V20.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V201.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_V21.get(_code, {}))
+    LANG_JSON[_code].update(EXTRA_CAM.get(_code, {}))
+
+# 新增语言在旧补丁中没有条目，更新完基线后重新复制，保持键数完全一致。
+for _ext, _base in [('en-GB', 'en-US'), ('fr-FR', 'en-US'), ('de-DE', 'en-US'),
+                    ('es-ES', 'en-US'), ('pt-BR', 'en-US'), ('zh-HK', 'zh-TW')]:
+    LANG_JSON[_ext] = dict(LANG_JSON[_base])
+
+assert all(len(v) == len(LANG_JSON[LANG_ORDER[0]]) for v in LANG_JSON.values()), "语言包键数不一致"
+
+# ---------- 1. 切 CSS ----------
+head = (PARTS / "01_head.html").read_text(encoding="utf-8")
+css2 = (PARTS / "02_css2.html").read_text(encoding="utf-8")
+
+base_css = head.split("<style>", 1)[1]
+assert "</style>" not in base_css, "01_head.html 有多余的 </style>"
+marker = "/* ============ 窗口管理 ============ */"
+assert marker in css2, "找不到窗口管理 CSS 分界标记"
+pre, win_css = css2.split(marker, 1)
+win_css = marker + win_css
+win_css = win_css.rsplit("</style>", 1)[0]
+base_css += "\n" + pre
+
+# ---------- 1.1 读取 v14 重写层（独立样式表 + 图标精灵 + 引擎脚本） ----------
+v14_css = (PARTS / "07_v14.css").read_text(encoding="utf-8")
+v14_body = (PARTS / "07_v14_body.html").read_text(encoding="utf-8")
+v14_js = (PARTS / "07_v14.js").read_text(encoding="utf-8").strip()
+
+v15_css = (PARTS / "08_v15.css").read_text(encoding="utf-8")
+v15_body = (PARTS / "08_v15_body.html").read_text(encoding="utf-8")
+v15_js = (PARTS / "08_v15.js").read_text(encoding="utf-8").strip()
+
+v16_css = (PARTS / "09_v16.css").read_text(encoding="utf-8")
+v16_body = (PARTS / "09_v16_body.html").read_text(encoding="utf-8")
+v16_js = (PARTS / "09_v16.js").read_text(encoding="utf-8").strip()
+
+v17_css = (PARTS / "10_v17.css").read_text(encoding="utf-8")
+v17_body = (PARTS / "10_v17_body.html").read_text(encoding="utf-8")
+v17_js = (PARTS / "10_v17.js").read_text(encoding="utf-8").strip()
+
+v18_css = (PARTS / "11_v18.css").read_text(encoding="utf-8")
+v18_body = (PARTS / "11_v18_body.html").read_text(encoding="utf-8")
+v18_js = (PARTS / "11_v18.js").read_text(encoding="utf-8").strip()
+
+v19_css = (PARTS / "12_v19.css").read_text(encoding="utf-8")
+v19_body = (PARTS / "12_v19_body.html").read_text(encoding="utf-8")
+v19_js = (PARTS / "12_v19.js").read_text(encoding="utf-8").strip()
+
+v20_css = (PARTS / "13_v20.css").read_text(encoding="utf-8")
+v20_body = (PARTS / "13_v20_body.html").read_text(encoding="utf-8")
+v20_js = (PARTS / "13_v20.js").read_text(encoding="utf-8").strip()
+
+v201_css = (PARTS / "14_v201.css").read_text(encoding="utf-8")
+v201_js = (PARTS / "14_v201.js").read_text(encoding="utf-8").strip()
+
+v21_css = (PARTS / "15_v21.css").read_text(encoding="utf-8")
+v21_js = (PARTS / "15_v21.js").read_text(encoding="utf-8").strip()
+
+v22_css = (PARTS / "15_v22.css").read_text(encoding="utf-8")
+v22_js = (ROOT / "work" / "extra_v22_web.js").read_text(encoding="utf-8").strip()
+v22_wn = (PARTS / "15_v22_whatsnew.html").read_text(encoding="utf-8")
+v22_tiles = (PARTS / "15_v22_tiles.html").read_text(encoding="utf-8")
+
+v23_css = (PARTS / "16_v23.css").read_text(encoding="utf-8")
+v23_js = (ROOT / "work" / "extra_v23_web.js").read_text(encoding="utf-8").strip()
+v23_wn = (PARTS / "16_v23_whatsnew.html").read_text(encoding="utf-8")
+v23_tiles = (PARTS / "16_v23_tiles.html").read_text(encoding="utf-8")
+
+v231_css = (PARTS / "17_v231.css").read_text(encoding="utf-8")
+v231_js = (ROOT / "work" / "extra_v231_web.js").read_text(encoding="utf-8").strip()
+v231_wn = (PARTS / "17_v231_whatsnew.html").read_text(encoding="utf-8")
+
+v24_wn = (PARTS / "18_v24_whatsnew.html").read_text(encoding="utf-8")
+
+v25_css = (PARTS / "19_v25.css").read_text(encoding="utf-8")
+v25_js = (ROOT / "work" / "extra_v25_web.js").read_text(encoding="utf-8").strip()
+v25_wn = (PARTS / "19_v25_whatsnew.html").read_text(encoding="utf-8")
+
+v26_css = (PARTS / "20_v26.css").read_text(encoding="utf-8")
+v26_wn = (PARTS / "20_v26_whatsnew.html").read_text(encoding="utf-8")
+
+v261_css = (PARTS / "21_v261.css").read_text(encoding="utf-8")
+v261_wn = (PARTS / "21_v261_whatsnew.html").read_text(encoding="utf-8")
+
+v27_css = (PARTS / "22_v27.css").read_text(encoding="utf-8")
+v27_js = (ROOT / "work" / "extra_v27_web.js").read_text(encoding="utf-8").strip()
+v27_wn = (PARTS / "22_v27_whatsnew.html").read_text(encoding="utf-8")
+v27_tiles = (PARTS / "22_v27_tiles.html").read_text(encoding="utf-8")
+
+v28_css = (PARTS / "23_v28.css").read_text(encoding="utf-8")
+v28_js = (ROOT / "work" / "extra_v28_web.js").read_text(encoding="utf-8").strip()
+v28_wn = (PARTS / "23_v28_whatsnew.html").read_text(encoding="utf-8")
+v28_tiles = (PARTS / "23_v28_tiles.html").read_text(encoding="utf-8")
+
+v281_wn = (PARTS / "24_v281_whatsnew.html").read_text(encoding="utf-8")
+
+v29_css = (PARTS / "25_v29.css").read_text(encoding="utf-8")
+v29_js = (ROOT / "work" / "extra_v29_web.js").read_text(encoding="utf-8").strip()
+v29_wn = (PARTS / "25_v29_whatsnew.html").read_text(encoding="utf-8")
+v29_tiles = (PARTS / "25_v29_tiles.html").read_text(encoding="utf-8")
+
+v30_css = (PARTS / "26_v30.css").read_text(encoding="utf-8")
+v30_js = (ROOT / "work" / "extra_v30_web.js").read_text(encoding="utf-8").strip()
+v30_wn = (PARTS / "26_v30_whatsnew.html").read_text(encoding="utf-8")
+v30_tiles = (PARTS / "26_v30_tiles.html").read_text(encoding="utf-8")
+
+v31_css = (PARTS / "27_v31.css").read_text(encoding="utf-8")
+v31_js = (ROOT / "work" / "extra_v31_web.js").read_text(encoding="utf-8").strip()
+v31_wn = (PARTS / "27_v31_whatsnew.html").read_text(encoding="utf-8")
+v31_tiles = (PARTS / "27_v31_tiles.html").read_text(encoding="utf-8")
+
+v311_wn = (PARTS / "28_v311_whatsnew.html").read_text(encoding="utf-8")
+
+v312_css = (PARTS / "28_v312.css").read_text(encoding="utf-8")
+v312_wn = (PARTS / "29_v312_whatsnew.html").read_text(encoding="utf-8")
+
+v32_css = (PARTS / "29_v32.css").read_text(encoding="utf-8")
+v32_js = (ROOT / "work" / "extra_v32_web.js").read_text(encoding="utf-8").strip()
+v32_wn = (PARTS / "29_v32_whatsnew.html").read_text(encoding="utf-8")
+v32_tiles = (PARTS / "29_v32_tiles.html").read_text(encoding="utf-8")
+
+v33_css = (PARTS / "30_v33.css").read_text(encoding="utf-8")
+v33_js = (ROOT / "work" / "extra_v33_web.js").read_text(encoding="utf-8").strip()
+v33_wn = (PARTS / "30_v33_whatsnew.html").read_text(encoding="utf-8")
+
+v34b1_css = (PARTS / "34_v34b1.css").read_text(encoding="utf-8")
+v34b1_js = (ROOT / "work" / "extra_v34b1_web.js").read_text(encoding="utf-8").strip()
+v34b1_wn = (PARTS / "34_v34b1_whatsnew.html").read_text(encoding="utf-8")
+v34b1_tiles = (PARTS / "34_v34b1_tiles.html").read_text(encoding="utf-8")
+
+v34b2_css = (PARTS / "35_v34b2.css").read_text(encoding="utf-8")
+v34b2_js = (ROOT / "work" / "extra_v34b2_web.js").read_text(encoding="utf-8").strip()
+v34b2_wn = (PARTS / "35_v34b2_whatsnew.html").read_text(encoding="utf-8")
+
+v34b3_css = (PARTS / "36_v34b3.css").read_text(encoding="utf-8")
+v34b3_js = (ROOT / "work" / "extra_v34b3_web.js").read_text(encoding="utf-8").strip()
+v34b3_wn = (PARTS / "36_v34b3_whatsnew.html").read_text(encoding="utf-8")
+
+v34r_css = (PARTS / "37_v34r.css").read_text(encoding="utf-8")
+v34r_js = (ROOT / "work" / "extra_v34r_web.js").read_text(encoding="utf-8").strip()
+v34r_wn = (PARTS / "37_v34r_whatsnew.html").read_text(encoding="utf-8")
+v34r_tiles = (PARTS / "37_v34r_tiles.html").read_text(encoding="utf-8")
+
+v35_css = (PARTS / "38_v35.css").read_text(encoding="utf-8")
+v35_js = (ROOT / "work" / "extra_v35_web.js").read_text(encoding="utf-8").strip()
+v35_wn = (PARTS / "38_v35_whatsnew.html").read_text(encoding="utf-8")
+v35_tiles = (PARTS / "38_v35_tiles.html").read_text(encoding="utf-8")
+
+v36_css = (PARTS / "39_v36.css").read_text(encoding="utf-8")
+v36_js = (ROOT / "work" / "extra_v36_web.js").read_text(encoding="utf-8").strip()
+v36_wn = (PARTS / "39_v36_whatsnew.html").read_text(encoding="utf-8")
+v36_tiles = (PARTS / "39_v36_tiles.html").read_text(encoding="utf-8")
+
+v36a3_css = (PARTS / "40_v36a3.css").read_text(encoding="utf-8")
+v36a3_js = (ROOT / "work" / "extra_v36a3_web.js").read_text(encoding="utf-8").strip()
+v36a3_wn = (PARTS / "40_v36a3_whatsnew.html").read_text(encoding="utf-8")
+v36a3_tiles = (PARTS / "40_v36a3_tiles.html").read_text(encoding="utf-8")
+
+v36a4_css = (PARTS / "41_v36a4.css").read_text(encoding="utf-8")
+v36a4_js = (ROOT / "work" / "extra_v36a4_web.js").read_text(encoding="utf-8").strip()
+v36a4_wn = (PARTS / "41_v36a4_whatsnew.html").read_text(encoding="utf-8")
+v36a4_tiles = (PARTS / "41_v36a4_tiles.html").read_text(encoding="utf-8")
+
+v36a5_css = (PARTS / "42_v36a5.css").read_text(encoding="utf-8")
+v36a5_js = (ROOT / "work" / "extra_v36a5_web.js").read_text(encoding="utf-8").strip()
+v36a5_wn = (PARTS / "42_v36a5_whatsnew.html").read_text(encoding="utf-8")
+v36a5_tiles = (PARTS / "42_v36a5_tiles.html").read_text(encoding="utf-8")
+
+v36pb_css = (PARTS / "43_v36pb.css").read_text(encoding="utf-8")
+v36pb_js = (ROOT / "work" / "extra_v36pb_web.js").read_text(encoding="utf-8").strip()
+v36pb_wn = (PARTS / "43_v36pb_whatsnew.html").read_text(encoding="utf-8")
+v36pb_tiles = (PARTS / "43_v36pb_tiles.html").read_text(encoding="utf-8")
+
+v36m1a_css = (PARTS / "44_v36m1a.css").read_text(encoding="utf-8")
+v36m1a_js = (ROOT / "work" / "extra_v36m1a_web.js").read_text(encoding="utf-8").strip()
+v36m1a_wn = (PARTS / "44_v36m1a_whatsnew.html").read_text(encoding="utf-8")
+v36m1a_tiles = (PARTS / "44_v36m1a_tiles.html").read_text(encoding="utf-8")
+
+v36m11a_css = (PARTS / "45_v36m11a.css").read_text(encoding="utf-8")
+v36m11a_js = (ROOT / "work" / "extra_v36m11a_web.js").read_text(encoding="utf-8").strip()
+v36m11a_wn = (PARTS / "45_v36m11a_whatsnew.html").read_text(encoding="utf-8")
+v36m11a_tiles = (PARTS / "45_v36m11a_tiles.html").read_text(encoding="utf-8")
+
+v36m2_css = (PARTS / "46_v36m2.css").read_text(encoding="utf-8")
+v36m2_js = (ROOT / "work" / "extra_v36m2_web.js").read_text(encoding="utf-8").strip()
+v36m2_wn = (PARTS / "46_v36m2_whatsnew.html").read_text(encoding="utf-8")
+v36m2_tiles = (PARTS / "46_v36m2_tiles.html").read_text(encoding="utf-8")
+
+v36m70a_css = (PARTS / "47_v36m70a.css").read_text(encoding="utf-8")
+v36m70a_js = (ROOT / "work" / "extra_v36m70a_web.js").read_text(encoding="utf-8").strip()
+v36m70a_wn = (PARTS / "47_v36m70a_whatsnew.html").read_text(encoding="utf-8")
+v36m70a_tiles = (PARTS / "47_v36m70a_tiles.html").read_text(encoding="utf-8")
+
+v36b1_css = (PARTS / "48_v36b1.css").read_text(encoding="utf-8")
+v36b1_js = (ROOT / "work" / "extra_v36b1_web.js").read_text(encoding="utf-8").strip()
+v36b1_wn = (PARTS / "48_v36b1_whatsnew.html").read_text(encoding="utf-8")
+v36b1_tiles = (PARTS / "48_v36b1_tiles.html").read_text(encoding="utf-8")
+
+vsplit_css = (PARTS / "49_vsplit.css").read_text(encoding="utf-8")
+vsplit_js = (ROOT / "work" / "extra_vsplit_web.js").read_text(encoding="utf-8").strip()
+vsplit_wn = (PARTS / "49_vsplit_whatsnew.html").read_text(encoding="utf-8")
+vsplit_tiles = (PARTS / "49_vsplit_tiles.html").read_text(encoding="utf-8")
+
+# ---------- 2. 拼 body ----------
+body = ""
+for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
+    body += (PARTS / name).read_text(encoding="utf-8") + "\n"
+body += v14_body + "\n"
+body += v15_body + "\n"
+body += v16_body + "\n"
+body += v17_body + "\n"
+body += v18_body + "\n"
+body += v19_body + "\n"
+body += v20_body + "\n"
+
+# v22...v31：新功能页内容、开始菜单磁贴与版本标识
+body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">36.0 26300</span>', 1)
+body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
+                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
+_body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
+assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
+body = body.replace(_body_wn_marker, vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+_body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
+assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
+body = body.replace(_body_tile_marker, vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(
+    'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
+    'data-i18n="welcome_body_vsplit">项目拆分完成：Windows Simulator Tester 独立运行于 Tester 通道，版本 36.0.26310.1203。', 1)
+body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
+                    '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
+
+# ---------- 2.1 给静态文案补 data-i18n ----------
+TAG_RE = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+             "link", "meta", "param", "source", "track", "wbr", "path", "circle",
+             "rect", "line", "polyline", "polygon", "stop", "use"}
+SAFE_TAGS = {"h1", "h2", "h3", "h4", "p", "span", "div", "label", "button",
+             "b", "strong", "td", "th", "li", "a", "small", "em", "option"}
+
+
+def _norm(s):
+    """忽略中英文引号差异后再比对（中文文案里『』与“”混用）。"""
+    for ch in "『』“”\"'「」":
+        s = s.replace(ch, "")
+    return s.strip()
+
+
+def patch_i18n(html, zh):
+    """把纯文本元素按简体中文原文补上 data-i18n，使静态界面也能切语言。"""
+    text2key = {}
+    for k, v in zh.items():
+        if not v or len(v.strip()) < 2 or '{' in v or '<' in v or '&' in v:
+            continue
+        text2key.setdefault(_norm(v), k)
+
+    inserts = []
+    stack = []
+    for m in TAG_RE.finditer(html):
+        closing, tag, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if closing:
+            while stack:
+                t, cstart, ostart, oend = stack.pop()
+                if t != tag:
+                    continue
+                content = html[cstart:m.start()]
+                if '<' not in content and tag in SAFE_TAGS:
+                    key = text2key.get(_norm(content))
+                    if key and 'data-i18n' not in html[ostart:oend]:
+                        inserts.append((oend - 1, f' data-i18n="{key}"'))
+                break
+        elif tag not in VOID_TAGS and not attrs.rstrip().endswith('/'):
+            stack.append((tag, m.end(), m.start(), m.end()))
+
+    for pos, attr in reversed(inserts):
+        html = html[:pos] + attr + html[pos:]
+    return html, len(inserts)
+
+
+body, patched = patch_i18n(body, LANG_JSON["zh-CN"])
+print(f"静态文案补标: {patched} 处")
+
+
+def patch_br_labels(html, zh):
+    """处理「文字<br>文字」这类两行标签（如桌面「重新安装 Windows」）。"""
+    text2key = {}
+    for k, v in zh.items():
+        v = v.strip()
+        if len(v) < 2 or '{' in v or '<' in v or '&' in v:
+            continue
+        text2key.setdefault(_norm(v), k)
+
+    br_re = re.compile(r'<([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>([^<>]*)<br\s*/?>([^<>]*)</\1>')
+    count = 0
+
+    def repl(m):
+        nonlocal count
+        tag, attrs, a, b = m.group(1), m.group(2), m.group(3), m.group(4)
+        if "data-i18n" in attrs:
+            return m.group(0)
+        key = text2key.get(_norm(a + b)) or text2key.get(_norm(a + " " + b))
+        if not key:
+            return m.group(0)
+        count += 1
+        text = (a.strip() + " " + b.strip()) if text2key.get(_norm(a + " " + b)) else (a + b).strip()
+        return f'<{tag}{attrs} data-i18n="{key}">{text}</{tag}>'
+
+    return br_re.sub(repl, html), count
+
+
+body, br_fixed = patch_br_labels(body, LANG_JSON["zh-CN"])
+print(f"换行标签补标: {br_fixed} 处")
+
+
+def wrap_inline_labels(html, zh):
+    """图文混排的元素（图标 + 文本）用 <span data-i18n> 包住尾部文本。"""
+    vals = {}
+    for k, v in zh.items():
+        v = v.strip()
+        if len(v) < 2 or '{' in v or '<' in v or '&' in v:
+            continue
+        vals.setdefault(_norm(v), (v, k))
+    count = 0
+    for v, k in vals.values():
+        pat = re.compile(r'(</span>|</svg>)(\s*)' + re.escape(v) + r'(?=[<\s]|$)')
+        html, n = pat.subn(
+            lambda m: f'{m.group(1)}{m.group(2)}<span data-i18n="{k}">{v}</span>', html)
+        count += n
+    return html, count
+
+
+body, wrapped = wrap_inline_labels(body, LANG_JSON["zh-CN"])
+print(f"图文混排补标: {wrapped} 处")
+
+# ---------- 3. 取主脚本 ----------
+script = (PARTS / "06_script.html").read_text(encoding="utf-8").strip()
+script = script.replace("</body>", "").replace("</html>", "").strip()
+assert script.startswith("<script>") and script.endswith("</script>"), "06_script.html 结构异常"
+app_js = script[len("<script>"):-len("</script>")].strip()
+
+# ---------- 4. 启动段改为等待语言包 ----------
+old_boot = """  loadPrefs();
+  initDisk(); renderDisk(); $('#deviceInput').value = state.deviceName;
+  applyTheme(); _apply();
+  updateVersionBadge();
+  fsList(function () { /* v5.0：预取 Temp 目录文件列表 */ });
+
+  var startId = (location.hash || '').replace('#', '');
+  if (startId && document.getElementById('s-' + startId)) { go(startId); }
+  else { go('boot'); }
+
+  window.__installer = {
+    go: go, state: state,
+    openWindow: function (type, opts) { return AppWindows.open(type, opts); },
+    openApp: openAppType, applyTheme: applyTheme, renderCalendar: renderCalendar,
+    toggleFullscreen: toggleFullscreen, fsList: fsList, savePrefs: savePrefs,
+    openTaskView: openTaskView, createDesktop: createDesktop, switchDesktop: switchDesktop,
+    openSearch: openSearch, toggleWidgets: toggleWidgets,
+    snap: function (id, mode) { return AppWindows.snap(id, mode); }
+  };"""
+new_boot = """  window.__installer = {
+    go: go, state: state,
+    openWindow: function (type, opts) { return AppWindows.open(type, opts); },
+    openApp: openAppType, applyTheme: applyTheme, renderCalendar: renderCalendar,
+    toggleFullscreen: toggleFullscreen, fsList: fsList, savePrefs: savePrefs,
+    openTaskView: openTaskView, createDesktop: createDesktop, switchDesktop: switchDesktop,
+    openSearch: openSearch, toggleWidgets: toggleWidgets,
+    snap: function (id, mode) { return AppWindows.snap(id, mode); }
+  };
+
+  // 依赖：语言包必须先从 locales/*.json 加载完成（需要 http 环境，file:// 下 fetch 会被拦截）
+  function bootApp() {
+    loadPrefs();
+    initDisk();
+    renderDisk();
+    $('#deviceInput').value = state.deviceName;
+    applyTheme();
+    _apply();
+    updateVersionBadge();
+    fsList(function () { /* v5.0：预取 Temp 目录文件列表 */ });
+    var startId = (location.hash || '').replace('#', '');
+    if (startId && document.getElementById('s-' + startId)) { go(startId); }
+    else { go('boot'); }
+  }
+
+  if (window.__i18n && window.__i18n.ready) {
+    window.__i18n.ready.then(bootApp);
+  } else {
+    bootApp();
+  }"""
+assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
+app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.0 26300';", 1)
+app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.0.26310.1203 · '", 1)
+app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
+                        "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + new_boot, 1)
+
+# ---------- 5. 组装各文件 ----------
+OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "styles").mkdir(exist_ok=True)
+(OUT / "scripts").mkdir(exist_ok=True)
+(OUT / "locales").mkdir(exist_ok=True)
+
+# v31.0：生成并复制 Bloom 壁纸资源
+runpy.run_path(str(ROOT / "work" / "generate_wallpapers.py"), run_name="__main__")
+_wall_src = ROOT / "work" / "assets" / "wallpapers"
+_wall_dst = OUT / "assets" / "wallpapers"
+if _wall_dst.exists(): shutil.rmtree(_wall_dst)
+shutil.copytree(_wall_src, _wall_dst)
+
+(OUT / "styles" / "app.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 基础样式（外部依赖） */\n" + base_css, encoding="utf-8")
+
+(OUT / "styles" / "windows.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 窗口管理与语言切换（外部依赖） */\n" + win_css + "\n" + LANG_CSS,
+    encoding="utf-8")
+
+(OUT / "styles" / "v14.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — Fluent 3 视觉与动效重写层 */\n" + v14_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v15.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 系统工具面板 */\n" + v15_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v16.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 邮件 / 日历 / 待办 / 个性化 */\n" + v16_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v17.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — Copilot / 开始推荐 / 右键菜单 2.0 / 贴靠 / 任务视图 2.0 / 托盘 / 启动 */\n" + v17_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v18.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — Windows 更新 / 便笺 / 实时字幕 / 放大镜 / 小组件配置 / 专注会话 / 投影 */\n" + v18_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v19.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 语音输入 / 表情符号 / 颜色滤镜 / 电源和电池 / 系统还原 / 游戏栏 / 手机连接 */\n" + v19_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v20.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 截图工具 / 安全中心 / OneDrive / 地图 / 附近共享 / 移动热点 / 录音机 */\n" + v20_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v201.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 密码 / PIN 登录生效 + 登录选项管理 */\n" + v201_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v21.css").write_text(
+    f"/* Windows 11 Setup Simulator {VERSION} — 真实邮件：SMTP 发送 / 账户配置 / IMAP 收件 */\n" + v21_css,
+    encoding="utf-8")
+
+(OUT / "styles" / "v22.css").write_text(v22_css, encoding="utf-8")
+(OUT / "styles" / "v23.css").write_text(v23_css, encoding="utf-8")
+(OUT / "styles" / "v231.css").write_text(v231_css, encoding="utf-8")
+(OUT / "styles" / "v25.css").write_text(v25_css, encoding="utf-8")
+(OUT / "styles" / "v26.css").write_text(v26_css, encoding="utf-8")
+(OUT / "styles" / "v261.css").write_text(v261_css, encoding="utf-8")
+(OUT / "styles" / "v27.css").write_text(v27_css, encoding="utf-8")
+(OUT / "styles" / "v28.css").write_text(v28_css, encoding="utf-8")
+(OUT / "styles" / "v29.css").write_text(v29_css, encoding="utf-8")
+(OUT / "styles" / "v30.css").write_text(v30_css, encoding="utf-8")
+(OUT / "styles" / "v31.css").write_text(v31_css, encoding="utf-8")
+_wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").read_text(encoding="utf-8")
+(OUT / "styles" / "v312.css").write_text(
+    v312_css.replace('/*__WALLPAPER_DATA__*/', _wall_data), encoding="utf-8")
+(OUT / "styles" / "v32.css").write_text(v32_css, encoding="utf-8")
+(OUT / "styles" / "v33.css").write_text(v33_css, encoding="utf-8")
+(OUT / "styles" / "v34b1.css").write_text(v34b1_css, encoding="utf-8")
+(OUT / "styles" / "v34b2.css").write_text(v34b2_css, encoding="utf-8")
+(OUT / "styles" / "v34b3.css").write_text(v34b3_css, encoding="utf-8")
+(OUT / "styles" / "v34r.css").write_text(v34r_css, encoding="utf-8")
+(OUT / "styles" / "v35.css").write_text(v35_css, encoding="utf-8")
+(OUT / "styles" / "v36.css").write_text(v36_css, encoding="utf-8")
+(OUT / "styles" / "v36a3.css").write_text(v36a3_css, encoding="utf-8")
+(OUT / "styles" / "v36a4.css").write_text(v36a4_css, encoding="utf-8")
+(OUT / "styles" / "v36a5.css").write_text(v36a5_css, encoding="utf-8")
+(OUT / "styles" / "v36pb.css").write_text(v36pb_css, encoding="utf-8")
+(OUT / "styles" / "v36m1a.css").write_text(v36m1a_css, encoding="utf-8")
+(OUT / "styles" / "v36m11a.css").write_text(v36m11a_css, encoding="utf-8")
+(OUT / "styles" / "v36m2.css").write_text(v36m2_css, encoding="utf-8")
+(OUT / "styles" / "v36m70a.css").write_text(v36m70a_css, encoding="utf-8")
+(OUT / "styles" / "v36b1.css").write_text(v36b1_css, encoding="utf-8")
+(OUT / "styles" / "vsplit.css").write_text(vsplit_css, encoding="utf-8")
+
+# 语言清单 + 各语言包
+manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
+(OUT / "locales" / "index.json").write_text(
+    json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+for code in LANG_ORDER:
+    (OUT / "locales" / f"{code}.json").write_text(
+        json.dumps(LANG_JSON[code], ensure_ascii=False, indent=2), encoding="utf-8")
+
+# v22/v23 的语言包补丁脚本以 outputs/web/locales 为目标，构建末尾追加
+runpy.run_path(str(ROOT / "work" / "add_v22_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v23_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v231_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v24_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v25_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v26_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v261_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v27_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v28_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v281_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v29_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v30_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v31_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v32_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v33_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v34b1_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v34b2_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v34b3_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v34r_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v35_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36a3_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36a4_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36a5_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36pb_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36m1a_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36m11a_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36m2_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36m70a_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v36b1_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_vsplit_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_extended.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v29.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v30.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v31.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v311_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_v312_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v32.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v33.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v34b1.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v34b2.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v34b3.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v34r.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v35.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36a3.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36a4.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36a5.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36pb.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36m1a.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36m11a.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36m2.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36m70a.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_v36b1.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_locales_vsplit.py"), run_name="__main__")
+
+I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
+ * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
+ */
+(function () {
+  'use strict';
+
+  var MANIFEST = 'locales/index.json';
+  var FALLBACK = 'zh-CN';
+  var dict = {};
+  var failed = [];
+  var langs = [];          // [{code,label}]
+  var current = FALLBACK;
+
+  try {
+    var saved = localStorage.getItem('windows11_setup_lang');
+    if (saved) current = saved;
+  } catch (e) { /* localStorage 不可用则用默认 */ }
+
+  // 支持 ?lang=ko-KR 直接以指定语言打开（便于分享与截图验证）
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    if (q) current = q;
+  } catch (e) { /* 老浏览器忽略 */ }
+
+  function lookup(code, k) {
+    var pack = dict[code];
+    return pack && Object.prototype.hasOwnProperty.call(pack, k) ? pack[k] : null;
+  }
+
+  function t(k, ctx) {
+    var v = lookup(current, k);
+    if (v === null) v = lookup(FALLBACK, k);
+    if (v === null) v = k;
+    if (ctx) {
+      Object.keys(ctx).forEach(function (m) {
+        v = v.split('{' + m + '}').join(ctx[m]);
+      });
+    }
+    return v;
+  }
+
+  function apply() {
+    if (!dict[current]) return;
+    var map = [
+      ['[data-i18n]', 'textContent'],
+      ['[data-i18n-html]', 'innerHTML'],
+      ['[data-i18n-ph]', 'placeholder'],
+      ['[data-i18n-title]', 'title']
+    ];
+    map.forEach(function (pair) {
+      document.querySelectorAll(pair[0]).forEach(function (el) {
+        var key = el.dataset.i18n || el.dataset.i18nHtml || el.dataset.i18nPh || el.dataset.i18nTitle;
+        if (key) el[pair[1]] = t(key);
+      });
+    });
+    document.querySelectorAll('.lang-switch button[data-lang]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.lang === current);
+    });
+    document.documentElement.lang = current;
+    document.title = t('setup_title');
+  }
+
+  function switchTo(code) {
+    if (!dict[code]) return false;
+    current = code;
+    try { localStorage.setItem('windows11_setup_lang', code); } catch (e) {}
+    apply();
+    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: code } }));
+    return true;
+  }
+
+  // 顶部语言按钮完全由清单驱动
+  function renderButtons() {
+    var host = document.getElementById('langSwitch');
+    if (!host) return;
+    host.innerHTML = '';
+    langs.forEach(function (item, i) {
+      if (i) {
+        var sep = document.createElement('div');
+        sep.className = 'sep';
+        host.appendChild(sep);
+      }
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.lang = item.code;
+      b.textContent = item.label;
+      host.appendChild(b);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.lang-switch button[data-lang]');
+    if (btn) switchTo(btn.dataset.lang);
+  });
+
+  window.__i18n = {
+    t: t,
+    apply: function () {},
+    switch: switchTo,
+    langs: dict,
+    supported: [],
+    failed: failed,
+    get current() { return current; },
+    ready: null
+  };
+
+  var ready = fetch(MANIFEST, { cache: 'no-cache' })
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (list) {
+      if (!Array.isArray(list) || !list.length) throw new Error('清单为空');
+      langs = list;
+    })
+    .catch(function (err) {
+      failed.push('index.json');
+      console.error('[i18n] 语言清单加载失败：' + MANIFEST + ' —', err.message);
+      langs = [{ code: 'zh-CN', label: '简体中文' }];
+    })
+    .then(function () {
+      var codes = langs.map(function (x) { return x.code; });
+      if (codes.indexOf(current) < 0) current = codes.indexOf(FALLBACK) >= 0 ? FALLBACK : codes[0];
+      window.__i18n.supported = codes;
+      window.__i18n.meta = langs;
+      renderButtons();
+      return Promise.all(langs.map(function (item) {
+        return fetch('locales/' + item.code + '.json', { cache: 'no-cache' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (json) { dict[item.code] = json; })
+          .catch(function (err) {
+            failed.push(item.code);
+            console.error('[i18n] 语言包加载失败：locales/' + item.code + '.json —', err.message);
+          });
+      }));
+    })
+    .then(function () {
+      if (!dict[current]) {
+        var ok = window.__i18n.supported.filter(function (c) { return dict[c]; });
+        current = ok.indexOf(FALLBACK) >= 0 ? FALLBACK : (ok[0] || FALLBACK);
+      }
+      window.__i18n.apply = apply;
+      window.__i18n.langs = dict;
+      apply();
+      document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: current, initial: true } }));
+      return true;
+    });
+
+  window.__i18n.ready = ready;
+})();
+"""
+(OUT / "scripts" / "i18n.js").write_text(I18N_JS, encoding="utf-8")
+(OUT / "scripts" / "app.js").write_text(app_js + "\n", encoding="utf-8")
+
+index_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Simulator Tester 26310.1203</title>
+
+<!-- 外部依赖：样式（带版本号，避免更新后仍命中旧缓存） -->
+<link rel="stylesheet" href="styles/app.css?v={VERSION}">
+<link rel="stylesheet" href="styles/windows.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v14.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v15.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v16.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v17.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v18.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v19.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v20.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v201.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v21.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v22.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v23.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v231.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v25.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v26.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v261.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v27.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v28.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v29.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v30.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v31.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v312.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v32.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v33.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v34b1.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v34b2.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v34b3.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v34r.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v35.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36a3.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36a4.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36a5.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36pb.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36m1a.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36m11a.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36m2.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36m70a.css?v={VERSION}">
+<link rel="stylesheet" href="styles/v36b1.css?v={VERSION}">
+<link rel="stylesheet" href="styles/vsplit.css?v={VERSION}">
+</head>
+<body>
+{body}
+
+<!-- 外部依赖：语言包加载器 + 主逻辑（语言包为 locales/*.json，需通过本地服务器访问） -->
+<script src="scripts/i18n.js?v={VERSION}"></script>
+<script src="scripts/app.js?v={VERSION}"></script>
+</body>
+</html>
+"""
+(OUT / "index.html").write_text(index_html, encoding="utf-8")
+
+SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
+
+除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
+  POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
+  GET  /api/list                                        → 列出该目录
+  GET  /api/load?name=notes.txt                         → 读取文件内容
+语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
+"""
+import http.server
+import imaplib
+import json
+import os
+import re
+import smtplib
+import socketserver
+import ssl
+import tempfile
+import urllib.parse
+import webbrowser
+import email.message
+import email.parser
+import email.header
+import email.utils
+import email.policy
+
+PORT = 8765
+WEBROOT = os.path.dirname(os.path.abspath(__file__))
+os.chdir(WEBROOT)
+STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
+os.makedirs(STORE, exist_ok=True)
+
+
+def safe_name(name):
+    name = str(name or "file.txt").replace("\\", "/").split("/")[-1]
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(". ")
+    if not name:
+        return "file.txt"
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in {".txt", ".md", ".log", ".json"}:
+        name = (os.path.splitext(name)[0] or "file") + ".txt"
+    return name
+
+
+MAX_CONTENT = 512 * 1024
+
+# ---------- v21.0：真实邮件（SMTP 发送 / IMAP 收件），仅监听本机 ----------
+MAIL_TIMEOUT = 20
+MAIL_MAX_BODY = 256 * 1024
+
+
+def _mstr(data, key, default=""):
+    v = data.get(key, default)
+    return v if isinstance(v, str) else default
+
+
+def _mport(data, key, default):
+    try:
+        p = int(data.get(key) or default)
+    except (TypeError, ValueError):
+        p = default
+    return max(1, min(65535, p))
+
+
+def _smtp_open(data):
+    """按配置建立 SMTP 连接并完成登录，失败时抛出异常由上层转成错误文案。"""
+    host = _mstr(data, "host").strip()
+    if not host:
+        raise ValueError("缺少 SMTP 服务器地址")
+    security = _mstr(data, "security", "ssl")
+    port = _mport(data, "port", 465 if security == "ssl" else 587)
+    if security == "ssl":
+        client = smtplib.SMTP_SSL(host, port, timeout=MAIL_TIMEOUT,
+                                  context=ssl.create_default_context())
+    else:
+        client = smtplib.SMTP(host, port, timeout=MAIL_TIMEOUT)
+        client.ehlo()
+        if security == "starttls":
+            client.starttls(context=ssl.create_default_context())
+            client.ehlo()
+    user = _mstr(data, "user").strip()
+    if user:
+        # 授权码从网页复制时常带空格或换行，必须去掉否则认证必失败
+        client.login(user, _mstr(data, "password").strip())
+    return client
+
+
+NETEASE_DOMAINS = ("yeah.net", "163.com", "126.com", "188.com", "vip.163.com")
+
+
+def _mail_error(exc):
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        code = getattr(exc, "smtp_code", "") or ""
+        raw = getattr(exc, "smtp_error", b"") or b""
+        detail = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
+        detail = re.sub(r"\s+", " ", detail).strip()[:200]
+        tip = "SMTP 认证失败：请检查邮箱账号与授权码"
+        if detail:
+            tip += "（服务器返回 " + str(code) + " " + detail + "）"
+        return tip
+    if isinstance(exc, imaplib.IMAP4.error):
+        return "IMAP 登录或读取失败：" + str(exc)[:200]
+    return str(exc)[:300]
+
+
+def _imap_identify(box, host):
+    """网易系 IMAP 必须先发 ID 命令，否则登录会被判为不安全并拒绝。"""
+    if not any(host.lower().endswith(d) for d in NETEASE_DOMAINS):
+        return
+    try:
+        box._simple_command("ID", '("name" "Windows11Sim" "version" "1.0")')
+    except Exception:
+        pass
+
+
+def mail_send(data):
+    to = [a.strip() for a in re.split(r"[,;]", _mstr(data, "to")) if a.strip()]
+    if not to or any("@" not in a for a in to):
+        return {"ok": False, "error": "收件人地址无效"}
+    cc = [a.strip() for a in re.split(r"[,;]", _mstr(data, "cc")) if a.strip()]
+    sender = _mstr(data, "from").strip() or _mstr(data, "user").strip()
+    if not sender or "@" not in sender:
+        return {"ok": False, "error": "缺少有效的发件人地址"}
+    subject = _mstr(data, "subject")[:200]
+    body = _mstr(data, "body")
+    if len(body.encode("utf-8")) > MAIL_MAX_BODY:
+        return {"ok": False, "error": "正文超过 256KB 限制"}
+    msg = email.message.EmailMessage()
+    msg["From"] = sender
+    msg["To"] = ", ".join(to)
+    if cc:
+        msg["Cc"] = ", ".join(cc)
+    msg["Subject"] = subject or "(无主题)"
+    msg["Date"] = email.utils.formatdate(localtime=True)
+    msg["Message-ID"] = email.utils.make_msgid()
+    msg.set_content(body, subtype="plain", charset="utf-8")
+    try:
+        client = _smtp_open(data)
+    except (smtplib.SMTPException, OSError, ValueError) as exc:
+        return {"ok": False, "error": _mail_error(exc)}
+    try:
+        client.send_message(msg, from_addr=sender, to_addrs=to + cc)
+    except (smtplib.SMTPException, OSError) as exc:
+        return {"ok": False, "error": _mail_error(exc)}
+    finally:
+        try:
+            client.quit()
+        except Exception:
+            pass
+    return {"ok": True, "to": to}
+
+
+def mail_test(data):
+    try:
+        client = _smtp_open(data)
+    except (smtplib.SMTPException, OSError, ValueError) as exc:
+        return {"ok": False, "error": _mail_error(exc)}
+    try:
+        client.quit()
+    except Exception:
+        pass
+    return {"ok": True}
+
+
+def _decode_hdr(raw):
+    if not raw:
+        return ""
+    try:
+        return str(email.header.make_header(email.header.decode_header(raw)))
+    except Exception:
+        return raw
+
+
+def mail_inbox(data):
+    host = _mstr(data, "imapHost").strip() or _mstr(data, "host").strip()
+    user = _mstr(data, "user").strip()
+    password = _mstr(data, "password")
+    if not host or not user:
+        return {"ok": False, "error": "缺少 IMAP 服务器或账号"}
+    port = _mport(data, "imapPort", 993)
+    try:
+        count = max(1, min(30, int(data.get("count") or 10)))
+    except (TypeError, ValueError):
+        count = 10
+    security = _mstr(data, "imapSecurity", "ssl")
+    try:
+        if security == "none":
+            box = imaplib.IMAP4(host, port, timeout=MAIL_TIMEOUT)
+        else:
+            box = imaplib.IMAP4_SSL(host, port, timeout=MAIL_TIMEOUT)
+    except OSError as exc:
+        return {"ok": False, "error": _mail_error(exc)}
+    try:
+        _imap_identify(box, host)
+        box.login(user, password.strip())
+        box.select("INBOX", readonly=True)
+        typ, listing = box.search(None, "ALL")
+        ids = listing[0].split() if typ == "OK" and listing else []
+        messages = []
+        for mid in reversed(ids[-count:]):
+            typ, payload = box.fetch(mid, "(RFC822)")
+            if typ != "OK":
+                continue
+            raw = b"".join(p[1] for p in payload if isinstance(p, tuple))
+            parsed = email.parser.BytesParser(policy=email.policy.default).parsebytes(raw)
+            text = ""
+            try:
+                if parsed.is_multipart():
+                    for part in parsed.walk():
+                        if part.get_content_type() == "text/plain" and not part.get_filename():
+                            text = part.get_content()
+                            break
+                else:
+                    text = parsed.get_content()
+            except Exception:
+                text = ""
+            messages.append({
+                "id": mid.decode("ascii", "replace"),
+                "subject": _decode_hdr(parsed.get("Subject")) or "(无主题)",
+                "from": _decode_hdr(parsed.get("From")),
+                "date": _decode_hdr(parsed.get("Date")),
+                "body": (text or "")[:4000],
+            })
+        return {"ok": True, "messages": messages}
+    except (imaplib.IMAP4.error, OSError) as exc:
+        return {"ok": False, "error": _mail_error(exc)}
+    finally:
+        try:
+            box.logout()
+        except Exception:
+            pass
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".json": "application/json; charset=utf-8",
+        ".js": "application/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+    }
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _json(self, obj, code=200):
+        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        if url.path == "/api/list":
+            files = []
+            for name in sorted(os.listdir(STORE)):
+                path = os.path.join(STORE, name)
+                if os.path.isfile(path):
+                    files.append({"name": name, "size": os.path.getsize(path)})
+            self._json({"dir": STORE, "files": files})
+            return
+        if url.path == "/api/load":
+            query = urllib.parse.parse_qs(url.query)
+            name = safe_name((query.get("name") or [""])[0])
+            path = os.path.join(STORE, name)
+            if not os.path.isfile(path):
+                self._json({"ok": False, "error": "not found", "name": name}, 404)
+                return
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                content = fh.read()
+            self._json({"ok": True, "name": name, "content": content, "dir": STORE})
+            return
+        return super().do_GET()
+
+    def do_POST(self):
+        url = urllib.parse.urlparse(self.path)
+        if url.path in ("/api/mail/send", "/api/mail/test", "/api/mail/inbox"):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > MAX_CONTENT:
+                self._json({"ok": False, "error": "too large"}, 413)
+                return
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if not isinstance(data, dict):
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if url.path == "/api/mail/send":
+                self._json(mail_send(data))
+            elif url.path == "/api/mail/test":
+                self._json(mail_test(data))
+            else:
+                self._json(mail_inbox(data))
+            return
+        if url.path != "/api/save":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            data = json.loads(self.rfile.read(length) or b"{}")
+        except Exception:
+            self._json({"ok": False, "error": "bad json"}, 400)
+            return
+        name = safe_name(data.get("name"))
+        content = data.get("content")
+        if not isinstance(content, str):
+            content = json.dumps(content, ensure_ascii=False, indent=2)
+        if len(content.encode("utf-8")) > MAX_CONTENT:
+            self._json({"ok": False, "error": "too large"}, 413)
+            return
+        path = os.path.join(STORE, name)
+        try:
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(content)
+        except OSError as exc:
+            self._json({"ok": False, "error": str(exc)}, 500)
+            return
+        size = len(content.encode("utf-8"))
+        print(f"[temp] {path}  {size} bytes")
+        self._json({"ok": True, "name": name, "path": path, "dir": STORE, "bytes": size})
+
+
+with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+    url = f"http://127.0.0.1:{PORT}/index.html"
+    print(f"Windows 11 Setup Simulator __VERSION__ 已启动：{url}")
+    print(f"Temp 目录：{STORE}")
+    print("按 Ctrl+C 停止服务")
+    if os.environ.get("W11SIM_NO_BROWSER") != "1":
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+    httpd.serve_forever()
+'''
+(OUT / "serve.py").write_text(SERVE_PY.replace("__VERSION__", VERSION), encoding="utf-8")
+
+(OUT / "package.json").write_text(json.dumps({
+    "name": "windows-simulator-tester",
+    "version": VERSION,
+    "private": True,
+    "description": "Windows Simulator Tester — split project build",
+    "scripts": {"start": "serve -l 8765 ."},
+    "devDependencies": {"serve": "^14.2.1"},
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+BAT = """@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+set W11SIM_NO_BROWSER=1
+echo 正在启动本地服务器（样式、语言包与 Temp 文件接口需要 http 环境）...
+start "" /min python serve.py
+timeout /t 2 >nul
+start "" msedge --app=http://127.0.0.1:8765/index.html
+exit
+"""
+(OUT / "启动（需本地服务器）.bat").write_text(BAT, encoding="utf-8")
+
+print("工程目录：", OUT)
+for f in sorted(OUT.rglob("*")):
+    if f.is_file():
+        print(f"  {f.relative_to(OUT)}  {f.stat().st_size}B")

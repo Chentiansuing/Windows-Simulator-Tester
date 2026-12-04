@@ -1,0 +1,416 @@
+## Project identity
+
+- **Product:** Windows Simulator Tester
+- **Channel:** Beta
+- **Version:** 36.0.26310.1203
+- **Repository:** Windows-Simulator-Tester
+
+## Project identity
+
+- **Product:** Windows Simulator Tester
+- **Channel:** Beta
+- **Version:** 36.0.26310.1203
+- **Repository:** Windows-Simulator-Tester
+
+WARNING
+This is using AI to create project！
+
+
+## What's New
+
+### 36.0 Beta 1 — Public Beta
+**Added**
+- **Beta Center** with build info, feedback entry, known issues, update channels and Beta sign-off.
+- **Feedback Hub** to submit bug, feature, UI and other feedback with voting.
+- **Known Issues** with severity and workarounds for the public beta.
+- **Update Channels** for Release Preview, Beta and Dev, plus an option to include diagnostics.
+- Beta page in Fluent Settings, Command Palette entries, Start tiles and three Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-beta.1-1` with `B1` badge.
+
+### 36.0 Build 70a — Thorough Update
+**Added**
+- **System Refresh** with unified corners, controls, motion, focus rings and compact layout; apply all in one click.
+- **Shortcut Map** with F11, Ctrl+K, Esc, Start and save shortcuts; Ctrl+K focuses Start search and Esc dismisses panels.
+- **Settings Portability** to export, import and reset local settings as JSON.
+- System Update page in Fluent Settings, Command Palette entries, Start tiles and three Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-build.70a+1` with `70a` badge.
+- System-wide focus rings, smoother transitions and refreshed scrollbars.
+
+### 36.0 Build 60a — Milestone 2
+**Added**
+- **Snipping Tool** with real screen capture, demo capture and PNG export.
+- **Paint** with brush, eraser, color, size, clear and PNG export.
+- **Desktop Organizer** to sort desktop icons by name or type and restore the original layout.
+- **Video Hub** to upload local video, generate thumbnails, metadata and task notes.
+- **Video Trim** to set in/out points, preview a segment and export a WEBM clip.
+- **Notepad Save-As / Open local file** buttons and **F11 fullscreen** toggle.
+- Creative Tools page in Fluent Settings, Command Palette entries, Start tiles and three Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-build.60a-milestone.2+1` with `60a·M2` badge.
+
+### 36.0 Build 35a — Milestone 1.1a
+**Added**
+- **Automated Gates** with one-click diagnostics, pass/fail results and a pass-rate summary.
+- **Milestone History** timeline across 23a, 32a and 35a with review notes.
+- Incremental sign-off for Milestone 1.1a.
+- Automated Gates page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-build.35a-milestone.1.1a+1` with `35a·M1.1a` badge.
+
+### 36.0 Build 32a — Milestone 1a
+**Added**
+- **Milestone Center** with build overview, gate progress, sign-off and the change list from Pre-Beta 23a to Build 32a.
+- **Release Gates** with seven gates, pass / review / blocked states and review notes.
+- Milestone page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-build.32a-milestone.1a+1` with `32a·M1a` badge.
+
+### 36.0 Pre-Beta Build 23a
+**Added**
+- **Pre-beta Dashboard** with build overview, release-readiness checks, feature flags and a change list.
+- **Stability Center** with window count, unread notifications, uptime and a pre-beta build log.
+- Pre-beta page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-pre-beta.23a+1` with `PB23a` badge.
+
+### 36.0 Alpha 5 — WinUI rewrite & Icon Pack 2.0
+**Added**
+- **WinUI 2.0 visual system** with unified corners, acrylic materials, refined window chrome, taskbar, Start and Notification Center.
+- **Icon Pack 2.0**: a unified vector icon set covering 50+ app types.
+- **WinUI Gallery** for controls, materials and typography; **Icon Gallery** to search, resize and copy SVG icons.
+- Appearance page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
+
+**Changed**
+- Build identity `36.0.0-alpha.5+1` with `α5` badge.
+- New strings localized across the 11 supported languages.
+
+### 36.0 Alpha 4 — 16 DAYS ANNIVERSARY
+**Added**
+- **Anniversary Center** with four tabs: overview, milestone timeline, achievement badges and a shareable card.
+- Commemorative desktop theme with gold/violet gradient, Start menu banner and first-run confetti.
+- **Celebration** page in Fluent Settings, Command Palette entry and a Diagnostics check.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-alpha.4+1` with `α4 · 16D` badge.
+
+### 36.0 Alpha 3 — Mail & Notifications 2.0
+**Added**
+- **Mail Hub 2.0**: folders, search, unread filter, star, labels, drafts, attachments, reply, forward and quick reply.
+- **Notification Center 2.0**: grouped by app, Do Not Disturb, per-app switches, snooze, history and test notifications.
+- Mail & Notifications page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
+- New strings localized across the 11 supported languages.
+
+**Changed**
+- Build identity `36.0.0-alpha.3+1` with `α3` badge.
+
+**Why there is no Alpha 2 on `main`**
+- Alpha 2 was intentionally released as a separate, clean-room project named **Winexplore** (`Chentiansuing/Winexplore`), per the request to rewrite the whole project without overwriting this repository.
+- That work is not present on this `main` branch. This repository's `main` continues from Alpha 1 directly to Alpha 3, and Alpha 3 brings the validated Mail/Notification experience back into the mainline.
+- The temporary commit in Winexplore explicitly carries a “严重重写” warning; this repository was never overwritten.
+
+### 36.0 Alpha 1 — Multitasking Foundation
+**Added**
+- **Workspaces** app: rename virtual desktops, switch desktops, move windows between desktops and focus windows.
+- **Snap Lab**: six visual layout cards that snap the focused window to left, right or a quadrant.
+- **Window Groups**: color-code windows and minimize or restore them by group.
+- Workspaces & Multitasking page in Fluent Settings, Command Palette entries, Start tiles and three Diagnostics checks.
+
+**Changed**
+- Build identity `36.0.0-alpha.1+1` with `α1` badge.
+- All new strings localized across the 11 supported languages.
+
+### 35.0 — AI & Productivity
+**Added**
+- Local **Assistant** with offline rule-based commands for theme, accent, apps and focus sessions.
+- **Clipboard History**, **Notifications Center**, **Focus Sessions** and **Sticky Notes** apps.
+- Command Palette entries, Start tiles, Fluent-style icons and localized strings for all 11 languages.
+- **AI & Productivity** page in Fluent Settings plus five new Diagnostics Center checks.
+
+**Changed**
+- Build identity `35.0.0` with `35.0` badge.
+
+### 34.0 Release
+**Added**
+- Enhanced **Disk Management**: visual partition map, capacity/free statistics, health status, and format, shrink, extend, delete and new volume actions.
+- New system apps: **Control Center**, **Performance Monitor** and **Release Hub**, with Start tiles, Fluent-style icons and Command Palette entries.
+- **Storage** page in Fluent Settings with disk usage, temp file count, Storage Sense and a direct link to Disk Management.
+- Diagnostics Center extended with Disk Management, system apps and Storage checks.
+
+**Changed**
+- Build identity `34.0.0` with `34.0` badge.
+- All new strings localized across the 11 supported languages.
+
+### 34.0 Beta 3 — Fluent 11 icons & settings completion
+**Hotfix build 4**
+- Fixed a startup crash caused by an undefined `V34` namespace in the Beta 3 icon module.
+
+**Hotfix build 5**
+- Diagnostics Center now recognizes the Fluent UI 3.0 Settings page and the i18n supported-language list, removing two false failures.
+
+**Added**
+- Fluent-style Windows 11 vector icons for common apps (Explorer, Edge, Settings, Store, Mail, Photos, Calculator, Terminal, Recycle Bin and more). No Microsoft binary assets are bundled.
+- Working switches on Bluetooth, Network, Apps and Account settings pages.
+- Build identity `34.0.0-beta.3+3` with `β3` badge.
+
+**Fixed**
+- Diagnostics Center entry in Settings.
+- Aero material switching from the Settings page.
+
+### 34.0 Beta 2 — Fluent UI 3.0 Settings
+**Changed**
+- Settings has been completely replaced. The old navigation, cards and event handling are no longer used.
+- New Fluent UI 3.0 layout with command bar, search, navigation pane, grouped cards, segmented controls, switches, sliders and color swatches.
+- Changes apply in place with a small inline confirmation; no page jumps.
+- Build identity `34.0.0-beta.2+2` with `β2` badge.
+
+### 34.0 Beta 1 — A large update
+Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
+
+**Added**
+- Aero 3.0 with five materials including animated Aurora, three depth levels, accent tint and glow in a new **Aero Center**.
+- File Explorer tabs with new/switch/close and `Ctrl+T`.
+- Command Palette history with recently used commands pinned to the top.
+- **Diagnostics Center** with one-click checks for shell, Start, Settings, context menus, snap, Aero, wallpaper, tabs, commands and 11 languages.
+- Build identity `34.0.0-beta.1+1` with a `β1` badge.
+- All new strings localized across the 11 supported languages.
+
+### 33.0 — Act Like Real
+**Improved**
+- **Windows 11 context menus**: right-click the desktop for View, Sort by, New, Refresh and Personalize; right-click the taskbar for Taskbar settings, Task Manager, lock and Show desktop.
+- **Authentic maximize behavior**: hovering the maximize button reveals snap layouts; clicking it really maximizes the window.
+
+**Added**
+- Desktop icon size controls, sorting, new folder/text document, refresh feedback and taskbar lock state.
+- Command Palette actions to open desktop and taskbar context menus.
+- All new strings localized across the 11 supported languages.
+
+### 32.0 — Aero 2.0
+**Improved**
+- **Aero materials**: choose Glass, Acrylic, Mica or Solid in Personalization; the taskbar, Start menu, notifications, flyouts and windows all respond.
+- More visible window and flyout details: accent-tinted title bars, running-app glow and stronger layered shadows.
+
+**Added**
+- **Aero Studio**: live material previews, accent tint intensity, accent glow and visual element samples.
+- Command Palette entries for Aero Studio and quick material switching.
+- All new strings localized across the 11 supported languages.
+
+### 31.2 — Settings Apply Fix
+**Fixed**
+- Settings now show a live preview in Personalization: wallpaper, theme, taskbar style, density, Aero and preset update immediately after each change.
+- The taskbar now visibly responds to the Aero switch.
+- Wallpapers are embedded as inline SVG data URIs, removing all external-path dependence.
+
+### 31.1 — Wallpaper Fix
+**Fixed**
+- Bloom wallpaper paths in the stylesheet now resolve correctly from `styles/` to `assets/wallpapers/`, so the desktop background and all seven Settings previews display properly.
+
+### 31.0 — Windows 11 Restoration Complete
+**Improved**
+- **Bloom wallpapers**: seven original-style Windows 11 Bloom wallpapers replace the old gradients; Settings previews now show the real wallpapers.
+- **Shell polish**: full-width taskbar, centered Start, window corners and flyouts are aligned with Windows 11.
+
+**Added**
+- **Windows key shortcuts**: Win+E, I, R, A, N, W, V, G and D (also usable with Ctrl+Alt) now launch Explorer, Settings, Run, quick settings, notifications, widgets, clipboard, Game Bar and the desktop.
+- **Run dialog**: type an app name or system command and press Enter; available from Start, Win+R and Command Palette.
+- All new strings are localized across the 11 supported languages.
+
+### 30.0 — A plan to become original Windows 11
+**Improved**
+- **Authentic taskbar**: full-width bottom taskbar with centered icons is now the default; Personalization can switch back to the floating taskbar.
+- **11 locales in sync**: the new shell option and all new app strings are localized across every supported language.
+
+**Added**
+- **Xbox**: game library home with a simulated player.
+- **Game Bar**: performance overlay and capture controls.
+- **Quick Assist**: simulated Get help / Give help connection flow.
+- **Windows Tools**: a hub that opens the existing administrative tools.
+- All four apps are available from Start and Command Palette, with a Windows Tools quick action.
+
+### 29.0 — Ultra Update
+**Improved**
+- **Performance & stability**: non-essential animations pause when the page is hidden; new app timers are tracked and cleared when windows close.
+- **Theme presets**: Personalization gains Fluent, Aurora, Sunset, Emerald and Mono presets that apply accent, wallpaper, density and Aero glass together.
+- **Localization phase 2**: the six locales added in 28.1 receive more UI strings, including 29.0 features.
+
+**Added**
+- **System Monitor**: live CPU / memory / network chart that pauses sampling on hidden pages.
+- **Clipboard Vault**: locally saved text snippets with copy and delete.
+- **Focus Timer**: focus and short-break countdown with start, pause, reset and duration buttons.
+- **File Search**: filter already-selected real files by name or extension, and sort by name, size or date.
+- All four apps are available from Start and Command Palette, with two new palette actions.
+
+### 28.1 — Language Expansion
+**Added**
+- Six new locales in the top language bar: **English (UK)**, **Français**, **Deutsch**, **Español**, **Português (BR)** and **繁體中文 (香港)**, bringing the total to 11.
+- New locales fully inherit the existing key set, so no translated screen falls back due to a missing key.
+- Core setup, Settings, Start, app names and release notes are localized for the new locales; long-tail strings use the English or Traditional Chinese base.
+
+### 28.0 — Super Full Update
+**Added**
+- **Real Files**: choose a local folder or files and browse real names, sizes and dates in a read-only view, with text and image previews. Files are processed in the browser and are never uploaded.
+- **File Analyzer**: summarize the currently selected files by extension, total size and largest items.
+- **Text Tools**: word/character/line counts, case conversion, reverse, Base64 encode/decode, copy and clear.
+- **Color Studio**: pick a color, copy its hex value and generate a seven-step light/dark palette.
+- **Server Files**: browse and load text files from the local server's Temp directory.
+- **More commands**: five new app entries and two quick actions in Command Palette (Ctrl+Shift+K).
+- Full localization of all new strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 27.0 — Super Feature Update
+**Added**
+- **Command Palette**: press Ctrl+Shift+K (or open it from Start) to search and launch apps or run shortcuts such as Go to desktop, dark mode, Aero Glass and What's new.
+- **Dynamic Lighting**: configure static, breathing, rainbow and wave effects for keyboard, mouse, headset and light strip, with color, brightness and speed controls.
+- **Energy Saver**: battery level, estimated time, Balanced / Saver / Max battery life modes and a power-usage breakdown.
+- **Studio Effects**: simulated background blur, eye contact, noise suppression and auto framing with a live preview.
+- **Passkeys**: add, delete and sync passwordless sign-in keys; state is stored locally.
+- Full localization of all five features and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 26.1 — Aero Glass
+**Added**
+- **Aero Glass toggle**: a new switch under Settings → Personalization controls translucent glass on the taskbar, Start, app windows and notification center.
+- **Two finishes**: On adds stronger blur, glass highlights and an accent outline; Off switches those surfaces to opaque backgrounds for more stable text.
+- **Saved preference**: the Aero state is stored locally together with theme and density settings.
+- Full localization of the new strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 26.0 — UI Update
+**Improved**
+- **Unified visual language**: dialogs, Start, the taskbar, app windows and the notification center share consistent corners, glass surfaces and softer shadows.
+- **Interface density**: a new Comfortable / Compact switch under Settings → Personalization tightens spacing and Start tiles for smaller screens; the choice persists in local preferences.
+- **Readability and focus**: dark-mode contrast, keyboard focus outlines and reduced-motion behavior are refined without adding background timers.
+- Full localization of the new UI strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 25.0 — 15 Days Anniversary
+**Added**
+- **Anniversary visuals**: a gold ribbon on the welcome screen, an anniversary version badge, and a desktop banner on first entry.
+- **Milestone card**: a lightweight recap of 15 days, version 25.0 and five languages; reopen it any time from the notification center.
+- **Lightweight celebration**: confetti uses only transform/opacity, respects reduced-motion settings, and is cleared immediately on close with no leftover timers.
+- Full localization of the anniversary UI and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 24.0 — Performance & Responsiveness
+**Improved**
+- **No memory leaks on window close**: drag/resize listeners attached to `document` are now removed when a window closes, and per-window process caches are released. Repeatedly opening and closing apps no longer accumulates detached DOM.
+- **Timer hygiene**: `clearTimers()` now clears and resets every global timer handle (perf chart, focus, captions, voice, game bar, recorder, boot menu). Toggling features repeatedly can no longer orphan intervals in the background.
+- **Fewer repaints**: Task Manager performance cards, the setup performance chart, the log overlay, Copilot typing, and the install animation now update in place instead of rebuilding whole DOM/SVG subtrees. The clock caches its `Intl.DateTimeFormat` instance, and the install loop stops animating while paused.
+- Full localization of the new release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 23.1 — Start Menu Reset
+**Added**
+- **Cleaner pinned area**: the Start menu now shows 12 essential apps by default instead of 40+ tiles, making the menu shorter and faster to scan.
+- **Categorized all apps**: every app is grouped into System, Productivity, Creative, Settings and Tools, with instant keyword search across all apps.
+- **Pin control**: pin or unpin any app from the all-apps list; the layout is saved locally and can be restored to the default with one click.
+- **Ctrl+A skip shortcut**: press Ctrl+A (or Cmd+A) anywhere in the setup flow to jump straight to the desktop; browser select-all is preserved inside text fields and on the desktop. Listed in the keyboard-shortcuts help.
+- Full localization of the new strings in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 23.0 — Advanced System Tools
+**Added**
+- **Device Manager**: browse hardware by category, check driver health, disable/enable, uninstall devices and rescan hardware.
+- **Disk Management**: visual disk and partition map with new simple volume, format, shrink volume and change drive letter actions.
+- **Registry Editor**: browse the registry tree, add string or DWORD values, edit/delete values and search keys. Simulation only.
+- **Windows Terminal**: tabbed PowerShell / Command Prompt shells with built-in commands, command history and copyable output.
+- **Services**: inspect service status, startup type, path and dependencies; start, stop or restart services.
+- Full localization for all five new apps in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 22.0 — System Apps Expansion
+**Added**
+- **Printers & scanners**: add/remove printers and scanners, set default, print a test page, and manage a live print queue window (pause/resume/cancel jobs).
+- **Bluetooth & devices**: toggle Bluetooth, pair or unpair devices with battery levels, and connect/disconnect.
+- **Task Scheduler**: create tasks with triggers and actions, enable/disable, run on demand, and browse the task library.
+- **Event Viewer**: browsable Windows Logs with levels, sources, timestamps and event details; filter by level and clear logs.
+- **Windows Sandbox**: disposable sandbox desktop with its own apps and state, reset on close.
+- Full localization for all five new apps in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
+
+### 15.1 — Quality Update
+**Fixed**
+- Dark mode: Settings text is now readable (dark theme variables and hard-coded colors corrected).
+- Taskbar and tray icons are no longer inverted by the legacy dark-mode filter.
+- Toggle switch thumb no longer overflows the track in the "on" state.
+- Notification center no longer shows "No new notifications" while notifications exist; the empty state returns after clearing.
+- Dark-mode scrollbars are now translucent instead of bright white.
+
+**Added**
+- Task Manager: new **Startup** tab with four startup apps, impact level (High/Medium/Low) and per-app enable/disable.
+- Clipboard history: **pin** an entry to the top and **delete** individual entries (kept for the session).
+- Settings search: shows "No matching settings" when nothing matches.
+
+### 15.0 — System Tools
+- **Task Manager**: Processes and Performance tabs, app and system processes, live CPU/memory/disk/network charts, end task.
+- **Clipboard history** (Ctrl+Shift+V): records copied text, click to copy again, up to 12 entries.
+- **Storage Sense**: scans temporary files, Recycle Bin and update cache, then cleans them with a progress animation.
+- **Focus assist**: 25-minute countdown, suppresses toasts while active, auto-restores when finished.
+- **Settings search**: filters the navigation list live, Enter jumps to the first match, Esc clears.
+- **Keyboard shortcut guide**: hold Win or click the version badge to open it.
+- **Dynamic theme**: derives the accent color from the wallpaper and switches dark/light by time of day.
+- **Install report export**: saves edition, device, partition and duration as Markdown from the finish page.
+- **Notification cleanup**: unread dot, mark as read on open, clear all at once.
+
+### 14.0 — Interface Rewrite
+- Rewrote the visual language of dialogs, forms, the install page, OOBE and the desktop shell.
+- New motion system: spring easing, staggered entrances, window scale-in, page cross-fade, dock-style taskbar magnification, pointer parallax and button ripples.
+- New Fluent icon pack (inline SVG sprite) across desktop, Start, taskbar, tray and title bars.
+- Performance pass: lower backdrop blur radii, `contain: layout paint` on overlays, passive and rAF-throttled pointer events, and animations paused while the page is hidden.
+- Reduced-motion option in Settings > Personalization, plus OS `prefers-reduced-motion` support.
+
+### Earlier
+Versions 3.0–13.0 added the multi-language installer, OOBE, desktop environment, built-in apps, camera recording, local-time-aware apps, and per-version documentation pages.
+
+This program use MIT License!
+
+
+-------------------------
+
+MIT License
+
+Copyright (c) 2026 Chentiansuing
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+---------------------------------
+
+How to Use:
+
+1.click \Kb5213479\2026-11-15\windows-installer-sim\outputs .
+2.click \Kb5213479\2026-11-15\windows-installer-sim\outputs\web .
+3.click StartSimu(NeedLocalhost).bat
+4.Enjoy
+
+
+---------------------------------------
+No link and copyright to Windows,Microsoft,and all of others.
+Using AI To create.No obfuscate.
+Any resemblance to actual persons or events is purely coincidental. 
+
+(c) 2026 Chentiansuing.All rights reserved.
+README is not a part of the project.
+Any new features was in work\extra_v*.py
+Warning:10.0 have chance to display project part name,as is"Sub_*".
+Any problems please commit in pull ruquest/discussion.
+Web Version is in https://37kok9y0d66t5qa9dp5.traesite.cn/

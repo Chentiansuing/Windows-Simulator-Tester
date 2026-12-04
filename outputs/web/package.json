@@ -1,0 +1,12 @@
+{
+  "name": "windows-simulator-tester",
+  "version": "36.0.26310.1203",
+  "private": true,
+  "description": "Windows Simulator Tester — split project build",
+  "scripts": {
+    "start": "serve -l 8765 ."
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

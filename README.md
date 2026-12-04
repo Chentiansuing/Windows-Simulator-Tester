@@ -297,10 +297,10 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - **Readability and focus**: dark-mode contrast, keyboard focus outlines and reduced-motion behavior are refined without adding background timers.
 - Full localization of the new UI strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
-### 25.0 — 15 Days Anniversary
+### 25.0 — 20 DAYS ANNIVERSARY
 **Added**
 - **Anniversary visuals**: a gold ribbon on the welcome screen, an anniversary version badge, and a desktop banner on first entry.
-- **Milestone card**: a lightweight recap of 15 days, version 25.0 and five languages; reopen it any time from the notification center.
+- **Milestone card**: a lightweight recap of 20 DAYS, version 25.0 and five languages; reopen it any time from the notification center.
 - **Lightweight celebration**: confetti uses only transform/opacity, respects reduced-motion settings, and is cleared immediately on close with no leftover timers.
 - Full localization of the anniversary UI and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 

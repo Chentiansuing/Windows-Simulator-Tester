@@ -12329,7 +12329,7 @@ window.__v21 = {
   })();
 
 /* ============================================================
-     v25.0 引擎：15 DAYS ANNIVERSARY
+     v25.0 引擎：20 DAYS ANNIVERSARY
      纪念绶带 / 桌面横幅 / 通知入口 / 里程碑回顾 / 轻量彩带
      不新增应用、不新增常驻定时器，沿用 24.0 的性能约束
      ============================================================ */
@@ -12353,7 +12353,7 @@ window.__v21 = {
     if (sub && !$('#v25Ribbon')) {
       sub.insertAdjacentHTML('afterend',
         '<div class="v25-ribbon" id="v25Ribbon"><i></i>' +
-        '<span data-i18n="v25_ribbon">15 DAYS ANNIVERSARY</span>' +
+        '<span data-i18n="v25_ribbon">20 DAYS ANNIVERSARY</span>' +
         '<em data-i18n="v25_ribbon_sub">2026.11.15 — 11.29</em></div>');
     }
 
@@ -12366,8 +12366,8 @@ window.__v21 = {
       document.body.insertAdjacentHTML('beforeend',
         '<div class="v25-banner" id="v25Banner">' +
           '<span class="v25-badge" data-i18n="v25_badge">15</span>' +
-          '<div class="v25-copy"><b data-i18n="v25_banner_title">15 DAYS ANNIVERSARY</b>' +
-          '<span data-i18n="v25_banner_sub">15 天持续更新 · 25.0 纪念版</span></div>' +
+          '<div class="v25-copy"><b data-i18n="v25_banner_title">20 DAYS ANNIVERSARY</b>' +
+          '<span data-i18n="v25_banner_sub">20 天持续更新 · 25.0 纪念版</span></div>' +
           '<button type="button" id="v25BannerOpen" data-i18n="v25_banner_open">查看纪念</button>' +
           '<button type="button" class="v25-close" id="v25BannerClose" title="关闭">×</button>' +
         '</div>');
@@ -12381,8 +12381,8 @@ window.__v21 = {
       link.id = 'v25NcOpen';
       link.className = 'v25-nc-link';
       link.innerHTML = '<span class="v25-nc-ic">15</span>' +
-        '<span class="v25-nc-txt"><b data-i18n="v25_notif_title">15 DAYS ANNIVERSARY</b>' +
-        '<span data-i18n="v25_notif_body">回顾 15 天、25.0 与五种语言</span></span>' +
+        '<span class="v25-nc-txt"><b data-i18n="v25_notif_title">20 DAYS ANNIVERSARY</b>' +
+        '<span data-i18n="v25_notif_body">回顾 20 天、25.0 与五种语言</span></span>' +
         '<span class="v25-nc-go">›</span>';
       ncBody.insertBefore(link, ncBody.firstChild.nextSibling || null);
     }
@@ -12394,7 +12394,7 @@ window.__v21 = {
           '<div class="v25-card">' +
             '<div class="v25-confetti" id="v25Confetti" aria-hidden="true"></div>' +
             '<div class="v25-mark">15</div>' +
-            '<h2 class="v25-title" data-i18n="v25_overlay_title">15 DAYS ANNIVERSARY</h2>' +
+            '<h2 class="v25-title" data-i18n="v25_overlay_title">20 DAYS ANNIVERSARY</h2>' +
             '<p class="v25-sub" data-i18n="v25_overlay_sub">Windows 11 安装模拟器 · 25.0</p>' +
             '<div class="v25-stats">' +
               '<div class="v25-stat"><b data-i18n="v25_stat_days">15</b><span data-i18n="v25_stat_days_l">天持续更新</span></div>' +

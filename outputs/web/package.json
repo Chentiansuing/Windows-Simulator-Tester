@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.1203",
+  "version": "36.0.26310.2102",
   "private": true,
-  "description": "Windows Simulator Tester — split project build",
+  "description": "Windows Simulator Tester 26310.2102 — merged debug build",
   "scripts": {
     "start": "serve -l 8765 ."
   },

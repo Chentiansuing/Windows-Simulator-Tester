@@ -1,9 +1,9 @@
   /* ============================================================
-     Windows Simulator Tester — Beta 26310.1203
+     Windows Simulator Tester — Beta 26310.2102
      ============================================================ */
   var SPLIT_INFO = {
-    name: 'Windows Simulator Tester', channel: 'Tester', version: '26310.1203',
-    full: '36.0.26310.1203', remote: 'Windows-Simulator-Tester', types: ['buildinfo'],
+    name: 'Windows Simulator Tester', channel: 'Tester', version: '26310.2102',
+    full: '36.0.26310.2102', remote: 'Windows-Simulator-Tester', types: ['buildinfo'],
     key: 'win11_split_state'
   };
   function vSplitT(k) { return _t(k) || k; }

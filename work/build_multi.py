@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26310.6051"
+VERSION = "36.0.26310.6438"
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
@@ -320,6 +320,11 @@ t6051_js = (ROOT / "work" / "extra_tester6051_web.js").read_text(encoding="utf-8
 t6051_wn = (PARTS / "58_tester6051_whatsnew.html").read_text(encoding="utf-8")
 t6051_tiles = (PARTS / "58_tester6051_tiles.html").read_text(encoding="utf-8")
 
+t6438_css = (PARTS / "59_tester6438.css").read_text(encoding="utf-8")
+t6438_js = (ROOT / "work" / "extra_tester6438_web.js").read_text(encoding="utf-8").strip()
+t6438_wn = (PARTS / "59_tester6438_whatsnew.html").read_text(encoding="utf-8")
+t6438_tiles = (PARTS / "59_tester6438_tiles.html").read_text(encoding="utf-8")
+
 # ---------- 2. 拼 body ----------
 body = ""
 for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
@@ -338,13 +343,13 @@ body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
                     '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    'data-i18n="welcome_body_6051">安装已完成。Windows Simulator Tester 26310.6051 重要修复更新。', 1)
+    'data-i18n="welcome_body_6438">安装已完成。Windows Simulator Tester 26310.6438 交互与硬件更新。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
                     '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
 
@@ -508,10 +513,10 @@ new_boot = """  window.__installer = {
   }"""
 assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
 app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.0 26300';", 1)
-app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.0.26310.6051 · '", 1)
+app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", "_t('about_version') + ' 36.0.26310.6438 · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
                         "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + new_boot, 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -610,6 +615,7 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester5647.css").write_text(t5647_css, encoding="utf-8")
 (OUT / "styles" / "tester6012.css").write_text(t6012_css, encoding="utf-8")
 (OUT / "styles" / "tester6051.css").write_text(t6051_css, encoding="utf-8")
+(OUT / "styles" / "tester6438.css").write_text(t6438_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -690,6 +696,7 @@ runpy.run_path(str(ROOT / "work" / "add_locales_tester4123.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester5647_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester6012_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester6051_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester6438_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
  * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
@@ -853,7 +860,7 @@ index_html = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows Simulator Tester 26310.6051</title>
+<title>Windows Simulator Tester 26310.6438</title>
 
 <!-- 外部依赖：样式（带版本号，避免更新后仍命中旧缓存） -->
 <link rel="stylesheet" href="styles/app.css?v={VERSION}">
@@ -906,6 +913,7 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester5647.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester6012.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester6051.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester6438.css?v={VERSION}">
 </head>
 <body>
 {body}
@@ -1264,7 +1272,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": "Windows Simulator Tester 26310.6051 — Important & Extensive Fixes / Fix Verification",
+    "description": "Windows Simulator Tester 26310.6438 — Feedback, Motion & Sound, 0.5% BSOD, Real Hardware",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26310.6051
-Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.6012
-Update: Important Fixes — media track release, file-read guards, fetch abort, weather bounds, session healing, timer cleanup, fix verification panel
+Version: 36.0.26310.6438
+Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.6051
+Update: Interaction & Hardware — issue feedback, motion+sound for power/update/search, 0.5% simulated BSOD, real hardware readout, hardware-aware experience (off by default, feature flag)
 Repository: Windows-Simulator-Tester (public)

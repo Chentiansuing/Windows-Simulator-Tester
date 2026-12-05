@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.6051 — Important & Extensive Fixes**. A safe arithmetic watch evaluator, hardened external links and URL guards, storage self-healing and a new Repair Center are now available on top of the merged 5647 feature set.
+Current build: **36.0.26310.6438 — Interaction & Hardware Update**. Issue feedback, motion and sound for shutdown/restart/update/search, a 0.5% chance of simulated BSOD, real hardware readout and an opt-in hardware-aware experience are now available on top of the 6051 fixes.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.6051
+- **Version:** 36.0.26310.6438
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.6438 — Interaction & Hardware Update
+**Added**
+- **Issue Feedback** app: categorized reports with severity and reproduction steps, optional environment attachment, local-only storage and JSON export.
+- **Motion and sound**: shutdown, restart, update installation and Start menu search now play synthesized sounds (mutable, never auto-played) and transitions.
+- **0.5% BSOD chance**: shutdown, restart and completed update installs may show a simulated blue screen; rolls/triggered/recovered are counted and recovery returns to the lock screen. Can be disabled.
+- **Real hardware readout**: browser-exposed CPU cores, memory, GPU renderer, display, network and locale, with a low/medium/high score and JSON export. No uploads or private identifiers.
+- **Hardware-aware experience**: adapts animation pace and experience strength to the device tier. Off by default and listed under Feature Flags (`hardwareScale`).
+- New Start tiles, Settings pages, Command Palette entries and 5 diagnostics; 90 new strings localized across all 11 languages.
 
 ### Tester 26310.6051 — Important & Extensive Fixes
 **Fixed**

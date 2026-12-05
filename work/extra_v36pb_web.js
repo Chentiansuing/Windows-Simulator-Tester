@@ -13,7 +13,7 @@
     return {
       tab: 'overview',
       feedback: true,
-      flags: { winui: true, icons: true, mailhub: true, notifyhub: true, anniversary: true }
+      flags: { winui: true, icons: true, mailhub: true, notifyhub: true, anniversary: true, hardwareScale: false }
     };
   }
   V36PB.s = v36pbDefault();

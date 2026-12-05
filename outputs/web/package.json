@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.6051",
+  "version": "36.0.26310.6438",
   "private": true,
-  "description": "Windows Simulator Tester 26310.6051 — Important & Extensive Fixes / Fix Verification",
+  "description": "Windows Simulator Tester 26310.6438 — Feedback, Motion & Sound, 0.5% BSOD, Real Hardware",
   "scripts": {
     "start": "serve -l 8765 ."
   },

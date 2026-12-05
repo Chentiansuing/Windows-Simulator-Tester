@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26310.3105
+Version: 36.0.26310.4123
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104
 Update: Mega Update — Edge fully available, SimFilter, extended allowlist, Certificate Inspector, certutil, Bluetooth
 Repository: Windows-Simulator-Tester (public)

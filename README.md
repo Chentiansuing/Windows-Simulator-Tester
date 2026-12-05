@@ -2,20 +2,20 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.3105 — Mega Update**. Edge is fully available, the in-house SimFilter ad blocker ships, the allowlist is much larger, and Certificate Inspector, certutil and Bluetooth are now usable.
+Current build: **36.0.26310.4123 — Mega Update**. Connectivity Hub, an upgraded interface, a real-time Performance Center and a 61-parameter Debugging API terminal are now available on top of the merged 3105 feature set.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.3105
+- **Version:** 36.0.26310.4123
 - **Repository:** Windows-Simulator-Tester
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.3105
+- **Version:** 36.0.26310.4123
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -23,6 +23,16 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.4123 — Mega Update
+**Added**
+- **Connectivity Hub**: online status, effective type, downlink and RTT; real `fetch` localhost probing with a 1.8 s timeout plus five-port scanning; enumeration of Web USB, Web Bluetooth, media devices and serial ports; CD content via the file picker; a copyable diagnostic report.
+- **Interface upgrade**: Fluent visual layer with window focus highlight, clearer focus rings, light/dark/high-contrast themes, compact density, acrylic and animation toggles; window cascade and two-pane layouts, temporarily hideable taskbar.
+- **Major performance update**: Performance Center samples FPS, JS heap, DOM nodes and long tasks via `requestAnimationFrame`; a same-frame rAF scheduler and DOM query cache are backed by a 3000-lookup real benchmark, all switchable at runtime.
+- **Debugging API expansion**: 61 parameters in six groups (connectivity, interface, performance, debug, file, build), an interactive terminal with command history, help, batch execution, JSON session import/export, log levels, expression watches and real SHA-256 file hashing.
+
+**Changed**
+- Build identity `36.0.26310.4123` with `4123` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt`, `package.json` and the `Debugging API.bat` launcher were updated. 91 new strings localised across all 11 languages.
 
 ### Tester 26310.3105 — Mega Update
 **Added**

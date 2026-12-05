@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.3105",
+  "version": "36.0.26310.4123",
   "private": true,
-  "description": "Windows Simulator Tester 26310.3105 — Mega Update (Edge / SimFilter / certificates / Bluetooth)",
+  "description": "Windows Simulator Tester 26310.4123 — Mega Update (Connectivity / UI / Performance / Debugging API)",
   "scripts": {
     "start": "serve -l 8765 ."
   },

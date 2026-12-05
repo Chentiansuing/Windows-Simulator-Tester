@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26312.0123 — Devices & Media Update**. Real device connections, audio playback with headphone output, imports, Night Mode 2.0 and the home-grown Bang search engine, on top of the 26311 developer release.
+Current build: **36.0.26330.0123 — AI, Security, Cloud & Games**. Four new subsystems: AI Butler 3.0, Security & Privacy Center, Cloud & Account and Game & Entertainment Hub, on top of the 26312 devices and media update.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26312.0123
+- **Version:** 36.0.26330.0123
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,16 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.0123 — AI, Security, Cloud & Games
+**Added**
+- **AI Butler 3.0**: local intent routing with real app actions, theme and time commands, chat memory and suggested prompts; text never leaves the browser.
+- **Security & Privacy Center**: health score, local storage scan, real permission states, firewall rules with allow/block actions and a local privacy vault.
+- **Cloud & Account**: local account profile, device roster from browser-exposed hardware, sync queue and JSON backup; "cloud" is simulated and stays on this device.
+- **Game & Entertainment Hub**: game library, three achievements, a reaction-time game, local leaderboard and a lantern toy.
+- **Next-Gen Overview**: five module cards, 22 default-on flags across six groups, live audit and full JSON export.
+- New Start tiles, five Settings pages, five Command Palette entries and six diagnostics.
+- 196 strings localized (195 new keys) across all 11 languages.
 
 ### Tester 26312.0123 — Devices & Media Update
 **Added**

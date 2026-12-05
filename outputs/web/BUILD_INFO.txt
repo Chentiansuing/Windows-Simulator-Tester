@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26312.0123
-Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26311.0123
-Update: Devices & Media — real Bluetooth/USB/MIDI/media devices, audio playback with headphone sink, import hub, Night Mode 2.0, Bang search, 19 default-on flags, 183 localized strings (182 new)
+Version: 36.0.26330.0123
+Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
+Update: AI, Security, Cloud & Games — AI Butler 3.0 with local intents and real actions, Security & Privacy Center with health scan and vault, Cloud & Account with device roster and sync queue, Game & Entertainment Hub with achievements and reaction game, Next-Gen Overview, 22 default-on flags, 196 localized strings (195 new)
 Repository: Windows-Simulator-Tester (public)

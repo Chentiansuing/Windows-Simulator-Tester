@@ -2,18 +2,20 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
+Current build: **36.0.26310.3105 — Mega Update**. Edge is fully available, the in-house SimFilter ad blocker ships, the allowlist is much larger, and Certificate Inspector, certutil and Bluetooth are now usable.
+
 ## Project identity
 
 - **Product:** Windows Simulator Tester
-- **Channel:** Beta
-- **Version:** 36.0.26310.2102
+- **Channel:** Tester (merged)
+- **Version:** 36.0.26310.3105
 - **Repository:** Windows-Simulator-Tester
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
-- **Channel:** Beta
-- **Version:** 36.0.26310.2102
+- **Channel:** Tester (merged)
+- **Version:** 36.0.26310.3105
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -21,6 +23,19 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.3105 — Mega Update
+**Added**
+- **Edge fully available**: multi-tab browser with back/forward/reload/home, address bar and history, favourites, an HTTPS lock that opens Certificate Inspector, external open, and a SimFilter-linked block page with a one-time bypass.
+- **Self-developed SimFilter ad blocker**: a fully in-house rule engine (no third-party lists) with 35 built-in rules across ads / tracking / mining / popups / malware, exception rules, custom rules, URL testing, block logs and JSON rule import/export.
+- **Extended allowlist**: allowed hosts grow from 6 to 50, grouped into Search, Reference, Developer, Tools and Community; sites that refuse embedding are flagged and can be opened externally.
+- **Certificate Inspector**: subject, SAN, issuer, validity, serial, signature, public key, TLS and chain. Real SHA-256 fingerprints via Web Crypto, PEM/DER fingerprinting, copy and JSON export. Certificate fields are explicitly marked as simulated because browser JS cannot read real TLS certificates.
+- **certutil command terminal**: Windows-style CLI with `-dump`, `-verify`, `-fingerprint`, `-url`, `-hashfile`, `-store`, `-addstore`, `-delstore`, `-ping`. `-hashfile` computes real SHA-256 / SHA-1 / MD5 hashes of files chosen through the file picker.
+- **Bluetooth available**: Web Bluetooth `requestDevice` scanning, `getDevices` paired devices, GATT connect/disconnect and event logs, with a clearly labelled DEMO fallback when the API is unavailable.
+- 4 new app windows, 4 Start tiles, 5 Command Palette entries, 1 Settings page, 6 diagnostics checks and 125 new strings localised across all 11 languages.
+
+**Changed**
+- Build identity `36.0.26310.3105` with `3105` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt` and `package.json` updated.
 
 ### 36.0 Beta 1 — Public Beta
 **Added**

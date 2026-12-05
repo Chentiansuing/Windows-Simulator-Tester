@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26311.0123 — Second Developer Release | December, 2026**. Icon Pack 3.0 (37 glyphs, four styles), Lucent Fluent UI materials and detail micro-interactions, on top of the 9001 mega update.
+Current build: **36.0.26312.0123 — Devices & Media Update**. Real device connections, audio playback with headphone output, imports, Night Mode 2.0 and the home-grown Bang search engine, on top of the 26311 developer release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26311.0123
+- **Version:** 36.0.26312.0123
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,16 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26312.0123 — Devices & Media Update
+**Added**
+- **Device Center**: real Bluetooth / USB / MIDI / media-device access via browser APIs, with capability detection and permission feedback.
+- **Audio Player**: import and play local audio with volume, waveform and a generated 660Hz test tone; route output to a chosen headset with `setSinkId`.
+- **Import Hub**: drag-and-drop multi-file import, type classification, local text storage and in-session previews for binary files.
+- **Night Mode 2.0**: manual, scheduled and system-following modes with blue/black/warm tones and live warm, brightness and contrast controls.
+- **Bang Search**: a 24-entry local index with live highlighting, `!app` / `!set` / `!help` shortcuts, history and hit-rate stats.
+- **Connect & Media** overview, six Start tiles, Settings pages, Command Palette entries and six diagnostics.
+- 19 new feature flags, all ON by default; 183 strings localized (182 new keys) across all 11 languages.
 
 ### Tester 26311.0123 — Second Developer Release | December, 2026
 **Added**

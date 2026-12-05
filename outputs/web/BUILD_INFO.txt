@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26310.9001
-Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.7130
-Update: MEGA UPDATE — nine new apps (notifications, quick settings, virtual desktops, files, system monitor, theme studio, key map, automation, epic overview), 28 default-on flags, 244 localized strings
+Version: 36.0.26311.0123
+Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.9001
+Update: Second Developer Release | December, 2026 — Icon Pack 3.0 (37 glyphs, four styles), Lucent Fluent UI materials, 12 default-on flags, detail micro-interactions, 60 localized strings
 Repository: Windows-Simulator-Tester (public)

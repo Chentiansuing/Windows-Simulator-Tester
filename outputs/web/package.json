@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.9001",
+  "version": "36.0.26311.0123",
   "private": true,
-  "description": "Windows Simulator Tester 26310.9001 — First Developer Release, unified feature flags and SimEngine rewrite",
+  "description": "Windows Simulator Tester 26311.0123 — First Developer Release, unified feature flags and SimEngine rewrite",
   "scripts": {
     "start": "serve -l 8765 ."
   },

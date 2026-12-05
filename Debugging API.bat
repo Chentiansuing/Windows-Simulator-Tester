@@ -24,7 +24,7 @@ if not defined ARGS set "ARGS=ver"
 set "PORT=8765"
 if defined LOCALHOST_PORT set "PORT=%LOCALHOST_PORT%"
 
-echo Starting Windows Simulator Tester 26310.9001 debugging session...
+echo Starting Windows Simulator Tester 26311.0123 debugging session...
 echo URL: http://localhost:!PORT!/index.html?devtools=1^&debug=!ARGS!
 echo Debug API: 61 parameters in 6 groups (connectivity / ui / performance / debug / file / build)
 echo.

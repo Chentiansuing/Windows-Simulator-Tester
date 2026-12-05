@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.9001 — MEGA UPDATE**. Nine new subsystems (notifications, quick settings, virtual desktops, files, system monitor, theme studio, key map, automation and an epic overview) plus 28 default-on flags, on top of the 7130 developer release.
+Current build: **36.0.26311.0123 — Second Developer Release | December, 2026**. Icon Pack 3.0 (37 glyphs, four styles), Lucent Fluent UI materials and detail micro-interactions, on top of the 9001 mega update.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.9001
+- **Version:** 36.0.26311.0123
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26311.0123 — Second Developer Release | December, 2026
+**Added**
+- **Icon Pack 3.0**: 37 unified line glyphs applied to Start tiles, with Fluent / outline / soft / mono styles and a searchable icon library.
+- **Lucent Fluent UI**: acrylic, mica, frosted and clear materials for windows, Start, quick settings and notifications, with live corner radius, blur and shadow controls.
+- **Detail micro-interactions**: button ripples, keyboard focus rings, skeleton loading, smooth scrolling and a reduced-motion switch.
+- **Design & Icons app** with Icons / Materials / Details tabs, JSON report export, Start tile, Settings page, Command Palette entry and 4 diagnostics.
+- 12 new feature flags, all ON by default; 60 new strings localized across all 11 languages.
+- Existing 9001 apps, 7130 SimEngine and 6438 feedback/sound/BSOD features remain intact.
 
 ### Tester 26310.9001 — MEGA UPDATE
 **Added**

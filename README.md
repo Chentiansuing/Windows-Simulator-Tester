@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.6438 — Interaction & Hardware Update**. Issue feedback, motion and sound for shutdown/restart/update/search, a 0.5% chance of simulated BSOD, real hardware readout and an opt-in hardware-aware experience are now available on top of the 6051 fixes.
+Current build: **36.0.26310.7130 — First Developer Release | December, 2026**. A unified 40-flag feature center (all on by default) and a rewritten interaction/hardware subsystem (SimEngine) sit on top of the 6438 feedback, motion, BSOD and hardware features.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.6438
+- **Version:** 36.0.26310.7130
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.7130 — First Developer Release | December, 2026
+**Added / rewritten**
+- **Unified feature flag center**: 40 flags across Interface, App Capabilities, Resilience, Developer Tools and Experiments. All ON by default; per-flag toggles, enable-all, restore-defaults and JSON export.
+- **Codebase rewrite (interaction/hardware subsystem)**: sound, motion, 0.5% BSOD rolls, hardware readout and tier profiles are now one `SimEngine` (FX / Hardware / BSOD / Flags / Audit). The legacy 6438 entry points delegate to the new engine; existing power/search/update wrappers remain intact.
+- **Developer Release app** with Flags, Engine and Audit tabs, rewrite verification, Start tile, Settings page, Command Palette entry and 4 diagnostics.
+- **Build identity generation refactor**: short build number is derived from `VERSION` once and reused by title, welcome page, About, package description and locale keys.
+- The 6438 `hardwareScale` flag remains a separate legacy flag and is still OFF by default, as originally requested.
+- 140 new interface strings localized across all 11 languages.
 
 ### Tester 26310.6438 — Interaction & Hardware Update
 **Added**

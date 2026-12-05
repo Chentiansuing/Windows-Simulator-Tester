@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.6438",
+  "version": "36.0.26310.7130",
   "private": true,
-  "description": "Windows Simulator Tester 26310.6438 — Feedback, Motion & Sound, 0.5% BSOD, Real Hardware",
+  "description": "Windows Simulator Tester 26310.7130 — First Developer Release, unified feature flags and SimEngine rewrite",
   "scripts": {
     "start": "serve -l 8765 ."
   },

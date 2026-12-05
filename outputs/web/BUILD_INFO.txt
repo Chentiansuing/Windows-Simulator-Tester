@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26310.6438
-Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.6051
-Update: Interaction & Hardware — issue feedback, motion+sound for power/update/search, 0.5% simulated BSOD, real hardware readout, hardware-aware experience (off by default, feature flag)
+Version: 36.0.26310.7130
+Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.6438
+Update: First Developer Release | December, 2026 — 40 default-on feature flags, unified SimEngine rewrite (FX / Hardware / BSOD / Flags / Audit), Developer Release panel, build identity refactor
 Repository: Windows-Simulator-Tester (public)

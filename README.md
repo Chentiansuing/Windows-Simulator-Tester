@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.7130 — First Developer Release | December, 2026**. A unified 40-flag feature center (all on by default) and a rewritten interaction/hardware subsystem (SimEngine) sit on top of the 6438 feedback, motion, BSOD and hardware features.
+Current build: **36.0.26310.9001 — MEGA UPDATE**. Nine new subsystems (notifications, quick settings, virtual desktops, files, system monitor, theme studio, key map, automation and an epic overview) plus 28 default-on flags, on top of the 7130 developer release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.7130
+- **Version:** 36.0.26310.9001
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,12 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.9001 — MEGA UPDATE
+**Added**
+- **Nine new apps**: Notification Center 2.0 (groups/search/pin/DND/export), Quick Settings 2.0 (reorderable tiles + brightness/volume), Virtual Desktops 2.0 (six named desktops), File Manager 3.0 (real local text CRUD, recycle bin, import/export), System Monitor (live FPS/heap/DOM history), Theme Studio 2.0 (accent, wallpaper rotation, contrast, font scale), Key Map (custom Ctrl+Alt combos with conflict detection), Task Automation (event-to-action rules + log) and Epic Overview.
+- **28 new feature flags** across shell, files, system and power-user groups, all ON by default; existing 7130/6438 flag systems remain intact.
+- New Start tiles, nine Settings pages, nine Command Palette entries and six diagnostics; 244 new strings localized across all 11 languages.
 
 ### Tester 26310.7130 — First Developer Release | December, 2026
 **Added / rewritten**

@@ -133,11 +133,22 @@
     catch (e) { return false; }
     return V3105_ALLOWED.some(function (x) { return h === x || h.slice(-(x.length + 1)) === '.' + x; });
   }
+  var V3105_HOME_URL = 'https://example.com/';
   function v3105NormUrl(raw) {
     var s = String(raw || '').trim();
-    if (!s) return 'https://example.com/';
+    if (!s) return V3105_HOME_URL;
     if (!/^[a-z]+:\/\//i.test(s)) s = 'https://' + s;
-    try { return new URL(s).href; } catch (e) { return s; }
+    try {
+      var u = new URL(s);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : V3105_HOME_URL;
+    } catch (e) { return V3105_HOME_URL; }
+  }
+  /* 26310.6012: external links must never receive javascript:/data: URLs. */
+  function v3105SafeHref(u) {
+    try {
+      var x = new URL(String(u || ''), location.href);
+      return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : V3105_HOME_URL;
+    } catch (e) { return V3105_HOME_URL; }
   }
 
   /* ---------- Self-developed SimFilter ad blocker ---------- */
@@ -657,7 +668,7 @@
         '<input id="v3105Url" type="text" value="' + v3105Esc(url) + '">' +
         '<button id="v3105Fav" class="' + (v3105IsFav(url) ? 'on' : '') + '">' + (v3105IsFav(url) ? '★' : '☆') + '</button>' +
         '<button id="v3105Go" class="v3105-btn primary">' + v3105Esc(v3105T('ed_go')) + '</button>' +
-        '<a id="v3105External" target="_blank" rel="noopener">' + v3105Esc(v3105T('ed_external')) + '</a>' +
+        '<a id="v3105External" target="_blank" rel="noopener noreferrer">' + v3105Esc(v3105T('ed_external')) + '</a>' +
       '</div>' +
       '<div class="v3105-cats">' + V3105_CATS.map(function (c) {
         return '<div class="v3105-catgroup"><b>' + v3105Esc(v3105T(c.key)) + '</b><div>' + c.hosts.slice(0, 8).map(function (h) {
@@ -683,14 +694,14 @@
           '<p>' + v3105Esc(v3105T('ed_blocked_d')) + '</p><code>' + v3105Esc(check.rule.id + '  ' + check.rule.p + '  ·  ' + v3105CatName(check.rule.c)) + '</code>' +
           '<button id="v3105Bypass">' + v3105Esc(v3105T('ed_bypass')) + '</button></div>', 'is-blocked');
         body.querySelector('#v3105Bypass').onclick = function () { load(u, true, true); };
-        tab.url = u; input.value = u; ext.href = u; V3105.lastEdgeUrl = u;
+        tab.url = u; input.value = u; ext.href = v3105SafeHref(u); V3105.lastEdgeUrl = u;
         updateStatus(); return;
       }
       load(u, push, false);
     }
     function load(u, push, bypass) {
       overlay.hidden = true; frame.removeAttribute('src');
-      tab.url = u; input.value = u; ext.href = u; V3105.lastEdgeUrl = u;
+      tab.url = u; input.value = u; ext.href = v3105SafeHref(u); V3105.lastEdgeUrl = u;
       if (push !== false) {
         tab.hist = tab.hist.slice(0, tab.hi + 1);
         tab.hist.push(u); tab.hi = tab.hist.length - 1;

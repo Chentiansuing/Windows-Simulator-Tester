@@ -2,20 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.5647 — Feature Growth Update**. Weather 2.0, a Date hub, Copilot Extreme, Installation Simulation 2.0 and Browser Ultra are now available on top of the merged 4123 feature set.
+Current build: **36.0.26310.6012 — Reliability & Security Update**. A safe arithmetic watch evaluator, hardened external links and URL guards, storage self-healing and a new Repair Center are now available on top of the merged 5647 feature set.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.5647
-- **Repository:** Windows-Simulator-Tester
-
-## Project identity
-
-- **Product:** Windows Simulator Tester
-- **Channel:** Tester (merged)
-- **Version:** 36.0.26310.5647
+- **Version:** 36.0.26310.6012
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -23,6 +16,18 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.6012 — Reliability & Security Update
+**Fixed**
+- **Watch expression execution**: Debugging API watches no longer call `eval`; a safe arithmetic-only evaluator handles numbers, `+ - * / %`, parentheses and constants, and blocks invalid input.
+- **External-link protocol bypass**: external-open links in the Edge simulator and real-browser module now accept only http/https and always include `noopener noreferrer`, preventing `javascript:` / `data:` URLs.
+- **URL handling**: address-bar input with a non-web scheme falls back to a safe home page instead of being assigned to a link or frame.
+- **Local storage resilience**: corrupted simulator JSON keys are detected by the Repair Center and can be reset without touching valid settings.
+- **Embedded frames**: frames missing a `sandbox` attribute are detected and can be hardened in one click.
+
+**Added**
+- **Repair Center**: a new app window with six live checks, one-click repair, JSON report export, a Start tile, a Settings page, a Command Palette entry and 4 diagnostics checks.
+- 68 new interface strings localised across all 11 languages; version identity updated in title, welcome page, About, build info, package description and debugger launcher.
 
 ### Tester 26310.5647 — Feature Growth Update
 **Added**

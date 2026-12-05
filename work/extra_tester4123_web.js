@@ -40,6 +40,45 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* 26310.6012 security fix: watch expressions are arithmetic only, never JavaScript.
+   * Supports numbers, + - * / %, parentheses and the constants pi/e. */
+  function t4123SafeEval(src) {
+    var raw = String(src == null ? '' : src).trim();
+    if (!raw || raw.length > 120) throw new Error('empty or too long');
+    var compact = raw.replace(/\s+/g, '');
+    var tokens = compact.match(/^(?:\d+(?:\.\d+)?|pi|e|[+\-*/%()])+$/) ? compact.match(/\d+(?:\.\d+)?|pi|e|[+\-*/%()]/g) : null;
+    if (!tokens) throw new Error('only arithmetic expressions are allowed');
+    var i = 0;
+    function peek() { return tokens[i]; }
+    function factor() {
+      var t = peek();
+      if (t === '-') { i++; return -factor(); }
+      if (t === '+') { i++; return factor(); }
+      if (t === '(') { i++; var v = expr(); if (peek() !== ')') throw new Error('missing )'); i++; return v; }
+      if (t === 'pi') { i++; return Math.PI; }
+      if (t === 'e') { i++; return Math.E; }
+      if (t && /^\d/.test(t)) { i++; return Number(t); }
+      throw new Error('invalid token: ' + t);
+    }
+    function term() {
+      var v = factor();
+      while (peek() === '*' || peek() === '/' || peek() === '%') {
+        var op = peek(); i++; var r = factor();
+        if (op === '*') v *= r;
+        else if (op === '/') { if (r === 0) throw new Error('division by zero'); v /= r; }
+        else { if (r === 0) throw new Error('division by zero'); v %= r; }
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (peek() === '+' || peek() === '-') { var op = peek(); i++; v = op === '+' ? v + term() : v - term(); }
+      return v;
+    }
+    var out = expr();
+    if (i !== tokens.length || !isFinite(out)) throw new Error('invalid expression');
+    return out;
+  }
   function t4123Download(data, name, type) {
     try {
       var url = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' }));
@@ -702,8 +741,8 @@
       VTESTER4123.watchExpr = val;
       if (VTESTER4123.watchTimer) clearInterval(VTESTER4123.watchTimer);
       VTESTER4123.watchTimer = setInterval(function () {
-        try { t4123Log('watch ' + VTESTER4123.watchExpr + ' = ' + String(eval(VTESTER4123.watchExpr)), 'debug'); }
-        catch (e) { t4123Log('watch error: ' + e.message, 'err'); }
+        try { t4123Log('watch ' + VTESTER4123.watchExpr + ' = ' + String(t4123SafeEval(VTESTER4123.watchExpr)), 'debug'); }
+        catch (e) { t4123Log('watch blocked: ' + e.message + ' (arithmetic only)', 'err'); }
       }, 2000);
       t4123Log('watchAdd: ' + val, 'ok');
     } else if (cmd === 'watchClear') {

@@ -239,12 +239,19 @@
       return u.protocol === 'https:' && VDEV_ALLOWED.some(function (h) { return u.hostname === h || u.hostname.endsWith('.' + h); });
     } catch (e) { return false; }
   }
+  /* 26310.6012: block javascript:/data: schemes on external links. */
+  function vDevSafeHref(u) {
+    try {
+      var x = new URL(String(u || ''), location.href);
+      return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : 'https://example.com/';
+    } catch (e) { return 'https://example.com/'; }
+  }
   var vDevEdgeOld = AppWindows._renderEdge;
   function vDevRenderEdge(body, url) {
     var target = url || 'https://example.com/';
     body.className = 'v29-app dev-browser';
     body.innerHTML = vDevHead(vDevT('app_realbrowser'), vDevT('dev_browser_sub'), vDevChip('IFRAME')) +
-      '<div class="dev-address"><button id="devBack">' + vDevEsc(vDevT('dev_back')) + '</button><input id="devUrl" value="' + vDevEsc(target) + '"><button id="devGo">' + vDevEsc(vDevT('dev_go')) + '</button><a id="devExternal" target="_blank" rel="noopener">' + vDevEsc(vDevT('dev_external')) + '</a></div>' +
+      '<div class="dev-address"><button id="devBack">' + vDevEsc(vDevT('dev_back')) + '</button><input id="devUrl" value="' + vDevEsc(target) + '"><button id="devGo">' + vDevEsc(vDevT('dev_go')) + '</button><a id="devExternal" target="_blank" rel="noopener noreferrer">' + vDevEsc(vDevT('dev_external')) + '</a></div>' +
       '<div class="dev-quick">' + VDEV_ALLOWED.slice(0, 4).map(function (h) {
         return '<button data-url="https://' + h + '/">' + vDevEsc(h) + '</button>';
       }).join('') + '</div>' +
@@ -252,7 +259,7 @@
       '<iframe id="devFrame" title="simulated browser" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
     var frame = body.querySelector('#devFrame'), input = body.querySelector('#devUrl'), notice = body.querySelector('#devBrowserNotice'), ext = body.querySelector('#devExternal');
     function go(u) {
-      input.value = u; ext.href = u;
+      input.value = u; ext.href = vDevSafeHref(u);
       if (!vDevAllowed(u)) {
         frame.removeAttribute('src');
         notice.textContent = vDevT('dev_blocked');

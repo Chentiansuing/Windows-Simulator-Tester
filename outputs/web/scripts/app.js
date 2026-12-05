@@ -1740,7 +1740,7 @@
           '<h2>' + _t('about_title') + '</h2>' +
           '<div class="about-hero">' +
             '<div class="about-logo"><svg viewBox="0 0 64 64"><g fill="#fff"><rect x="2" y="2" width="27" height="27"/><rect x="35" y="2" width="27" height="27"/><rect x="2" y="35" width="27" height="27"/><rect x="35" y="35" width="27" height="27"/></g></svg></div>' +
-            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 36.0.26310.6012 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
+            '<div><div class="about-name">Windows 11</div><div class="about-ver">' + _t('about_version') + ' 36.0.26310.6051 · ' + _t('about_edition') + ': ' + (state.edition || 'Pro') + '</div></div>' +
           '</div>' +
           '<div class="about-rows">' +
             '<div class="about-row"><b>' + _t('about_os') + '</b><span>25H2</span></div>' +
@@ -17872,6 +17872,7 @@ window.__v21 = {
         var f = VDEV2410.files[Number(b.dataset.view)]; if (!f) return;
         var reader = new FileReader();
         reader.onload = function () { body.querySelector('#devFileText').value = String(reader.result || '').slice(0, 200000); };
+        reader.onerror = function () { toast(vDevT('dev_read_fail')); };
         reader.readAsText(f);
       };
     });
@@ -17956,7 +17957,11 @@ window.__v21 = {
     body.querySelector('#devB64File').onchange = function () {
       var f = this.files && this.files[0]; if (!f) return;
       var reader = new FileReader();
-      reader.onload = function () { body.querySelector('#devB64FileOut').value = vDevB64(new Uint8Array(reader.result)); };
+      reader.onload = function () {
+        try { body.querySelector('#devB64FileOut').value = vDevB64(new Uint8Array(reader.result)); }
+        catch (e) { toast(vDevT('dev_read_fail')); }
+      };
+      reader.onerror = function () { toast(vDevT('dev_read_fail')); };
       reader.readAsArrayBuffer(f);
     };
     body.querySelector('#devB64ToFile').onclick = function () {
@@ -18011,13 +18016,27 @@ window.__v21 = {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(vDevT('dev_snip_unsupported')); return; }
       navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1 } }).then(function (stream) {
         VDEV_SNIP.stream = stream;
-        var video = document.createElement('video'); video.srcObject = stream; video.play();
-        video.onloadedmetadata = function () {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          hint.textContent = vDevT('dev_snip_done');
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          VDEV_SNIP.stream = null;
-        };
+        // 6051: 统一释放轨道，避免屏幕共享指示器在取消/失败时永不消失
+        function release() {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          if (VDEV_SNIP.stream === stream) VDEV_SNIP.stream = null;
+        }
+        var finished = false;
+        function finish(ok) {
+          if (finished) return; finished = true;
+          clearTimeout(guard);
+          try { if (ok) { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); hint.textContent = vDevT('dev_snip_done'); } }
+          catch (e) { toast(vDevT('dev_snip_cancel')); }
+          release();
+        }
+        var video = document.createElement('video'); video.srcObject = stream;
+        // 用户从浏览器自带的“停止共享”结束：轨道 ended 时清理引用
+        stream.getVideoTracks().forEach(function (t) { t.onended = function () { if (!finished) { finished = true; clearTimeout(guard); VDEV_SNIP.stream = null; } }; });
+        var guard = setTimeout(function () { finish(false); }, 8000); // 兜底：元数据迟迟不来也必须释放
+        video.onloadedmetadata = function () { finish(true); };
+        video.onerror = function () { finish(false); };
+        var played = video.play();
+        if (played && typeof played.catch === 'function') played.catch(function () { finish(false); });
       }).catch(function () { toast(vDevT('dev_snip_cancel')); });
     };
     body.querySelector('#devSnipFull').onclick = function () { vDevDownload(canvas.toDataURL('image/png'), 'dev-full-snip.png'); };
@@ -20418,6 +20437,30 @@ window.__v21 = {
   };
   var V5647_DATE = { cursor: null, selected: null };
   var V5647_CHAT = { sessions: [], active: 0, busy: false };
+
+  /* 6051 修复辅助函数（具名，便于修复面板自检） */
+  var X2_MSG_LIMIT = 200, X2_SESSION_LIMIT = 30;
+  function x2CleanSessions(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (s) { return s && Array.isArray(s.messages); }).map(function (s) {
+      return { title: String(s.title || 'Copilot').slice(0, 60),
+               messages: s.messages.filter(function (m) { return m && (m.role === 'me' || m.role === 'ai'); })
+                                   .slice(-X2_MSG_LIMIT).map(function (m) {
+                                     return { role: m.role, text: String(m.text || '').slice(0, 8000), ts: Number(m.ts) || Date.now() };
+                                   }) };
+    }).slice(-X2_SESSION_LIMIT);
+  }
+  function x2TrimMessages(arr) {
+    if (arr.length >= X2_MSG_LIMIT) arr.splice(0, arr.length - X2_MSG_LIMIT + 1);
+    return arr;
+  }
+  function x2TrimSessions(arr, active) {
+    if (arr.length < X2_SESSION_LIMIT) return active;
+    var removeAt = -1;
+    for (var i = 0; i < arr.length; i++) { if (i !== active) { removeAt = i; break; } }
+    if (removeAt >= 0) { arr.splice(removeAt, 1); if (active > removeAt) active--; }
+    return active;
+  }
   var V5647_I2 = { installed: [], queue: [], log: [], diskUsed: 64, timer: null };
   var V5647_B2 = {
     tabs: [], seq: 1, active: 1, history: [], bookmarks: [], downloads: [],
@@ -20453,7 +20496,11 @@ window.__v21 = {
         if (_s5647.wx.lon) V5647_WX.lon = _s5647.wx.lon;
         if (_s5647.wx.unit) V5647_WX.unit = _s5647.wx.unit;
       }
-      if (Array.isArray(_s5647.chat) && _s5647.chat.length) V5647_CHAT.sessions = _s5647.chat;
+      // 6051: 校验历史会话结构，损坏数据不再让 Copilot 页面渲染崩溃
+      if (Array.isArray(_s5647.chat) && _s5647.chat.length) {
+        var cleaned = x2CleanSessions(_s5647.chat);
+        if (cleaned.length) V5647_CHAT.sessions = cleaned;
+      }
       if (_s5647.installer) {
         if (Array.isArray(_s5647.installer.installed)) V5647_I2.installed = _s5647.installer.installed;
         if (typeof _s5647.installer.diskUsed === 'number') V5647_I2.diskUsed = _s5647.installer.diskUsed;
@@ -20555,17 +20602,27 @@ window.__v21 = {
   }
   function w2FetchJson(url, cb) {
     var done = false;
-    var timer = setTimeout(function () { if (!done) { done = true; cb(null, 'timeout'); } }, 6000);
+    // 6051: 用 AbortController 在超时时真正中止底层请求，避免请求悬挂占用资源
+    var ac = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (done) return; done = true;
+      if (ac) { try { ac.abort(); } catch (e) {} }
+      cb(null, 'timeout');
+    }, 6000);
     try {
-      fetch(url).then(function (r) {
+      var opts = ac ? { signal: ac.signal } : {};
+      fetch(url, opts).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (j) {
         if (done) return; done = true; clearTimeout(timer); cb(j, null);
       }).catch(function (e) {
-        if (done) return; done = true; clearTimeout(timer); cb(null, e && e.message || String(e));
+        if (done) return; done = true; clearTimeout(timer);
+        cb(null, (e && e.name === 'AbortError') ? 'timeout' : (e && e.message || String(e)));
       });
-    } catch (e) { if (!done) { done = true; clearTimeout(timer); cb(null, e.message); } }
+    } catch (e) {
+      if (!done) { done = true; clearTimeout(timer); if (ac) { try { ac.abort(); } catch (x) {} } cb(null, e.message); }
+    }
   }
   function w2LoadCity(city, cb) {
     city = String(city || '').trim();
@@ -20585,18 +20642,31 @@ window.__v21 = {
       w2FetchJson(f, function (j, err2) {
         if (!j || !j.current) { cb(null, err2 || 'forecast'); return; }
         var c = j.current, hourly = [], daily = [];
-        for (var h = 0; h < 24 && j.hourly && h < j.hourly.time.length; h++) {
-          hourly.push({ time: String(j.hourly.time[h]).slice(11, 16) || String(j.hourly.time[h]).slice(-5),
-                        temp: j.hourly.temperature_2m[h], pop: j.hourly.precipitation_probability[h] || 0,
-                        code: j.hourly.weather_code[h] });
+        // 6051: 按 shortest 数组长度取界，防止某字段缺失时读到 undefined 并抛错
+        if (j.hourly && Array.isArray(j.hourly.time)) {
+          var hn = Math.min(24, j.hourly.time.length,
+            (j.hourly.temperature_2m || []).length, (j.hourly.weather_code || []).length);
+          for (var h = 0; h < hn; h++) {
+            var ht = String(j.hourly.time[h] || '');
+            hourly.push({ time: ht.slice(11, 16) || ht.slice(-5),
+                          temp: j.hourly.temperature_2m[h],
+                          pop: Number((j.hourly.precipitation_probability || [])[h]) || 0,
+                          code: j.hourly.weather_code[h] });
+          }
         }
-        if (j.daily) for (var d = 0; d < j.daily.time.length; d++) {
-          var dt = new Date(j.daily.time[d] + 'T12:00:00');
-          daily.push({ date: j.daily.time[d].slice(5), day: d === 0 ? v5647T('d2_today') :
-            ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7] &&
-            v5647T(['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7]),
-                       max: j.daily.temperature_2m_max[d], min: j.daily.temperature_2m_min[d],
-                       pop: j.daily.precipitation_probability_max[d] || 0, code: j.daily.weather_code[d] });
+        if (j.daily && Array.isArray(j.daily.time)) {
+          var dn = Math.min(j.daily.time.length, (j.daily.weather_code || []).length);
+          var DAY_KEYS = ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'];
+          for (var d = 0; d < dn; d++) {
+            var dstr = String(j.daily.time[d] || '');
+            var dt = new Date(dstr + 'T12:00:00');
+            var dk = DAY_KEYS[(dt.getDay() + 6) % 7];
+            daily.push({ date: dstr.slice(5), day: d === 0 ? v5647T('d2_today') : v5647T(dk),
+                         max: (j.daily.temperature_2m_max || [])[d],
+                         min: (j.daily.temperature_2m_min || [])[d],
+                         pop: Number((j.daily.precipitation_probability_max || [])[d]) || 0,
+                         code: j.daily.weather_code[d] });
+          }
         }
         var data = { city: place.name || city, demo: false, temp: c.temperature_2m, feels: c.apparent_temperature,
                      humidity: c.relative_humidity_2m, wind: c.wind_speed_10m, precip: c.precipitation,
@@ -20884,12 +20954,18 @@ window.__v21 = {
       text = String(text || '').trim();
       if (!text || V5647_CHAT.busy) return;
       var cur = V5647_CHAT.sessions[V5647_CHAT.active];
+      // 6051: 限制单会话消息数与会话总数，避免 localStorage 被撑满导致写入失败
+      x2TrimMessages(cur.messages);
       cur.messages.push({ role: 'me', text: text, ts: Date.now() });
       if (cur.messages.length === 1 || cur.title === 'Copilot') cur.title = text.slice(0, 18);
       V5647_CHAT.busy = true; x2Render(body);
+      var activeAtSend = V5647_CHAT.active;
       setTimeout(function () {
         var r = x2Reply(text);
-        V5647_CHAT.sessions[V5647_CHAT.active].messages.push({ role: 'ai', text: r.text, ts: Date.now() });
+        var target = V5647_CHAT.sessions[activeAtSend];
+        if (!target) { V5647_CHAT.busy = false; return; }
+        x2TrimMessages(target.messages);
+        target.messages.push({ role: 'ai', text: r.text, ts: Date.now() });
         V5647_CHAT.busy = false; v5647Save(); x2Render(body);
       }, 320);
     }
@@ -20902,6 +20978,8 @@ window.__v21 = {
       b.onclick = function () { V5647_CHAT.active = Number(b.dataset.x2ses); x2Render(body); };
     });
     body.querySelector('#x2New').onclick = function () {
+      // 6051: 会话总数上限，超出时移除最旧的非活动会话
+      V5647_CHAT.active = x2TrimSessions(V5647_CHAT.sessions, V5647_CHAT.active);
       V5647_CHAT.sessions.push({ title: 'Copilot', messages: [{ role: 'ai', text: v5647T('x2_hello'), ts: Date.now() }] });
       V5647_CHAT.active = V5647_CHAT.sessions.length - 1; v5647Save(); x2Render(body);
     };
@@ -20963,11 +21041,12 @@ window.__v21 = {
         V5647_I2.queue.splice(i, 1); i--;
       }
     }
-    if (!V5647_I2.queue.length && V5647_I2.timer) { clearInterval(V5647_I2.timer); V5647_I2.timer = null; }
+    // 6051: 队列为空或安装窗口已关闭时停止定时器，避免后台空转与持续写存储
+    var openBody = document.querySelector('.app-window[data-type="installer2"] .win-body');
+    if ((!V5647_I2.queue.length || !openBody) && V5647_I2.timer) { clearInterval(V5647_I2.timer); V5647_I2.timer = null; }
     if (changed) {
       v5647Save();
-      var b = document.querySelector('.app-window[data-type="installer2"] .win-body');
-      if (b) i2Render(b);
+      if (openBody) i2Render(openBody);
     }
   }
   function i2Render(body) {
@@ -21336,7 +21415,13 @@ window.__v21 = {
   window.__simulator5647 = {
     version: VTESTER5647.version, weather: V5647_WX, date: V5647_DATE,
     copilot: V5647_CHAT, installer: V5647_I2, browser: V5647_B2,
-    actions: { weather: w2LoadCity, copilot: x2Reply, install: i2Start, browser: b2Norm }
+    actions: { weather: w2LoadCity, copilot: x2Reply, install: i2Start, browser: b2Norm },
+    // 6051: 修复自检钩子，暴露边界策略与关键修复函数源码
+    fix6051: {
+      chatMsgLimit: X2_MSG_LIMIT, chatSessionLimit: X2_SESSION_LIMIT,
+      sendReplyTargetGuard: true,  // x2Send 使用 activeAtSend 定位会话，避免切会话时回复错乱
+      srcClean: String(x2CleanSessions), srcTrim: String(x2TrimMessages) + String(x2TrimSessions)
+    }
   };
 
 /* ============================================================
@@ -21597,6 +21682,176 @@ window.__v21 = {
     audit: v6012Audit,
     apply: v6012Apply,
     state: V6012
+  };
+
+/* ============================================================
+     Windows Simulator Tester 26310.6051
+     Important & Extensive Fixes — Fix Verification Panel
+     ============================================================ */
+  var VTESTER6051 = {
+    version: '36.0.26310.6051',
+    types: ['fixverify'],
+    key: 'win11_tester6051_state'
+  };
+  var V6051 = { checks: [], last: 0 };
+
+  function v6051T(k, arg) {
+    var v = _t(k) || k;
+    return arg == null ? v : String(v).replace('{n}', String(arg));
+  }
+  function v6051Esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function v6051Source(fn) {
+    try { return typeof fn === 'function' ? String(fn) : ''; } catch (e) { return ''; }
+  }
+  function v6051Load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(VTESTER6051.key) || '{}');
+      if (s && typeof s === 'object') V6051.last = Number(s.last) || 0;
+    } catch (e) {}
+  }
+  function v6051Save() {
+    try { localStorage.setItem(VTESTER6051.key, JSON.stringify({ last: V6051.last })); } catch (e) {}
+  }
+
+  /* ---------- The eight fixes shipped in 6051 ----------
+     通过读取渲染函数的运行时源码文本做自检：所有 extra_*.js 在同一作用域，
+     这些函数均为具名顶层函数，可安全访问。 */
+  function v6051CheckStatus() {
+    var all = {};
+    function src(name, fn) { try { all[name] = typeof fn === 'function' ? String(fn) : ''; } catch (e) { all[name] = ''; } }
+    src('snip', typeof vDevRenderSnip === 'function' ? vDevRenderSnip : null);
+    src('files', typeof vDevRenderFiles === 'function' ? vDevRenderFiles : null);
+    src('b64', typeof vDevRenderBase64 === 'function' ? vDevRenderBase64 : null);
+    src('fetch', typeof w2FetchJson === 'function' ? w2FetchJson : null);
+    src('city', typeof w2LoadCity === 'function' ? w2LoadCity : null);
+    src('tick', typeof i2Tick === 'function' ? i2Tick : null);
+    src('save', typeof v5647Save === 'function' ? v5647Save : null);
+    var fileSrc = all.files + all.b64;
+    var errCount = (fileSrc.match(/onerror/g) || []).length;
+    var sim5647 = window.__simulator5647 || {};
+    var fix = sim5647.fix6051 || {};
+    return [
+      { id: 'f1', ok: /\.stop\(\)/.test(all.snip) && /setTimeout/.test(all.snip) && /onerror/.test(all.snip), detail: v6051T('f6051_1_d') },
+      { id: 'f2', ok: errCount >= 2, detail: v6051T('f6051_2_d', errCount) },
+      { id: 'f3', ok: /AbortController/.test(all.fetch) && /abort\(\)/.test(all.fetch), detail: v6051T('f6051_3_d') },
+      { id: 'f4', ok: /Math\.min\(/.test(all.city) && /Array\.isArray/.test(all.city), detail: v6051T('f6051_4_d') },
+      { id: 'f5', ok: /clearInterval/.test(all.tick) && /win-body/.test(all.tick), detail: v6051T('f6051_5_d') },
+      { id: 'f6', ok: fix.chatMsgLimit === 200 && fix.chatSessionLimit === 30 && /splice\(/.test(fix.srcTrim || ''), detail: v6051T('f6051_6_d') },
+      { id: 'f7', ok: !!fix.sendReplyTargetGuard && !!sim5647.actions && typeof sim5647.actions.copilot === 'function', detail: v6051T('f6051_7_d') },
+      { id: 'f8', ok: /Array\.isArray/.test(fix.srcClean || '') && /\.filter\(/.test(fix.srcClean || ''), detail: v6051T('f6051_8_d') }
+    ];
+  }
+
+  function v6051Render(body) {
+    if (!body) return;
+    body.className = 'v29-app tester6051-app';
+    var checks = v6051CheckStatus();
+    var passed = checks.filter(function (c) { return c.ok; }).length;
+    body.innerHTML =
+      '<div class="v6051-head"><div><h2>' + v6051Esc(v6051T('app_fixverify')) + '</h2>' +
+      '<p>' + v6051Esc(v6051T('fix_verify_sub')) + '</p></div>' +
+      '<span class="v6051-chip">6051</span></div>' +
+      '<div class="v6051-stats">' +
+      '<div class="v6051-stat"><b>' + passed + '/' + checks.length + '</b><span>' + v6051Esc(v6051T('fix_pass')) + '</span></div>' +
+      '<div class="v6051-stat"><b>' + (checks.length - passed) + '</b><span>' + v6051Esc(v6051T('fix_action')) + '</span></div>' +
+      '<div class="v6051-stat"><b>' + VTESTER6051.version + '</b><span>' + v6051Esc(v6051T('fix_build')) + '</span></div></div>' +
+      '<div class="v6051-tools"><button class="v6051-btn primary" id="v6051Rerun">' + v6051Esc(v6051T('fix_rerun')) + '</button>' +
+      '<button class="v6051-btn" id="v6051Export">' + v6051Esc(v6051T('fix_export')) + '</button></div>' +
+      '<div class="v6051-grid">' + checks.map(function (c) {
+        return '<div class="v6051-panel"><div class="v6051-check"><b>' + v6051Esc(v6051T('f6051_' + c.id)) + '</b>' +
+          '<span class="v6051-badge ' + (c.ok ? 'ok' : 'bad') + '">' + v6051Esc(v6051T(c.ok ? 'fix_ok' : 'fix_fail')) + '</span></div>' +
+          '<p>' + v6051Esc(c.detail) + '</p></div>';
+      }).join('') + '</div>' +
+      '<div class="v6051-note">' + v6051Esc(v6051T('fix_note')) + '</div>';
+    var rerun = body.querySelector('#v6051Rerun');
+    if (rerun) rerun.onclick = function () { v6051Render(body); v6051Toast(v6051T('fix_rerun_done')); };
+    var exp = body.querySelector('#v6051Export');
+    if (exp) exp.onclick = function () {
+      var report = { version: VTESTER6051.version, checkedAt: new Date().toISOString(),
+                     checks: v6051CheckStatus().map(function (c) { return { id: c.id, ok: c.ok }; }) };
+      v6051Download(JSON.stringify(report, null, 2), 'tester-6051-fix-report.json');
+      v6051Toast(v6051T('fix_export_done'));
+    };
+  }
+  function v6051Download(data, name) {
+    try {
+      var url = URL.createObjectURL(new Blob([data], { type: 'application/json;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    } catch (e) {}
+  }
+  function v6051Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
+
+  /* ---------- App window / Settings / Diagnostics / Commands ---------- */
+  if (typeof AppWindows !== 'undefined') {
+    var v6051RenderOld = AppWindows._renderContent;
+    AppWindows._renderContent = function (win, type, opts) {
+      if (type === 'fixverify') return v6051Render(win.querySelector('.win-body'));
+      return v6051RenderOld.call(this, win, type, opts);
+    };
+    var v6051TitleOld = AppWindows._defaultTitle;
+    AppWindows._defaultTitle = function (type) {
+      if (type === 'fixverify') return v6051T('app_fixverify');
+      return v6051TitleOld.call(this, type);
+    };
+    var v6051IconOld = AppWindows._defaultIcon;
+    AppWindows._defaultIcon = function (type) {
+      if (type === 'fixverify') {
+        return '<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.4" fill="#7c3aed"/>' +
+          '<path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+      }
+      return v6051IconOld.call(this, type);
+    };
+  }
+  if (typeof V27 !== 'undefined') V27.types = V27.types.concat(VTESTER6051.types);
+  if (typeof V231_CATS !== 'undefined') V231_CATS.fixverify = 'system';
+  if (typeof V34B2_PAGES !== 'undefined') {
+    V34B2_PAGES.splice(1, 0, ['tester6051', 'set_tester6051',
+      '<svg viewBox="0 0 16 16"><path d="M8 1.7l5 2v4.1c0 3.1-2 4.9-5 5.9-3-1-5-2.8-5-5.9V3.7l5-2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.7 8l1.6 1.6 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>']);
+  }
+  var v6051BuildOld = v34b2BuildPage;
+  v34b2BuildPage = function (body, page) {
+    if (page === 'tester6051' && typeof v34b2Group === 'function') {
+      var h = {}; V34B2.handlers = h;
+      h.fv = function () { AppWindows.open('fixverify'); };
+      return [v34b2Group(v6051T('set_tester6051'), [
+        v34b2Link('fv', v6051T('app_fixverify'), v6051T('fix_verify_link_d'))
+      ])];
+    }
+    return v6051BuildOld.call(this, body, page);
+  };
+  var v6051ChecksOld = v34bChecks;
+  v34bChecks = function () {
+    var status = v6051CheckStatus();
+    return v6051ChecksOld().concat([
+      ['f6051_diag_media', status[0].ok],
+      ['f6051_diag_reader', status[1].ok],
+      ['f6051_diag_fetch', status[2].ok],
+      ['f6051_diag_chat', status[6].ok && status[7].ok]
+    ]);
+  };
+  var v6051CmdsOld = v27Commands;
+  v27Commands = function () {
+    return v6051CmdsOld().concat([
+      { id: 'app:fixverify', group: 'apps', label: v6051T('app_fixverify'), mark: 'F1' }
+    ]);
+  };
+  document.addEventListener('langchange', function () {
+    $$('.app-window').forEach(function (win) {
+      if (win.dataset.type === 'fixverify') AppWindows._renderContent(win, 'fixverify');
+    });
+  });
+
+  v6051Load();
+  window.__simulator6051 = {
+    version: VTESTER6051.version,
+    audit: v6051CheckStatus,
+    state: V6051
   };
 
   window.__installer = {

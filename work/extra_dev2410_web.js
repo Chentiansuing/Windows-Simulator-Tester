@@ -71,6 +71,7 @@
         var f = VDEV2410.files[Number(b.dataset.view)]; if (!f) return;
         var reader = new FileReader();
         reader.onload = function () { body.querySelector('#devFileText').value = String(reader.result || '').slice(0, 200000); };
+        reader.onerror = function () { toast(vDevT('dev_read_fail')); };
         reader.readAsText(f);
       };
     });
@@ -155,7 +156,11 @@
     body.querySelector('#devB64File').onchange = function () {
       var f = this.files && this.files[0]; if (!f) return;
       var reader = new FileReader();
-      reader.onload = function () { body.querySelector('#devB64FileOut').value = vDevB64(new Uint8Array(reader.result)); };
+      reader.onload = function () {
+        try { body.querySelector('#devB64FileOut').value = vDevB64(new Uint8Array(reader.result)); }
+        catch (e) { toast(vDevT('dev_read_fail')); }
+      };
+      reader.onerror = function () { toast(vDevT('dev_read_fail')); };
       reader.readAsArrayBuffer(f);
     };
     body.querySelector('#devB64ToFile').onclick = function () {
@@ -210,13 +215,27 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(vDevT('dev_snip_unsupported')); return; }
       navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 1 } }).then(function (stream) {
         VDEV_SNIP.stream = stream;
-        var video = document.createElement('video'); video.srcObject = stream; video.play();
-        video.onloadedmetadata = function () {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          hint.textContent = vDevT('dev_snip_done');
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          VDEV_SNIP.stream = null;
-        };
+        // 6051: 统一释放轨道，避免屏幕共享指示器在取消/失败时永不消失
+        function release() {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          if (VDEV_SNIP.stream === stream) VDEV_SNIP.stream = null;
+        }
+        var finished = false;
+        function finish(ok) {
+          if (finished) return; finished = true;
+          clearTimeout(guard);
+          try { if (ok) { ctx.drawImage(video, 0, 0, canvas.width, canvas.height); hint.textContent = vDevT('dev_snip_done'); } }
+          catch (e) { toast(vDevT('dev_snip_cancel')); }
+          release();
+        }
+        var video = document.createElement('video'); video.srcObject = stream;
+        // 用户从浏览器自带的“停止共享”结束：轨道 ended 时清理引用
+        stream.getVideoTracks().forEach(function (t) { t.onended = function () { if (!finished) { finished = true; clearTimeout(guard); VDEV_SNIP.stream = null; } }; });
+        var guard = setTimeout(function () { finish(false); }, 8000); // 兜底：元数据迟迟不来也必须释放
+        video.onloadedmetadata = function () { finish(true); };
+        video.onerror = function () { finish(false); };
+        var played = video.play();
+        if (played && typeof played.catch === 'function') played.catch(function () { finish(false); });
       }).catch(function () { toast(vDevT('dev_snip_cancel')); });
     };
     body.querySelector('#devSnipFull').onclick = function () { vDevDownload(canvas.toDataURL('image/png'), 'dev-full-snip.png'); };

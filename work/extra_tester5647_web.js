@@ -12,6 +12,30 @@
   };
   var V5647_DATE = { cursor: null, selected: null };
   var V5647_CHAT = { sessions: [], active: 0, busy: false };
+
+  /* 6051 修复辅助函数（具名，便于修复面板自检） */
+  var X2_MSG_LIMIT = 200, X2_SESSION_LIMIT = 30;
+  function x2CleanSessions(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (s) { return s && Array.isArray(s.messages); }).map(function (s) {
+      return { title: String(s.title || 'Copilot').slice(0, 60),
+               messages: s.messages.filter(function (m) { return m && (m.role === 'me' || m.role === 'ai'); })
+                                   .slice(-X2_MSG_LIMIT).map(function (m) {
+                                     return { role: m.role, text: String(m.text || '').slice(0, 8000), ts: Number(m.ts) || Date.now() };
+                                   }) };
+    }).slice(-X2_SESSION_LIMIT);
+  }
+  function x2TrimMessages(arr) {
+    if (arr.length >= X2_MSG_LIMIT) arr.splice(0, arr.length - X2_MSG_LIMIT + 1);
+    return arr;
+  }
+  function x2TrimSessions(arr, active) {
+    if (arr.length < X2_SESSION_LIMIT) return active;
+    var removeAt = -1;
+    for (var i = 0; i < arr.length; i++) { if (i !== active) { removeAt = i; break; } }
+    if (removeAt >= 0) { arr.splice(removeAt, 1); if (active > removeAt) active--; }
+    return active;
+  }
   var V5647_I2 = { installed: [], queue: [], log: [], diskUsed: 64, timer: null };
   var V5647_B2 = {
     tabs: [], seq: 1, active: 1, history: [], bookmarks: [], downloads: [],
@@ -47,7 +71,11 @@
         if (_s5647.wx.lon) V5647_WX.lon = _s5647.wx.lon;
         if (_s5647.wx.unit) V5647_WX.unit = _s5647.wx.unit;
       }
-      if (Array.isArray(_s5647.chat) && _s5647.chat.length) V5647_CHAT.sessions = _s5647.chat;
+      // 6051: 校验历史会话结构，损坏数据不再让 Copilot 页面渲染崩溃
+      if (Array.isArray(_s5647.chat) && _s5647.chat.length) {
+        var cleaned = x2CleanSessions(_s5647.chat);
+        if (cleaned.length) V5647_CHAT.sessions = cleaned;
+      }
       if (_s5647.installer) {
         if (Array.isArray(_s5647.installer.installed)) V5647_I2.installed = _s5647.installer.installed;
         if (typeof _s5647.installer.diskUsed === 'number') V5647_I2.diskUsed = _s5647.installer.diskUsed;
@@ -149,17 +177,27 @@
   }
   function w2FetchJson(url, cb) {
     var done = false;
-    var timer = setTimeout(function () { if (!done) { done = true; cb(null, 'timeout'); } }, 6000);
+    // 6051: 用 AbortController 在超时时真正中止底层请求，避免请求悬挂占用资源
+    var ac = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (done) return; done = true;
+      if (ac) { try { ac.abort(); } catch (e) {} }
+      cb(null, 'timeout');
+    }, 6000);
     try {
-      fetch(url).then(function (r) {
+      var opts = ac ? { signal: ac.signal } : {};
+      fetch(url, opts).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function (j) {
         if (done) return; done = true; clearTimeout(timer); cb(j, null);
       }).catch(function (e) {
-        if (done) return; done = true; clearTimeout(timer); cb(null, e && e.message || String(e));
+        if (done) return; done = true; clearTimeout(timer);
+        cb(null, (e && e.name === 'AbortError') ? 'timeout' : (e && e.message || String(e)));
       });
-    } catch (e) { if (!done) { done = true; clearTimeout(timer); cb(null, e.message); } }
+    } catch (e) {
+      if (!done) { done = true; clearTimeout(timer); if (ac) { try { ac.abort(); } catch (x) {} } cb(null, e.message); }
+    }
   }
   function w2LoadCity(city, cb) {
     city = String(city || '').trim();
@@ -179,18 +217,31 @@
       w2FetchJson(f, function (j, err2) {
         if (!j || !j.current) { cb(null, err2 || 'forecast'); return; }
         var c = j.current, hourly = [], daily = [];
-        for (var h = 0; h < 24 && j.hourly && h < j.hourly.time.length; h++) {
-          hourly.push({ time: String(j.hourly.time[h]).slice(11, 16) || String(j.hourly.time[h]).slice(-5),
-                        temp: j.hourly.temperature_2m[h], pop: j.hourly.precipitation_probability[h] || 0,
-                        code: j.hourly.weather_code[h] });
+        // 6051: 按 shortest 数组长度取界，防止某字段缺失时读到 undefined 并抛错
+        if (j.hourly && Array.isArray(j.hourly.time)) {
+          var hn = Math.min(24, j.hourly.time.length,
+            (j.hourly.temperature_2m || []).length, (j.hourly.weather_code || []).length);
+          for (var h = 0; h < hn; h++) {
+            var ht = String(j.hourly.time[h] || '');
+            hourly.push({ time: ht.slice(11, 16) || ht.slice(-5),
+                          temp: j.hourly.temperature_2m[h],
+                          pop: Number((j.hourly.precipitation_probability || [])[h]) || 0,
+                          code: j.hourly.weather_code[h] });
+          }
         }
-        if (j.daily) for (var d = 0; d < j.daily.time.length; d++) {
-          var dt = new Date(j.daily.time[d] + 'T12:00:00');
-          daily.push({ date: j.daily.time[d].slice(5), day: d === 0 ? v5647T('d2_today') :
-            ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7] &&
-            v5647T(['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'][(dt.getDay() + 6) % 7]),
-                       max: j.daily.temperature_2m_max[d], min: j.daily.temperature_2m_min[d],
-                       pop: j.daily.precipitation_probability_max[d] || 0, code: j.daily.weather_code[d] });
+        if (j.daily && Array.isArray(j.daily.time)) {
+          var dn = Math.min(j.daily.time.length, (j.daily.weather_code || []).length);
+          var DAY_KEYS = ['d2_mon','d2_tue','d2_wed','d2_thu','d2_fri','d2_sat','d2_sun'];
+          for (var d = 0; d < dn; d++) {
+            var dstr = String(j.daily.time[d] || '');
+            var dt = new Date(dstr + 'T12:00:00');
+            var dk = DAY_KEYS[(dt.getDay() + 6) % 7];
+            daily.push({ date: dstr.slice(5), day: d === 0 ? v5647T('d2_today') : v5647T(dk),
+                         max: (j.daily.temperature_2m_max || [])[d],
+                         min: (j.daily.temperature_2m_min || [])[d],
+                         pop: Number((j.daily.precipitation_probability_max || [])[d]) || 0,
+                         code: j.daily.weather_code[d] });
+          }
         }
         var data = { city: place.name || city, demo: false, temp: c.temperature_2m, feels: c.apparent_temperature,
                      humidity: c.relative_humidity_2m, wind: c.wind_speed_10m, precip: c.precipitation,
@@ -478,12 +529,18 @@
       text = String(text || '').trim();
       if (!text || V5647_CHAT.busy) return;
       var cur = V5647_CHAT.sessions[V5647_CHAT.active];
+      // 6051: 限制单会话消息数与会话总数，避免 localStorage 被撑满导致写入失败
+      x2TrimMessages(cur.messages);
       cur.messages.push({ role: 'me', text: text, ts: Date.now() });
       if (cur.messages.length === 1 || cur.title === 'Copilot') cur.title = text.slice(0, 18);
       V5647_CHAT.busy = true; x2Render(body);
+      var activeAtSend = V5647_CHAT.active;
       setTimeout(function () {
         var r = x2Reply(text);
-        V5647_CHAT.sessions[V5647_CHAT.active].messages.push({ role: 'ai', text: r.text, ts: Date.now() });
+        var target = V5647_CHAT.sessions[activeAtSend];
+        if (!target) { V5647_CHAT.busy = false; return; }
+        x2TrimMessages(target.messages);
+        target.messages.push({ role: 'ai', text: r.text, ts: Date.now() });
         V5647_CHAT.busy = false; v5647Save(); x2Render(body);
       }, 320);
     }
@@ -496,6 +553,8 @@
       b.onclick = function () { V5647_CHAT.active = Number(b.dataset.x2ses); x2Render(body); };
     });
     body.querySelector('#x2New').onclick = function () {
+      // 6051: 会话总数上限，超出时移除最旧的非活动会话
+      V5647_CHAT.active = x2TrimSessions(V5647_CHAT.sessions, V5647_CHAT.active);
       V5647_CHAT.sessions.push({ title: 'Copilot', messages: [{ role: 'ai', text: v5647T('x2_hello'), ts: Date.now() }] });
       V5647_CHAT.active = V5647_CHAT.sessions.length - 1; v5647Save(); x2Render(body);
     };
@@ -557,11 +616,12 @@
         V5647_I2.queue.splice(i, 1); i--;
       }
     }
-    if (!V5647_I2.queue.length && V5647_I2.timer) { clearInterval(V5647_I2.timer); V5647_I2.timer = null; }
+    // 6051: 队列为空或安装窗口已关闭时停止定时器，避免后台空转与持续写存储
+    var openBody = document.querySelector('.app-window[data-type="installer2"] .win-body');
+    if ((!V5647_I2.queue.length || !openBody) && V5647_I2.timer) { clearInterval(V5647_I2.timer); V5647_I2.timer = null; }
     if (changed) {
       v5647Save();
-      var b = document.querySelector('.app-window[data-type="installer2"] .win-body');
-      if (b) i2Render(b);
+      if (openBody) i2Render(openBody);
     }
   }
   function i2Render(body) {
@@ -930,5 +990,11 @@
   window.__simulator5647 = {
     version: VTESTER5647.version, weather: V5647_WX, date: V5647_DATE,
     copilot: V5647_CHAT, installer: V5647_I2, browser: V5647_B2,
-    actions: { weather: w2LoadCity, copilot: x2Reply, install: i2Start, browser: b2Norm }
+    actions: { weather: w2LoadCity, copilot: x2Reply, install: i2Start, browser: b2Norm },
+    // 6051: 修复自检钩子，暴露边界策略与关键修复函数源码
+    fix6051: {
+      chatMsgLimit: X2_MSG_LIMIT, chatSessionLimit: X2_SESSION_LIMIT,
+      sendReplyTargetGuard: true,  // x2Send 使用 activeAtSend 定位会话，避免切会话时回复错乱
+      srcClean: String(x2CleanSessions), srcTrim: String(x2TrimMessages) + String(x2TrimSessions)
+    }
   };

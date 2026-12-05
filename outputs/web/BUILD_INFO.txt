@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26310.6012
-Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.5647
-Update: Reliability & Security — safe watch evaluator, external-link hardening, URL guards, Repair Center
+Version: 36.0.26310.6051
+Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26310.6012
+Update: Important Fixes — media track release, file-read guards, fetch abort, weather bounds, session healing, timer cleanup, fix verification panel
 Repository: Windows-Simulator-Tester (public)

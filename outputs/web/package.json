@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26310.6012",
+  "version": "36.0.26310.6051",
   "private": true,
-  "description": "Windows Simulator Tester 26310.6012 — Reliability & Security Update / Repair Center",
+  "description": "Windows Simulator Tester 26310.6051 — Important & Extensive Fixes / Fix Verification",
   "scripts": {
     "start": "serve -l 8765 ."
   },

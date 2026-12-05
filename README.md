@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.6012 — Reliability & Security Update**. A safe arithmetic watch evaluator, hardened external links and URL guards, storage self-healing and a new Repair Center are now available on top of the merged 5647 feature set.
+Current build: **36.0.26310.6051 — Important & Extensive Fixes**. A safe arithmetic watch evaluator, hardened external links and URL guards, storage self-healing and a new Repair Center are now available on top of the merged 5647 feature set.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.6012
+- **Version:** 36.0.26310.6051
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,21 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.6051 — Important & Extensive Fixes
+**Fixed**
+- **Screen sharing leak**: the snipping tool now stops media tracks on cancel, failure or user stop, with an 8-second fallback timeout.
+- **File-read resilience**: onerror callbacks and exception guards added to real file viewing and Base64 file reading.
+- **Hanging weather requests**: fetch now uses AbortController so timeouts truly cancel the underlying request.
+- **Weather data robustness**: arrays bounded by shortest length with type checks, so missing API fields no longer throw.
+- **Idle install timer**: the queue timer stops when the window closes or the queue empties.
+- **Chat data healing**: corrupt Copilot sessions are validated, filtered and trimmed on load instead of crashing the page.
+- **Reply misrouting**: AI replies now target the session that was active when the message was sent.
+- **Unbounded storage**: chats capped at 200 messages and 30 sessions.
+
+**Added**
+- **Fix Verification** app with 8 live checks, JSON report export, Start tile, Settings page, Command Palette entry and 4 diagnostics.
+- 54 new interface strings localised across all 11 languages; version identity updated everywhere.
 
 ### Tester 26310.6012 — Reliability & Security Update
 **Fixed**

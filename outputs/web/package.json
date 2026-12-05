@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26330.0123",
+  "version": "36.0.26330.2139a",
   "private": true,
-  "description": "Windows Simulator Tester 26330.0123 — AI Butler 3.0, security & privacy, cloud & account and game hub",
+  "description": "Windows Simulator Tester 26330.2139a — real network bridge, local command runtime and local disk search",
   "scripts": {
     "start": "serve -l 8765 ."
   },

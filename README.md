@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.0123 — AI, Security, Cloud & Games**. Four new subsystems: AI Butler 3.0, Security & Privacy Center, Cloud & Account and Game & Entertainment Hub, on top of the 26312 devices and media update.
+Current build: **36.0.26330.2139a — Bridge, Local Runtime & Search**. A real localhost network bridge, whitelisted local command execution, real filesystem search and repairs to damaged core-file syntax, on top of the 26330 AI/security/cloud/games update.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.0123
+- **Version:** 36.0.26330.2139a
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.2139a — Bridge, Local Runtime & Search
+
+- **Bridge Network Center** — real DNS/proxy status, whitelisted HTTP requests relayed through the localhost server, bypassing browser CORS. 16 allowed hosts, 12-second timeout, 256 KB response cap.
+- **Local Runtime** — 12 mapped read-only commands (`ver`, `systeminfo`, `ipconfig`, `hostname`, `whoami`, `python`, `node`, `npm`, `git`, …) run by the local server with fixed argv and captured output; no arbitrary arguments reach a shell.
+- **Local Search** — real filesystem search by filename or text content in allowed roots, with previews, directory browsing and a 6000-file scan cap. This is independent of the Bang index.
+- **Syntax repairs** — restored the missing import block in `serve.py`, fixed `project.json` key typos (`chanel`, `displayersion`, `mergeFrom`), rebuilt the broken `Debugging API.bat` argument loop, recovered damaged locale strings and restored three deleted test parts.
+- **14 feature flags** — bridge / runtime / search / hub, all ON by default; 90 new strings localized across all 11 languages.
+- Security boundaries: private-network targets, non-whitelisted hosts and non-whitelisted commands are rejected by the server.
 
 ### Tester 26330.0123 — AI, Security, Cloud & Games
 **Added**

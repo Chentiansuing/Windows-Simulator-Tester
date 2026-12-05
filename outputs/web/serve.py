@@ -1,17 +1,27 @@
-r"""Windows 11 Setup Simulator 36.0.26330.0123 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26330.2139a — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
   GET  /api/list                                        → 列出该目录
   GET  /api/load?name=notes.txt                         → 读取文件内容
+26330.2139a: GET /api/bridge/status|/api/bridge/roots|/api/local/commands;
+  POST /api/bridge/request | /api/local/run | /api/local/search | /api/local/tree.
 语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
 """
 import http.server
 import imaplib
 import json
+import locale
 import os
 import re
 import smtplib
+import urllib.request
+import urllib.error
+import time
+import sys
+import subprocess
+import shlex
+import socket
 import socketserver
 import ssl
 import tempfile
@@ -230,6 +240,181 @@ def mail_inbox(data):
             pass
 
 
+
+# ---------- 26330.2139a: network bridge / local runtime / disk search (127.0.0.1 only) ----------
+BRIDGE_TIMEOUT = 12
+BRIDGE_MAX_BYTES = 256 * 1024
+BRIDGE_ALLOWED_HOSTS = {
+    "api.github.com", "github.com", "www.github.com", "raw.githubusercontent.com",
+    "example.com", "www.example.com", "www.baidu.com", "baidu.com",
+    "www.bing.com", "bing.com", "learn.microsoft.com", "www.microsoft.com",
+    "pypi.org", "www.python.org", "nodejs.org", "registry.npmjs.org",
+}
+# Whitelist maps a browser key to a fixed argv. No arbitrary arguments are accepted.
+LOCAL_COMMANDS = {
+    "ver": ["cmd", "/c", "ver"], "systeminfo": ["systeminfo"], "ipconfig": ["ipconfig"],
+    "hostname": ["hostname"], "whoami": ["whoami"], "date": ["cmd", "/c", "date", "/t"],
+    "tasklist": ["tasklist"], "python": [sys.executable, "--version"],
+    "node": ["node", "--version"], "npm": ["npm", "--version"],
+    "git": ["git", "--version"], "pingLocal": ["ping", "-n", "2", "127.0.0.1"],
+}
+SEARCH_EXCLUDE = {".git", "__pycache__", "node_modules", ".workbuddy", "AppData",
+                  ".cache", ".vscode", "dist", "build"}
+SEARCH_TEXT_EXT = {".txt", ".md", ".json", ".py", ".js", ".css", ".html", ".log", ".csv", ".bat"}
+
+
+def _bridge_roots():
+    home = os.path.expanduser("~")
+    candidates = [WEBROOT, os.path.dirname(WEBROOT), os.path.join(home, "Documents"), STORE]
+    roots = []
+    for p in candidates:
+        try:
+            rp = os.path.realpath(p)
+            if os.path.isdir(rp) and rp not in roots:
+                roots.append(rp)
+        except OSError:
+            pass
+    return roots
+
+
+def bridge_status():
+    info = {"ok": True, "hostname": socket.gethostname(), "fqdn": socket.getfqdn(),
+            "proxies": urllib.request.getproxies(), "dns": {}, "localIp": ""}
+    try:
+        info["localIp"] = socket.gethostbyname(socket.gethostname())
+    except OSError as exc:
+        info["localIp"] = "unavailable: " + str(exc)
+    for host in ("api.github.com", "www.baidu.com", "pypi.org"):
+        t0 = time.time()
+        try:
+            info["dns"][host] = {"ok": True, "ip": socket.gethostbyname(host),
+                                 "ms": round((time.time() - t0) * 1000, 1)}
+        except OSError as exc:
+            info["dns"][host] = {"ok": False, "error": str(exc)}
+    return info
+
+
+def bridge_request(data):
+    url = str(data.get("url") or "").strip()
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return {"ok": False, "error": "invalid url"}
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return {"ok": False, "error": "only http/https urls are allowed"}
+    host = parsed.hostname.lower()
+    if host in ("localhost", "127.0.0.1", "::1", "0.0.0.0") or host.startswith(("10.", "192.168.", "172.")):
+        return {"ok": False, "error": "private network target blocked"}
+    if host not in BRIDGE_ALLOWED_HOSTS:
+        return {"ok": False, "error": "host not in bridge whitelist: " + host}
+    req = urllib.request.Request(url, headers={"User-Agent": "WindowsSimulatorBridge/2139a"})
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=BRIDGE_TIMEOUT) as resp:
+            raw = resp.read(BRIDGE_MAX_BYTES + 1)
+            status = getattr(resp, "status", 200)
+            ctype = resp.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as exc:
+        return {"ok": False, "error": "http error %s" % exc.code, "status": exc.code}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    truncated = len(raw) > BRIDGE_MAX_BYTES
+    body = raw[:BRIDGE_MAX_BYTES].decode("utf-8", errors="replace")
+    return {"ok": True, "status": status, "url": url, "host": host,
+            "contentType": ctype, "bytes": len(raw), "truncated": truncated,
+            "ms": round((time.time() - t0) * 1000, 1), "body": body}
+
+
+def local_run(data):
+    key = str(data.get("cmd") or "").strip()
+    argv = LOCAL_COMMANDS.get(key)
+    if not argv:
+        return {"ok": False, "error": "command not in whitelist", "allowed": sorted(LOCAL_COMMANDS)}
+    t0 = time.time()
+    try:
+        proc = subprocess.run(argv, cwd=WEBROOT, capture_output=True, timeout=20, shell=False)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    def decode_out(raw):
+        try:
+            text = raw.decode("utf-8")
+            if "\ufffd" not in text:
+                return text
+        except UnicodeDecodeError:
+            pass
+        try:
+            return raw.decode("mbcs", errors="replace")
+        except (LookupError, AttributeError):
+            return raw.decode(locale.getpreferredencoding(False), errors="replace")
+    stdout, stderr = decode_out(proc.stdout), decode_out(proc.stderr)
+    return {"ok": True, "cmd": key, "argv": argv, "code": proc.returncode,
+            "stdout": stdout[:BRIDGE_MAX_BYTES], "stderr": stderr[:BRIDGE_MAX_BYTES],
+            "ms": round((time.time() - t0) * 1000, 1)}
+
+
+def local_tree(data):
+    roots = _bridge_roots()
+    raw = str((data.get("root") or (roots[0] if roots else "")))
+    root = os.path.realpath(raw)
+    if root not in roots:
+        return {"ok": False, "error": "root outside allowed directories", "roots": roots}
+    items = []
+    try:
+        for name in sorted(os.listdir(root)):
+            if name.startswith(".") or name in SEARCH_EXCLUDE:
+                continue
+            path = os.path.join(root, name)
+            items.append({"name": name, "isDir": os.path.isdir(path),
+                          "size": 0 if os.path.isdir(path) else os.path.getsize(path)})
+    except OSError as exc:
+        return {"ok": False, "error": str(exc), "roots": roots}
+    return {"ok": True, "root": root, "items": items[:400], "roots": roots}
+
+
+def local_search(data):
+    roots = _bridge_roots()
+    raw = str((data.get("root") or (roots[0] if roots else "")))
+    root = os.path.realpath(raw)
+    if root not in roots:
+        return {"ok": False, "error": "root outside allowed directories", "roots": roots}
+    q = str(data.get("q") or "").strip().lower()
+    mode = str(data.get("mode") or "name")
+    if not q:
+        return {"ok": False, "error": "empty query"}
+    hits, scanned = [], 0
+    t0 = time.time()
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SEARCH_EXCLUDE and not d.startswith(".")]
+        for name in files:
+            scanned += 1
+            if scanned > 6000:
+                break
+            path = os.path.join(base, name)
+            matched = q in name.lower()
+            preview = ""
+            if not matched and mode == "content" and os.path.splitext(name)[1].lower() in SEARCH_TEXT_EXT:
+                try:
+                    if os.path.getsize(path) <= 256 * 1024:
+                        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                            text = fh.read()
+                        idx = text.lower().find(q)
+                        if idx >= 0:
+                            matched = True
+                            preview = text[max(0, idx - 60):idx + 120].replace("\n", " ")
+                except OSError:
+                    pass
+            if matched:
+                hits.append({"name": name, "path": path,
+                             "size": os.path.getsize(path), "preview": preview})
+                if len(hits) >= 60:
+                    break
+        if len(hits) >= 60 or scanned > 6000:
+            break
+    return {"ok": True, "root": root, "q": q, "mode": mode,
+            "scanned": scanned, "count": len(hits), "hits": hits,
+            "ms": round((time.time() - t0) * 1000, 1)}
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -274,6 +459,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 content = fh.read()
             self._json({"ok": True, "name": name, "content": content, "dir": STORE})
             return
+        if url.path == "/api/bridge/status":
+            self._json(bridge_status())
+            return
+        if url.path == "/api/bridge/roots":
+            self._json({"ok": True, "roots": _bridge_roots()})
+            return
+        if url.path == "/api/local/commands":
+            self._json({"ok": True, "commands": sorted(LOCAL_COMMANDS),
+                        "hosts": sorted(BRIDGE_ALLOWED_HOSTS)})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -297,6 +492,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json(mail_test(data))
             else:
                 self._json(mail_inbox(data))
+            return
+        if url.path in ("/api/bridge/request", "/api/local/run",
+                        "/api/local/search", "/api/local/tree"):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length > MAX_CONTENT:
+                self._json({"ok": False, "error": "too large"}, 413)
+                return
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if not isinstance(data, dict):
+                self._json({"ok": False, "error": "bad json"}, 400)
+                return
+            if url.path == "/api/bridge/request":
+                result = bridge_request(data)
+            elif url.path == "/api/local/run":
+                result = local_run(data)
+            elif url.path == "/api/local/search":
+                result = local_search(data)
+            else:
+                result = local_tree(data)
+            self._json(result)
             return
         if url.path != "/api/save":
             self.send_error(404)
@@ -328,7 +547,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
-    print(f"Windows 11 Setup Simulator 36.0.26330.0123 已启动：{url}")
+    print(f"Windows 11 Setup Simulator 36.0.26330.2139a 已启动：{url}")
     print(f"Temp 目录：{STORE}")
     print("按 Ctrl+C 停止服务")
     if os.environ.get("W11SIM_NO_BROWSER") != "1":

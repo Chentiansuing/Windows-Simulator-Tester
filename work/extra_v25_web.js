@@ -35,7 +35,7 @@
     if (!$('#v25Banner')) {
       document.body.insertAdjacentHTML('beforeend',
         '<div class="v25-banner" id="v25Banner">' +
-          '<span class="v25-badge" data-i18n="v25_badge">15</span>' +
+          '<span class="v25-badge" data-i18n="v25_badge">20</span>' +
           '<div class="v25-copy"><b data-i18n="v25_banner_title">20 DAYS ANNIVERSARY</b>' +
           '<span data-i18n="v25_banner_sub">20 天持续更新 · 25.0 纪念版</span></div>' +
           '<button type="button" id="v25BannerOpen" data-i18n="v25_banner_open">查看纪念</button>' +
@@ -50,7 +50,7 @@
       link.type = 'button';
       link.id = 'v25NcOpen';
       link.className = 'v25-nc-link';
-      link.innerHTML = '<span class="v25-nc-ic">15</span>' +
+      link.innerHTML = '<span class="v25-nc-ic">20</span>' +
         '<span class="v25-nc-txt"><b data-i18n="v25_notif_title">20 DAYS ANNIVERSARY</b>' +
         '<span data-i18n="v25_notif_body">回顾 20 天、25.0 与五种语言</span></span>' +
         '<span class="v25-nc-go">›</span>';
@@ -63,15 +63,15 @@
         '<div class="v8-overlay v25-overlay" id="v25Overlay">' +
           '<div class="v25-card">' +
             '<div class="v25-confetti" id="v25Confetti" aria-hidden="true"></div>' +
-            '<div class="v25-mark">15</div>' +
+            '<div class="v25-mark">20</div>' +
             '<h2 class="v25-title" data-i18n="v25_overlay_title">20 DAYS ANNIVERSARY</h2>' +
             '<p class="v25-sub" data-i18n="v25_overlay_sub">Windows 11 安装模拟器 · 25.0</p>' +
             '<div class="v25-stats">' +
-              '<div class="v25-stat"><b data-i18n="v25_stat_days">15</b><span data-i18n="v25_stat_days_l">天持续更新</span></div>' +
+              '<div class="v25-stat"><b data-i18n="v25_stat_days">20</b><span data-i18n="v25_stat_days_l">天持续更新</span></div>' +
               '<div class="v25-stat"><b data-i18n="v25_stat_ver">25.0</b><span data-i18n="v25_stat_ver_l">当前版本</span></div>' +
               '<div class="v25-stat"><b data-i18n="v25_stat_langs">5</b><span data-i18n="v25_stat_langs_l">支持语言</span></div>' +
             '</div>' +
-            '<p class="v25-desc" data-i18n="v25_overlay_desc">从 15.0 到 25.0，从系统工具到性能与体验优化。感谢一路同行。</p>' +
+            '<p class="v25-desc" data-i18n="v25_overlay_desc">从 20.0 到 25.0，从系统工具到性能与体验优化。感谢一路同行。</p>' +
             '<div class="v25-actions">' +
               '<button class="btn" type="button" id="v25OverlayMore" data-i18n="v25_overlay_more">查看新功能</button>' +
               '<button class="btn primary" type="button" id="v25OverlayClose" data-i18n="v25_overlay_close">完成</button>' +

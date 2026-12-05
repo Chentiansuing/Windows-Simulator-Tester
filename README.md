@@ -350,7 +350,7 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Clipboard history: **pin** an entry to the top and **delete** individual entries (kept for the session).
 - Settings search: shows "No matching settings" when nothing matches.
 
-### 15.0 — System Tools
+### 20.0 — System Tools
 - **Task Manager**: Processes and Performance tabs, app and system processes, live CPU/memory/disk/network charts, end task.
 - **Clipboard history** (Ctrl+Shift+V): records copied text, click to copy again, up to 12 entries.
 - **Storage Sense**: scans temporary files, Recycle Bin and update cache, then cleans them with a progress animation.

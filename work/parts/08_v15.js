@@ -1,5 +1,5 @@
 /* ============================================================
-   v15.0 引擎：任务管理器、剪贴板历史、存储感知、专注助手、
+   v20.0 引擎：任务管理器、剪贴板历史、存储感知、专注助手、
    设置搜索、快捷键指南、动态主题、安装报告与通知清理
    约定：所有浮层复用 v14 的玻璃与弹簧动效；定时器在窗口关闭后自停。
    ============================================================ */
@@ -468,7 +468,7 @@ function v15ExportReport() {
   });
   var dur = document.getElementById('sumDuration');
   if (dur && dur.textContent.trim()) lines.push('- 总耗时：' + dur.textContent.trim());
-  lines.push('', '---', '由 Windows 11 安装模拟器 15.0 生成。');
+  lines.push('', '---', '由 Windows 11 安装模拟器 20.0 生成。');
   var txt = lines.join('\n');
   var blob = new Blob([txt], { type: 'text/markdown;charset=utf-8' });
   var a = document.createElement('a');

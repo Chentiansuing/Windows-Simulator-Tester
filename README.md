@@ -2,20 +2,20 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26310.4123 — Mega Update**. Connectivity Hub, an upgraded interface, a real-time Performance Center and a 61-parameter Debugging API terminal are now available on top of the merged 3105 feature set.
+Current build: **36.0.26310.5647 — Feature Growth Update**. Weather 2.0, a Date hub, Copilot Extreme, Installation Simulation 2.0 and Browser Ultra are now available on top of the merged 4123 feature set.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.4123
+- **Version:** 36.0.26310.5647
 - **Repository:** Windows-Simulator-Tester
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26310.4123
+- **Version:** 36.0.26310.5647
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -23,6 +23,18 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26310.5647 — Feature Growth Update
+**Added**
+- **Weather 2.0**: real city search through Open-Meteo geocoding, live current conditions, a 24-hour timeline and a 7-day forecast, Celsius/Fahrenheit switching and a clearly labelled offline simulation fallback.
+- **Date hub**: month calendar with week numbers, live clock and time zone, date selection, day-of-year and days-from-today calculations, plus local events stored in this browser.
+- **Copilot Extreme**: persistent chat sessions, suggested prompts, local intent routing, JSON export and real actions — open apps, switch themes, query weather and dates, queue installations and open browser pages.
+- **Installation Simulation 2.0**: six-package catalog with versions, sizes and dependency checks; pause/resume install queue with live progress, disk usage, uninstall, timestamped log and an OOBE replay entry.
+- **Browser Ultra**: tab groups, history and bookmarks, reading and dark modes, split view, find in page, privacy shield, extensions panel, downloads and snapshot log, linked to SimFilter and Certificate Inspector. Opening the existing Edge tile now uses Browser Ultra.
+- 5 new app windows, 5 Start tiles, 5 Command Palette entries, 1 Settings page and 5 diagnostics checks; every new string localised across all 11 languages.
+
+**Changed**
+- Build identity `36.0.26310.5647` with `5647` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt`, `package.json` and the debugger launcher were updated.
 
 ### Tester 26310.4123 — Mega Update
 **Added**

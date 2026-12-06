@@ -21,12 +21,13 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.9876"
-# Three releases requested in one pass: 8130 (games/devices/network), 8709
-# (capture/AI/PowerShell/shop/docs), then 9876 Final (phone link / device read /
-# simulated charging). STAGE='9876' carries all earlier features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "9876").strip()
-assert STAGE in ("8130", "8709", "9876"), "unknown W11SIM_STAGE: " + STAGE
+VERSION = "36.0.26340.0564"
+# Four releases requested in one pass: 8130 (games/devices/network), 8709
+# (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
+# 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
+# STAGE='0564' carries all earlier features forward.
+STAGE = os.environ.get("W11SIM_STAGE", "0564").strip()
+assert STAGE in ("8130", "8709", "9876", "0564"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -405,6 +406,11 @@ t9876_js = (ROOT / "work" / "extra_tester9876_web.js").read_text(encoding="utf-8
 t9876_wn = (PARTS / "73_tester9876_whatsnew.html").read_text(encoding="utf-8")
 t9876_tiles = (PARTS / "73_tester9876_tiles.html").read_text(encoding="utf-8")
 
+t0564_css = (PARTS / "74_tester0564.css").read_text(encoding="utf-8")
+t0564_js = (ROOT / "work" / "extra_tester0564_web.js").read_text(encoding="utf-8").strip()
+t0564_wn = (PARTS / "74_tester0564_whatsnew.html").read_text(encoding="utf-8")
+t0564_tiles = (PARTS / "74_tester0564_tiles.html").read_text(encoding="utf-8")
+
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
     new_css, new_js = t8130_css, t8130_js
@@ -419,7 +425,7 @@ elif STAGE == "8709":
     new_css_file = "tester8709.css"
     new_locale_script = "add_tester8709_locales.py"
     new_welcome = "截屏、AI 视觉、PowerShell、amazcn.com 商店与文档预览更新。"
-else:
+elif STAGE == "9876":
     new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css
     new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js
     new_wn = t9876_wn + t8709_wn + t8130_wn
@@ -427,6 +433,14 @@ else:
     new_css_file = "tester9876.css"
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
+else:
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js
+    new_wn = t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css_file = "tester0564.css"
+    new_locale_script = "add_tester0564_locales.py"
+    new_welcome = "智能笔连接、TLS 与 HTTP 200 安全探测、精简开始菜单，并保留全部旧版本。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -442,9 +456,9 @@ body += v19_body + "\n"
 body += v20_body + "\n"
 
 # v22...v31：新功能页内容、开始菜单磁贴与版本标识
-body = body.replace('<span class="welcome__ver">v12.0</span>', '<span class="welcome__ver">36.0 26300</span>', 1)
+body = body.replace('<span class="welcome__ver">v12.0</span>', f'<span class="welcome__ver">36.0 {BUILD_ID}</span>', 1)
 body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
-                    '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
+                    f'<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 {BUILD_ID}</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
 body = body.replace(_body_wn_marker, new_wn + t8001_wn + t7001_wn + t6012n_wn + t5032_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
@@ -455,7 +469,7 @@ body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
     f'data-i18n="{WELCOME_KEY}">安装已完成。Windows Simulator Tester {BUILD_ID} ' + new_welcome, 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
-                    '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
+                    f'<div class="version-badge" id="versionBadge" title="快捷键">36.0 {BUILD_ID}</div>', 1)
 
 # ---------- 2.1 给静态文案补 data-i18n ----------
 TAG_RE = re.compile(r'<(/?)([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>')
@@ -616,10 +630,10 @@ new_boot = """  window.__installer = {
     bootApp();
   }"""
 assert old_boot in app_js, "主脚本启动段没匹配上，无法改为异步启动"
-app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36.0 26300';", 1)
+app_js = app_js.replace("badge.textContent = 'v21.0';", f"badge.textContent = '36.0 {BUILD_ID}';", 1)
 app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", f"_t('about_version') + ' {VERSION} · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
-                        "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
+                        f"if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 {BUILD_ID}');", 1)
 app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + t8001_js + "\n\n" + new_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
@@ -825,10 +839,12 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876"):
+if STAGE in ("8709", "9876", "0564"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE == "9876":
+if STAGE in ("9876", "0564"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
+if STAGE == "0564":
+    runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1099,7 +1115,11 @@ SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
   POST /api/phone/status | /api/phone/files | /api/phone/read | /api/phone/charge.
   Phone access uses opaque tokens, a /sdcard/ directory whitelist and a fixed ADB
   argv; charging is simulator state only and never changes real USB power.
-语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
+26340.0564: GET /api/pen/list | /api/pen/commands | /api/theme/dark;
+  POST /api/pen/pair | /api/pen/ink | /api/net/sslhandshake | /api/net/http200 |
+  /api/theme/dark. Pen IDs are masked; TLS/HTTP hosts are whitelisted; W11SIM_DARK=1
+  (or the hidden --dark launcher argument) enables the easter egg until Ctrl+R.
+语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1:8765/index.html ；端口 8765 不能省略。
 """
 import http.server
 import imaplib
@@ -1127,6 +1147,8 @@ import email.utils
 import email.policy
 
 PORT = int(os.environ.get("W11SIM_PORT", "8765"))
+# Hidden 26340.0564 easter egg: set by `启动（需本地服务器）.bat --dark`.
+DARK_STATE = os.environ.get("W11SIM_DARK", "") == "1"
 WEBROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(WEBROOT)
 STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
@@ -1647,6 +1669,11 @@ PHONE_TOKENS = {}
 PHONE_STATE = {"on": False, "level": 0, "status": "unknown", "events": []}
 PHONE_API_COMMANDS = ["phoneScan", "phoneStatus", "phoneFiles", "phoneRead",
                       "phoneCharge", "chargeProbe", "dataSync", "audit9876"]
+# 26340.0564: smart pen tokens and a hidden dark-theme state.
+PEN_TOKENS = {}
+PEN_STATE = {"paired": {}, "ink": [], "events": []}
+PEN_API_COMMANDS = ["penScan", "penPair", "penInk", "sslProbe", "http200",
+                    "startCompact", "darkOn", "audit0564"]
 PHONE_DEMO_FILES = {
     "/sdcard/DCIM/": [{"name": "IMG_0001.jpg", "size": 2841600, "isDir": False},
                       {"name": "IMG_0002.jpg", "size": 3122176, "isDir": False},
@@ -1868,6 +1895,129 @@ def phone_charge(data):
             "note": "Simulator state only; real USB power delivery is never changed."}
 
 
+# ---------- 26340.0564: smart pen, TLS/HTTP200 probe, hidden dark state ----------
+def _wmi_pens():
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -match "
+          "'Pen|Stylus|Wacom|Surface Pen|Digitizer' } | "
+          "Select-Object Status,Class,FriendlyName,InstanceId | ConvertTo-Json -Compress")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        text = proc.stdout.decode("utf-8", "replace").strip()
+        rows = json.loads(text) if text else []
+    except Exception as exc:
+        return [], str(exc)
+    if isinstance(rows, dict):
+        rows = [rows]
+    devices = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        instance = str(row.get("InstanceId") or "")
+        token = _phone_token(instance)
+        PEN_TOKENS[token] = instance
+        devices.append({"token": token, "name": str(row.get("FriendlyName") or "Stylus")[:60],
+                        "masked": _phone_mask(instance), "via": "WMI",
+                        "status": str(row.get("Status") or "unknown"),
+                        "kind": str(row.get("Class") or "HID")})
+    return devices, ""
+
+
+def pen_list(data=None):
+    pens, err = _wmi_pens()
+    demo_only = not pens
+    if demo_only:
+        token = _phone_token("demo-pen")
+        PEN_TOKENS[token] = "demo-pen"
+        pens = [{"token": token, "name": "Demo pen (no device)", "masked": "PEN****0564",
+                 "via": "DEMO", "status": "demo", "kind": "demo"}]
+    return {"ok": True, "devices": pens[:20], "demoOnly": demo_only,
+            "wmiError": err, "total": len(pens)}
+
+
+def pen_pair(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    PEN_STATE["paired"][token] = True
+    PEN_STATE["events"].insert(0, {"at": time.time(), "token": token[:12], "on": True})
+    PEN_STATE["events"] = PEN_STATE["events"][:30]
+    return {"ok": True, "token": token, "paired": True, "simulated": True,
+            "note": "Simulator pairing only; no radio or HID state is changed."}
+
+
+def pen_ink(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    seed = sum(ord(c) for c in token) % 5
+    ys = [44, 32, 26, 34, 50, 64, 58, 40, 28, 36, 52, 44]
+    points = [{"x": 10 + i * 7, "y": ys[i] + seed} for i in range(len(ys))]
+    PEN_STATE["ink"] = points
+    return {"ok": True, "token": token, "points": points,
+            "simulated": True, "source": "simulation"}
+
+
+def ssl_handshake(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    if host not in BRIDGE_ALLOWED_HOSTS:
+        return {"ok": False, "error": "host outside whitelist", "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    if str(data.get("port") or "443") != "443":
+        return {"ok": False, "error": "only port 443 is allowed"}
+    started = time.time()
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((host, 443), timeout=8) as raw:
+            with ctx.wrap_socket(raw, server_hostname=host) as conn:
+                cert = conn.getpeercert() or {}
+                parts = []
+                for rdn in cert.get("subject", ()):
+                    for key, value in rdn:
+                        parts.append("%s=%s" % (key, value))
+                cipher = conn.cipher()
+                return {"ok": True, "host": host, "protocol": conn.version(),
+                        "cipher": cipher[0] if cipher else "",
+                        "subject": ", ".join(parts)[:200],
+                        "ms": int((time.time() - started) * 1000), "sent": 0}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "host": host,
+                "ms": int((time.time() - started) * 1000)}
+
+
+def http200(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    path = str(data.get("path") or "/")
+    if host not in BRIDGE_ALLOWED_HOSTS or path.startswith("//") or \
+            ".." in path or re.search(r"%2e", path, re.I) or \
+            not re.match(r"^/[A-Za-z0-9/_.?=&%-]{0,120}$", path):
+        return {"ok": False, "error": "host or path outside whitelist",
+                "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    url = "https://" + host + path
+    started = time.time()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "W11SIM/0564"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            status = int(getattr(resp, "status", 0) or resp.getcode() or 0)
+            chunk = resp.read(4096)
+            ctype = resp.headers.get("Content-Type", "")[:120]
+        return {"ok": status == 200, "status": status, "bytes": len(chunk),
+                "contentType": ctype, "url": url,
+                "ms": int((time.time() - started) * 1000)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "url": url,
+                "ms": int((time.time() - started) * 1000)}
+
+
+def dark_get():
+    return {"ok": True, "on": DARK_STATE}
+
+
+def dark_set(data):
+    global DARK_STATE
+    DARK_STATE = bool(data.get("on"))
+    return {"ok": True, "on": DARK_STATE}
+
+
 def local_tree(data):
     roots = _bridge_roots()
     raw = str((data.get("root") or (roots[0] if roots else "")))
@@ -2000,6 +2150,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/phone/commands":
             self._json({"ok": True, "commands": PHONE_API_COMMANDS})
             return
+        if url.path == "/api/pen/list":
+            self._json(pen_list())
+            return
+        if url.path == "/api/pen/commands":
+            self._json({"ok": True, "commands": PEN_API_COMMANDS})
+            return
+        if url.path == "/api/theme/dark":
+            self._json(dark_get())
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -2029,7 +2188,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
                         "/api/capture/screen", "/api/ai/vision", "/api/file/preview",
                         "/api/phone/status", "/api/phone/files",
-                        "/api/phone/read", "/api/phone/charge"):
+                        "/api/phone/read", "/api/phone/charge",
+                        "/api/pen/pair", "/api/pen/ink",
+                        "/api/net/sslhandshake", "/api/net/http200",
+                        "/api/theme/dark"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -2069,6 +2231,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = phone_read(data)
             elif url.path == "/api/phone/charge":
                 result = phone_charge(data)
+            elif url.path == "/api/pen/pair":
+                result = pen_pair(data)
+            elif url.path == "/api/pen/ink":
+                result = pen_ink(data)
+            elif url.path == "/api/net/sslhandshake":
+                result = ssl_handshake(data)
+            elif url.path == "/api/net/http200":
+                result = http200(data)
+            elif url.path == "/api/theme/dark":
+                result = dark_set(data)
             else:
                 result = file_preview(data)
             self._json(result)
@@ -2101,11 +2273,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json({"ok": True, "name": name, "path": path, "dir": STORE, "bytes": size})
 
 
-with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+try:
+    httpd = socketserver.TCPServer(("127.0.0.1", PORT), Handler)
+except OSError as exc:
+    print(f"启动失败：端口 {PORT} 不可用（{exc}）。")
+    print(f"可换端口启动：set W11SIM_PORT=8791 && python serve.py")
+    raise SystemExit(1)
+
+with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
-    print(f"Windows 11 Setup Simulator __VERSION__ 已启动：{url}")
+    print("=" * 72)
+    print(f"Windows 11 Setup Simulator __VERSION__ 已启动")
+    print(f"请在浏览器打开：{url}")
+    print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")
     print("按 Ctrl+C 停止服务")
+    print("=" * 72)
     if os.environ.get("W11SIM_NO_BROWSER") != "1":
         try:
             webbrowser.open(url)
@@ -2119,7 +2302,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": f"Windows Simulator Tester {BUILD_ID} — phone link, device reading, simulated charging, real network bridge and local command runtime",
+    "description": f"Windows Simulator Tester {BUILD_ID} — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -2127,12 +2310,44 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
 BAT = """@echo off
 chcp 65001 >nul
 cd /d "%~dp0"
+set PYTHONUNBUFFERED=1
 set W11SIM_NO_BROWSER=1
-echo 正在启动本地服务器（样式、语言包与 Temp 文件接口需要 http 环境）...
-start "" /min python serve.py
-timeout /t 2 >nul
+if /I "%~1"=="--dark" set W11SIM_DARK=1
+
+rem === Find a REAL Python; never trust the Microsoft Store stub in WindowsApps ===
+set "PYEXE="
+if exist "%LOCALAPPDATA%\\Python\\bin\\python.exe" set "PYEXE=%LOCALAPPDATA%\\Python\\bin\\python.exe"
+if not defined PYEXE if exist "%USERPROFILE%\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe" set "PYEXE=%USERPROFILE%\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python.exe"
+if not defined PYEXE (
+  for /f "delims=" %%P in ('where python 2^>nul ^| findstr /I /V /C:"WindowsApps"') do if not defined PYEXE set "PYEXE=%%P"
+)
+if not defined PYEXE (
+  echo [ERROR] No real Python found. Install Python from python.org, then retry.
+  pause
+  exit /b 1
+)
+
+echo Using Python: %PYEXE%
+start "Windows11Sim" /min cmd /c ""%PYEXE%" serve.py > "%~dp0server.log" 2>&1"
+echo Server starting in background (minimized window).
+echo Open http://127.0.0.1:8765/index.html
+echo Do not open http://127.0.0.1 - that is port 80.
+
+rem === Verify the port is really listening before claiming success ===
+set /a W11SIM_TRIES=0
+:check
+ping -n 2 127.0.0.1 >nul
+netstat -ano | findstr /C:":8765" | findstr /I /C:"LISTENING" >nul
+if not errorlevel 1 goto ok
+set /a W11SIM_TRIES+=1
+if %W11SIM_TRIES% LSS 10 goto check
+echo [ERROR] Server did not start. Read %~dp0server.log for details.
+pause
+exit /b 1
+:ok
+echo Server is running. Happy browsing, master.
 start "" msedge --app=http://127.0.0.1:8765/index.html
-exit
+exit /b 0
 """
 (OUT / "启动（需本地服务器）.bat").write_text(BAT, encoding="utf-8")
 

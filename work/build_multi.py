@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.7001"
+VERSION = "36.0.26330.8001"
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -380,6 +380,11 @@ t7001_js = (ROOT / "work" / "extra_tester7001_web.js").read_text(encoding="utf-8
 t7001_wn = (PARTS / "69_tester7001_whatsnew.html").read_text(encoding="utf-8")
 t7001_tiles = (PARTS / "69_tester7001_tiles.html").read_text(encoding="utf-8")
 
+t8001_css = (PARTS / "70_tester8001.css").read_text(encoding="utf-8")
+t8001_js = (ROOT / "work" / "extra_tester8001_web.js").read_text(encoding="utf-8").strip()
+t8001_wn = (PARTS / "70_tester8001_whatsnew.html").read_text(encoding="utf-8")
+t8001_tiles = (PARTS / "70_tester8001_tiles.html").read_text(encoding="utf-8")
+
 # ---------- 2. 拼 body ----------
 body = ""
 for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
@@ -398,13 +403,13 @@ body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
                     '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, t7001_wn + t6012n_wn + t5032_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, t8001_wn + t7001_wn + t6012n_wn + t5032_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t7001_tiles + t6012n_tiles + t5032_tiles + t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t8001_tiles + t7001_tiles + t6012n_tiles + t5032_tiles + t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    f'data-i18n="{WELCOME_KEY}">安装已完成。Windows Simulator Tester {BUILD_ID} 启动前 BIOS、全屏布局、W11SIM-Award 与运行/设置 2.0 更新。', 1)
+    f'data-i18n="{WELCOME_KEY}">安装已完成。Windows Simulator Tester {BUILD_ID} 字体工坊与合并独立设置应用的统一设置中心更新。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
                     '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
 
@@ -571,7 +576,7 @@ app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36
 app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", f"_t('about_version') + ' {VERSION} · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
                         "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + new_boot, 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + t8001_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -681,6 +686,7 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester5032.css").write_text(t5032_css, encoding="utf-8")
 (OUT / "styles" / "tester6012n.css").write_text(t6012n_css, encoding="utf-8")
 (OUT / "styles" / "tester7001.css").write_text(t7001_css, encoding="utf-8")
+(OUT / "styles" / "tester8001.css").write_text(t8001_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -772,6 +778,7 @@ runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester5032_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1015,6 +1022,7 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester5032.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester6012n.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester7001.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester8001.css?v={VERSION}">
 </head>
 <body>
 {body}

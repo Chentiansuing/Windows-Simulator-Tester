@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26330.7001
+Version: 36.0.26330.8001
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: BIOS & Desktop Edition — simulated pre-boot BIOS with eight POST steps, F2/Del setup, boot order/Secure Boot/TPM/fast boot and skip keys; four fullscreen layouts (Standard/Focus/Cinema/Canvas) with Alt+Shift hotkeys; twelve new shortcuts with usage audit; system-process BSOD guard in Task Manager with real stop codes and recovery; W11SIM-Award with ten collectable awards; Run 2.0 with fuzzy search/history and Settings 2.0 toolbar; 12 default-on flags in 4 groups; Debugging API.bat keeps 89 original parameters and adds 8 new 7001 commands (97 total). Offline i18n embeds all 11 language packs.
+Update: Settings Unified Edition — Font Studio with six font families, 12–20 px sizes, five weights, line height and letter spacing, instant preview, six presets and reset, persisted CSS variables applied across the simulator; Unified Settings Hub folding 23 standalone settings apps into Appearance/System/Productivity/Advanced groups with search, favorites and one-click launch; a Fonts page in Settings plus a 2.0 toolbar; 18 default-on flags in 3 groups; Debugging API.bat keeps 97 original parameters and adds 8 new 8001 commands (105 total). Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

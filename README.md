@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.7001 — BIOS & Desktop Edition**. A simulated pre-boot BIOS with POST and setup, four fullscreen layouts, twelve new shortcuts, a system-process BSOD guard, W11SIM-Award, and upgraded Run / Settings 2.0 — built on top of the 6012 Wallpaper & Widget release.
+Current build: **36.0.26330.8001 — Settings Unified Edition**. A full Font Studio with live typography controls and persisted CSS variables, plus a Unified Settings Hub that folds 23 standalone settings apps into one searchable, categorized place — built on top of the 7001 BIOS & Desktop release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.7001
+- **Version:** 36.0.26330.8001
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.8001 — Settings Unified Edition
+
+- **Font Studio** — switch font family (six stacks), size (12–20 px), weight (300–700), line height and letter spacing with an instant live preview. Six one-click presets (Default, Compact, Comfortable, Large print, Code, Serif) and a reset button; your choice is saved to localStorage and applied across the whole simulator via persisted CSS variables.
+- **Unified Settings Hub** — 23 standalone settings apps (theme, colors, dark mode, wallpapers, icons, BIOS, layouts, energy, security, shortcuts, Run, awards, migration, bridge, debugging and more) are gathered into one hub under Appearance / System / Productivity / Advanced. Full-text search, star favorites with a quick-access bar, per-app launch counts and one-click launch from a single place.
+- **Fonts page in Settings** — a new Fonts page joins the Settings navigation with typography segmented controls and links into the studio; a 2.0 toolbar on every settings screen links Fonts, the hub and the font studio.
+- **18 feature flags** in three default-on groups (fonts, hub, settings), all individually switchable.
+- **Debugging API** — the 97 existing parameters are preserved and 8 new 8001 commands are registered (`fontLab`, `fontApply`, `fontPreset`, `fontProbe`, `settingsHub`, `hubLaunch`, `hubProbe`, `mergeAudit`), for 105 total. The launcher keeps its local log and `DEBUG_NO_OPEN=1` support.
+- **82 new interface strings** across all 11 languages; the historical `26310.6012` entries remain untouched.
 
 ### Tester 26330.7001 — BIOS & Desktop Edition
 

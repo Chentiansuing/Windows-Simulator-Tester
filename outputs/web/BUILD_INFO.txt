@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26330.5032
+Version: 36.0.26330.6012
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Sandbox & Focus Edition — real Windows Sandbox availability probe via localhost bridge with genuine .wsb config export (memory/network/clipboard/audio), mouse focus with 4 ring styles/hover spotlight/keyboard tracking/optional Web Audio feedback, redesigned Icon Pack 4.0 with 12 SVG icons and 3 styles plus SVG sprite export, 14 default-on flags in 4 groups, Debugging API.bat keeps 73 original parameters and adds 8 new 5032 commands (81 total). Offline i18n embeds all 11 language packs.
+Update: Wallpaper & Widget Edition — Wallpaper Plus with 12 presets (7 Bloom SVGs + 5 gradients), live blur/brightness/saturation/hue, 4 fit modes and 3 overlays applied to the desktop, timed slideshow, local image import and CSS export; Widget Lab with 8 widget types, drag-and-drop board, resize/edit/JSON export, live clock/countdown and injection into the existing Windows 11 widgets panel; 12 default-on flags in 3 groups; Debugging API.bat keeps 81 original parameters and adds 8 new 6012 commands (89 total). Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

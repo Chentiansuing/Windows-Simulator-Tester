@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.5032 — Sandbox & Focus Edition**. A real Windows Sandbox availability probe with genuine .wsb configuration export, a redesigned mouse focus experience, and a brand new Icon Pack 4.0 — built on top of the 3265 Super Hub.
+Current build: **36.0.26330.6012 — Wallpaper & Widget Edition**. Wallpaper Plus brings twelve presets, live filters, overlays, slideshow and local image import; Widget Lab adds eight widget types, a drag-and-drop board and direct injection into the Windows 11 widgets panel — built on top of the 5032 Sandbox & Focus release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.5032
+- **Version:** 36.0.26330.6012
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.6012 — Wallpaper & Widget Edition
+
+- **Wallpaper Plus** — seven Bloom SVGs plus five gradient presets; blur, brightness, saturation, hue, four fit modes (cover/contain/stretch/tile) and three overlays (tint/vignette/aurora) applied live to the desktop `#wall`. Includes a timed slideshow, local image import (max 1.8 MB) and reusable CSS export.
+- **Widget Lab** — eight widget types (clock, weather, notes, system, calendar, countdown, quick launch, daily tip). Add, drag to reorder, resize, edit and export your board as JSON; the clock and countdown update live.
+- **Widgets panel injection** — your widgets are inserted into the existing `#widgetsPanel .wg-grid` next to the built-in v18 cards, with their own up/down/remove controls and optional bridge telemetry for the system widget.
+- **12 feature flags** in three default-on groups (wallpaper, widgets, hub).
+- **Debugging API** — the 81 existing parameters are preserved and 8 new 6012 commands are registered in the same console (`wallpaperLab`, `widgetLab`, `superHub6012`, `api6012`, `wallProbe`, `wallExport`, `widgetProbe`, `widgetExport`), for 89 total. The launcher writes a local log under `%TEMP%\windows-simulator-tester` and supports `DEBUG_NO_OPEN=1`.
+- **145 new interface strings** localised across all 11 languages; version identity updated in title, welcome page, About, build info, package description and debugger launcher.
 
 ### Tester 26330.5032 — Sandbox & Focus Edition
 

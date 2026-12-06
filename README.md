@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.3265 — Super Hub Edition**. Bridge Lab, Run Queue and Search Lab extend the localhost toolchain; AI Companion 4, Privacy Shield, Sync Center and Game Vault upgrade the four pillars from 26330.0123.
+Current build: **36.0.26330.5032 — Sandbox & Focus Edition**. A real Windows Sandbox availability probe with genuine .wsb configuration export, a redesigned mouse focus experience, and a brand new Icon Pack 4.0 — built on top of the 3265 Super Hub.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.3265
+- **Version:** 36.0.26330.5032
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,14 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.5032 — Sandbox & Focus Edition
+
+- **Windows Sandbox Lab** — probes the real host through the localhost bridge (`systeminfo`), detects build 18362+, tunes memory (2–16 GB), network, clipboard and audio, records local sessions, and exports a genuine `.wsb` configuration that opens a real Windows Sandbox on a supported host. The page itself never launches a VM.
+- **Mouse Focus** — four focus ring styles (soft/bright/neon/outline), a pointer spotlight, keyboard Tab tracking and an optional Web Audio focus tone. All effects install through non-invasive document listeners and can be toggled per feature.
+- **Icon Pack 4.0** — twelve redesigned SVG icons with fluent, outline and filled variants. Apply an icon override to any app window and export the entire set as a single SVG sprite.
+- **14 feature flags** in four default-on groups (sandbox, focus, icon, hub).
+- **Debugging API** — the 73 existing parameters are preserved and 8 new 5032 commands are registered in the same console (`sandboxLab`, `focusLab`, `iconStudio`, `superHub5032`, `api5032`, `sandboxProbe`, `focusProbe`, `iconAudit`). The launcher writes a local log under `%TEMP%\windows-simulator-tester` and supports `DEBUG_NO_OPEN=1`.
 
 ### Tester 26330.3265 — Super Hub Edition
 

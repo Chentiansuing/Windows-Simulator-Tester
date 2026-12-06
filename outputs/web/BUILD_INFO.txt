@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26330.8001
+Version: 36.0.26330.8130
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Settings Unified Edition — Font Studio with six font families, 12–20 px sizes, five weights, line height and letter spacing, instant preview, six presets and reset, persisted CSS variables applied across the simulator; Unified Settings Hub folding 23 standalone settings apps into Appearance/System/Productivity/Advanced groups with search, favorites and one-click launch; a Fonts page in Settings plus a 2.0 toolbar; 18 default-on flags in 3 groups; Debugging API.bat keeps 97 original parameters and adds 8 new 8001 commands (105 total). Offline i18n embeds all 11 language packs.
+Update: Games, Devices & Network Edition — four fully playable offline games (Snake, Tetris, 2048, Minesweeper) with saved best scores; Device Reader with browser hardware APIs plus real systeminfo via the local bridge; real Wi-Fi scan/connect/disconnect through netsh with a user-entered password held only in a temporary profile that is deleted immediately, never logged; a Wi-Fi status strip injected into the browser window; four switchable network modes (bridge/direct/system proxy/offline) with a live probe; 15 default-on flags; local bridge adds wifiList/wifiStatus/wifiProfiles fixed-argv commands and /api/wifi/* + /api/net/mode endpoints; Debugging API.bat keeps 105 original parameters and adds 8 new 8130 commands (113 total). Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

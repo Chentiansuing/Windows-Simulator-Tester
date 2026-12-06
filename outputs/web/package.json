@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26330.8001",
+  "version": "36.0.26330.8130",
   "private": true,
-  "description": "Windows Simulator Tester 26330.8001 — real network bridge, local command runtime and local disk search",
+  "description": "Windows Simulator Tester 26330.8130 — real network bridge, local command runtime and local disk search",
   "scripts": {
     "start": "serve -l 8765 ."
   },

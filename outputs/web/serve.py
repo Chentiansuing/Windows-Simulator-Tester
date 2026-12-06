@@ -1,4 +1,4 @@
-r"""Windows 11 Setup Simulator 36.0.26330.8001 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26330.8130 — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
@@ -257,6 +257,10 @@ LOCAL_COMMANDS = {
     "tasklist": ["tasklist"], "python": [sys.executable, "--version"],
     "node": ["node", "--version"], "npm": ["npm", "--version"],
     "git": ["git", "--version"], "pingLocal": ["ping", "-n", "2", "127.0.0.1"],
+    # 26330.8130: fixed-argv device / Wi-Fi readouts (no arbitrary arguments accepted).
+    "wifiList": ["netsh", "wlan", "show", "networks"],
+    "wifiStatus": ["netsh", "wlan", "show", "interfaces"],
+    "wifiProfiles": ["netsh", "wlan", "show", "profiles"],
 }
 SEARCH_EXCLUDE = {".git", "__pycache__", "node_modules", ".workbuddy", "AppData",
                   ".cache", ".vscode", "dist", "build"}
@@ -350,6 +354,190 @@ def local_run(data):
     return {"ok": True, "cmd": key, "argv": argv, "code": proc.returncode,
             "stdout": stdout[:BRIDGE_MAX_BYTES], "stderr": stderr[:BRIDGE_MAX_BYTES],
             "ms": round((time.time() - t0) * 1000, 1)}
+
+
+# ---------- 26330.8130: real Wi-Fi / network mode (127.0.0.1, explicit user action) ----------
+NET_MODE_FILE = os.path.join(STORE, "v8130-net-mode.json")
+NET_MODES = ("bridge", "direct", "system", "offline")
+
+
+def net_mode_get():
+    try:
+        with open(NET_MODE_FILE, "r", encoding="utf-8") as fh:
+            mode = json.load(fh).get("mode", "bridge")
+    except Exception:
+        mode = "bridge"
+    return mode if mode in NET_MODES else "bridge"
+
+
+def net_mode_set(mode):
+    mode = str(mode or "").strip()
+    if mode not in NET_MODES:
+        return {"ok": False, "error": "unknown mode", "allowed": list(NET_MODES)}
+    try:
+        with open(NET_MODE_FILE, "w", encoding="utf-8") as fh:
+            json.dump({"mode": mode}, fh)
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "mode": mode}
+
+
+def wifi_action(data):
+    """Connect/disconnect through netsh. Password lives only in a temp profile
+    that is deleted immediately; it is never written to a log or a response."""
+    action = str(data.get("action") or "").strip()
+    if action == "list":
+        return local_run({"cmd": "wifiList"})
+    if action == "status":
+        return local_run({"cmd": "wifiStatus"})
+    if action == "disconnect":
+        proc = subprocess.run(["netsh", "wlan", "disconnect"], cwd=WEBROOT,
+                              capture_output=True, timeout=20, shell=False)
+        return {"ok": proc.returncode == 0, "code": proc.returncode, "action": "disconnect"}
+    if action != "connect":
+        return {"ok": False, "error": "unknown wifi action"}
+    ssid = str(data.get("ssid") or "").strip()
+    password = str(data.get("password") or "")
+    if not ssid or len(ssid) > 32 or any(c in ssid for c in ('"', "&", "<")):
+        return {"ok": False, "error": "invalid SSID"}
+    if len(password) < 8 or len(password) > 63:
+        return {"ok": False, "error": "password must be 8-63 characters"}
+    profile_name = "W11SIM_" + re.sub(r"[^A-Za-z0-9_-]", "_", ssid)[:24]
+    xml = ('<?xml version="1.0"?>'
+           '<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">'
+           '<name>{n}</name><SSIDConfig><SSID><hex>{hex}</hex><name>{n}</name></SSID></SSIDConfig>'
+           '<connectionType>ESS</connectionType><connectionMode>auto</connectionMode>'
+           '<MSM><security><authEncryption><authentication>WPA2PSK</authentication>'
+           '<encryption>AES</encryption><useOneX>false</useOneX></authEncryption>'
+           '<sharedKey><keyType>passPhrase</keyType><protected>false</protected>'
+           '<keyMaterial>{pw}</keyMaterial></sharedKey></security></MSM></WLANProfile>').format(
+               n=xml_escape(profile_name), hex=ssid.encode("utf-8").hex().upper(),
+               pw=xml_escape(password))
+    profile_path = os.path.join(STORE, "v8130-" + profile_name + ".xml")
+    try:
+        with open(profile_path, "w", encoding="utf-8") as fh:
+            fh.write(xml)
+        add = subprocess.run(["netsh", "wlan", "add", "profile", "filename=" + profile_path, "user=current"],
+                             cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        conn = subprocess.run(["netsh", "wlan", "connect", "name=" + profile_name],
+                              cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        ok = add.returncode == 0 and conn.returncode == 0
+        return {"ok": ok, "ssid": ssid, "added": add.returncode == 0,
+                "connected": conn.returncode == 0, "code": conn.returncode}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    finally:
+        try:
+            os.remove(profile_path)
+        except OSError:
+            pass
+
+
+def xml_escape(text):
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&apos;"))
+
+
+# ---------- 26330.8709: capture / AI vision / document preview ----------
+AI_ALLOWED_HOSTS = ("api.openai.com", "api.anthropic.com", "api.deepseek.com", "dashscope.aliyuncs.com")
+DOC_TEXT_EXT = {".csv", ".svg", ".txt", ".md"}
+
+
+def capture_screen(data):
+    """Real screenshot via PowerShell + .NET, saved under %TEMP%; returns a small data URL."""
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", str(data.get("name") or "shot"))[:40] or "shot"
+    path = os.path.join(STORE, "v8709-" + name + ".png")
+    ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
+          "$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "
+          "$bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height); "
+          "$g=[System.Drawing.Graphics]::FromImage($bmp); "
+          "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); "
+          "$bmp.Save('" + path.replace("'", "''") + "',[System.Drawing.Imaging.ImageFormat]::Png); "
+          "$g.Dispose(); $bmp.Dispose()")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=30, shell=False)
+        if not os.path.isfile(path):
+            return {"ok": False, "error": "capture failed", "detail": proc.stderr.decode("mbcs", "replace")[:300]}
+        import base64
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        data_url = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        return {"ok": True, "name": os.path.basename(path), "path": path, "bytes": len(raw), "dataUrl": data_url}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def ai_vision(data):
+    endpoint = str(data.get("endpoint") or "").strip()
+    key = str(data.get("key") or "").strip()
+    model = str(data.get("model") or "gpt-4o-mini").strip()
+    image = str(data.get("image") or "")
+    prompt = str(data.get("prompt") or "What is in this image?")[:1000]
+    try:
+        host = urllib.parse.urlparse(endpoint).hostname or ""
+    except ValueError:
+        host = ""
+    if host.lower() not in AI_ALLOWED_HOSTS:
+        return {"ok": False, "error": "endpoint host not allowed", "allowed": list(AI_ALLOWED_HOSTS)}
+    if not key or not image.startswith("data:image/"):
+        return {"ok": False, "error": "missing key or image"}
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": prompt},
+        {"type": "image_url", "image_url": {"url": image[:2 * 1024 * 1024]}}]}]}).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=body, headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + key,
+        "User-Agent": "WindowsSimulatorAI/8709"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            payload = json.loads(resp.read(1024 * 1024).decode("utf-8", "replace"))
+        text = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        return {"ok": True, "text": str(text)[:BRIDGE_MAX_BYTES], "model": model, "host": host}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def file_preview(data):
+    raw_path = str(data.get("path") or "").strip()
+    if not raw_path:
+        return {"ok": False, "error": "empty path"}
+    path = os.path.realpath(os.path.expanduser(raw_path))
+    allowed = _bridge_roots()
+    if not any(path == r or path.startswith(r + os.sep) for r in allowed):
+        return {"ok": False, "error": "path outside allowed roots", "roots": allowed}
+    if not os.path.isfile(path) or os.path.getsize(path) > 8 * 1024 * 1024:
+        return {"ok": False, "error": "missing or too large (>8MB)"}
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext in DOC_TEXT_EXT:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                return {"ok": True, "path": path, "kind": ext[1:], "text": fh.read(200000)}
+        if ext in (".docx", ".pptx", ".ppt"):
+            import zipfile
+            from xml.etree import ElementTree as ET
+            with zipfile.ZipFile(path) as zf:
+                names = [n for n in zf.namelist() if n.endswith(".xml") and
+                         ("document" in n or "slide" in n or "header" in n or "footer" in n)]
+                parts = []
+                for n in sorted(names)[:40]:
+                    try:
+                        root = ET.fromstring(zf.read(n))
+                        texts = [e.text or "" for e in root.iter() if e.tag.split("}")[-1] == "t"]
+                        if texts:
+                            parts.append("[%s]\n%s" % (n, " ".join(texts)))
+                    except Exception:
+                        continue
+            return {"ok": True, "path": path, "kind": ext[1:], "text": "\n\n".join(parts)[:200000] or "(no text found)"}
+        if ext in (".doc",):
+            # Legacy binary .doc: best-effort printable-string extraction.
+            with open(path, "rb") as fh:
+                blob = fh.read(2 * 1024 * 1024)
+            chunks = re.findall(rb"[\x20-\x7e\xa1-\xff]{6,}", blob)
+            text = "\n".join(c.decode("mbcs", "replace") for c in chunks[:400])
+            return {"ok": True, "path": path, "kind": "doc", "text": text[:100000] or "(no text found)"}
+        return {"ok": False, "error": "unsupported preview type: " + ext}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
 
 
 def local_tree(data):
@@ -469,6 +657,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json({"ok": True, "commands": sorted(LOCAL_COMMANDS),
                         "hosts": sorted(BRIDGE_ALLOWED_HOSTS)})
             return
+        if url.path == "/api/wifi/list":
+            self._json(wifi_action({"action": "list"}))
+            return
+        if url.path == "/api/wifi/status":
+            self._json(wifi_action({"action": "status"}))
+            return
+        if url.path == "/api/net/mode":
+            self._json({"ok": True, "mode": net_mode_get(), "allowed": list(NET_MODES)})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -494,7 +691,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json(mail_inbox(data))
             return
         if url.path in ("/api/bridge/request", "/api/local/run",
-                        "/api/local/search", "/api/local/tree"):
+                        "/api/local/search", "/api/local/tree",
+                        "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
+                        "/api/capture/screen", "/api/ai/vision", "/api/file/preview"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -513,8 +712,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = local_run(data)
             elif url.path == "/api/local/search":
                 result = local_search(data)
-            else:
+            elif url.path == "/api/local/tree":
                 result = local_tree(data)
+            elif url.path == "/api/wifi/connect":
+                result = wifi_action(dict(data, action="connect"))
+            elif url.path == "/api/wifi/disconnect":
+                result = wifi_action({"action": "disconnect"})
+            elif url.path == "/api/net/mode":
+                data.setdefault("mode", net_mode_get())
+                result = net_mode_set(data.get("mode"))
+            elif url.path == "/api/capture/screen":
+                result = capture_screen(data)
+            elif url.path == "/api/ai/vision":
+                result = ai_vision(data)
+            else:
+                result = file_preview(data)
             self._json(result)
             return
         if url.path != "/api/save":
@@ -547,7 +759,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
-    print(f"Windows 11 Setup Simulator 36.0.26330.8001 已启动：{url}")
+    print(f"Windows 11 Setup Simulator 36.0.26330.8130 已启动：{url}")
     print(f"Temp 目录：{STORE}")
     print("按 Ctrl+C 停止服务")
     if os.environ.get("W11SIM_NO_BROWSER") != "1":

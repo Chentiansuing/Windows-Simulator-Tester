@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.8001 — Settings Unified Edition**. A full Font Studio with live typography controls and persisted CSS variables, plus a Unified Settings Hub that folds 23 standalone settings apps into one searchable, categorized place — built on top of the 7001 BIOS & Desktop release.
+Current build: **36.0.26330.8130 — Games, Devices & Network Edition**. Four playable offline games, real device readout, real Wi-Fi connect with your own password, Wi-Fi in the browser and four switchable network modes — built on top of the 8001 Settings Unified release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.8001
+- **Version:** 36.0.26330.8130
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,16 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.8130 — Games, Devices & Network Edition
+
+- **Arcade** — Snake, Tetris, 2048 and Minesweeper run fully offline with keyboard controls, saved best scores and a play counter.
+- **Device Reader** — browser hardware APIs (cores, device memory, screen, pixel ratio, language, platform) plus a real `systeminfo` readout through the local bridge for CPU, physical memory, OS, IP and adapters.
+- **Real Wi-Fi** — scan nearby networks and join with a password you type yourself. The bridge builds a temporary WLAN profile, connects via `netsh wlan`, then deletes the profile immediately. Passwords are never persisted or logged. Disconnect is one click.
+- **Browser Wi-Fi** — a Wi-Fi status strip is injected into Browser Ultra / Edge windows and links straight to the Wi-Fi lab.
+- **Network modes** — bridge (localhost only), direct (no proxy), system proxy and offline simulation, with a live `bridge/status` probe and change history.
+- **15 feature flags** in three default-on groups; **Debugging API** keeps the 105 existing parameters and adds 8 new 8130 commands (`arcade`, `deviceProbe`, `wifiScan`, `wifiStatus`, `wifiConnect`, `wifiDrop`, `netMode`, `netProbe`) for 113 total.
+- **88 new interface strings** across all 11 languages.
 
 ### Tester 26330.8001 — Settings Unified Edition
 

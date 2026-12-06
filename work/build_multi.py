@@ -16,12 +16,17 @@
   package.json               显式声明 serve 依赖
   启动（需本地服务器）.bat
 """
-import json, pathlib, re, runpy, shutil, sys
+import json, os, pathlib, re, runpy, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.8001"
+VERSION = "36.0.26330.8130"
+# Two releases requested in one pass: 8130 (games/devices/network) then 8709
+# (capture/AI/PowerShell/shop/docs). Flip STAGE to '8709' for the second build;
+# the 8709 build naturally carries all 8130 features forward.
+STAGE = os.environ.get("W11SIM_STAGE", "8130").strip()
+assert STAGE in ("8130", "8709"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -385,6 +390,28 @@ t8001_js = (ROOT / "work" / "extra_tester8001_web.js").read_text(encoding="utf-8
 t8001_wn = (PARTS / "70_tester8001_whatsnew.html").read_text(encoding="utf-8")
 t8001_tiles = (PARTS / "70_tester8001_tiles.html").read_text(encoding="utf-8")
 
+t8130_css = (PARTS / "71_tester8130.css").read_text(encoding="utf-8")
+t8130_js = (ROOT / "work" / "extra_tester8130_web.js").read_text(encoding="utf-8").strip()
+t8130_wn = (PARTS / "71_tester8130_whatsnew.html").read_text(encoding="utf-8")
+t8130_tiles = (PARTS / "71_tester8130_tiles.html").read_text(encoding="utf-8")
+
+t8709_css = (PARTS / "72_tester8709.css").read_text(encoding="utf-8")
+t8709_js = (ROOT / "work" / "extra_tester8709_web.js").read_text(encoding="utf-8").strip()
+t8709_wn = (PARTS / "72_tester8709_whatsnew.html").read_text(encoding="utf-8")
+t8709_tiles = (PARTS / "72_tester8709_tiles.html").read_text(encoding="utf-8")
+
+# Only include the stage currently being released; 8709 carries 8130 forward.
+new_css = t8130_css if STAGE == "8130" else t8130_css + "\n" + t8709_css
+new_js = t8130_js if STAGE == "8130" else t8130_js + "\n\n" + t8709_js
+new_wn = t8130_wn if STAGE == "8130" else t8709_wn + t8130_wn
+new_tiles = t8130_tiles if STAGE == "8130" else t8709_tiles + t8130_tiles
+new_css_file = "tester8130.css" if STAGE == "8130" else "tester8709.css"
+new_css_link = ("<link rel=\"stylesheet\" href=\"styles/tester8130.css?v={VERSION}\">"
+                if STAGE == "8130" else "<link rel=\"stylesheet\" href=\"styles/tester8709.css?v={VERSION}\">")
+new_locale_script = ("add_tester8130_locales.py" if STAGE == "8130" else "add_tester8709_locales.py")
+new_welcome = ("游戏、设备读取、真实 Wi-Fi 与可切换的联网方式更新。" if STAGE == "8130"
+               else "截屏、AI 视觉、PowerShell、amazcn.com 商店与文档预览更新。")
+
 # ---------- 2. 拼 body ----------
 body = ""
 for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
@@ -403,13 +430,13 @@ body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
                     '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, t8001_wn + t7001_wn + t6012n_wn + t5032_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, new_wn + t8001_wn + t7001_wn + t6012n_wn + t5032_wn + t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t8001_tiles + t7001_tiles + t6012n_tiles + t5032_tiles + t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, new_tiles + t8001_tiles + t7001_tiles + t6012n_tiles + t5032_tiles + t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    f'data-i18n="{WELCOME_KEY}">安装已完成。Windows Simulator Tester {BUILD_ID} 字体工坊与合并独立设置应用的统一设置中心更新。', 1)
+    f'data-i18n="{WELCOME_KEY}">安装已完成。Windows Simulator Tester {BUILD_ID} ' + new_welcome, 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
                     '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
 
@@ -576,7 +603,7 @@ app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36
 app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", f"_t('about_version') + ' {VERSION} · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
                         "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + t8001_js + "\n\n" + new_boot, 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + t5032_js + "\n\n" + t6012n_js + "\n\n" + t7001_js + "\n\n" + t8001_js + "\n\n" + new_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -687,6 +714,7 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester6012n.css").write_text(t6012n_css, encoding="utf-8")
 (OUT / "styles" / "tester7001.css").write_text(t7001_css, encoding="utf-8")
 (OUT / "styles" / "tester8001.css").write_text(t8001_css, encoding="utf-8")
+(OUT / "styles" / new_css_file).write_text(new_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -779,6 +807,11 @@ runpy.run_path(str(ROOT / "work" / "add_tester5032_locales.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
+if STAGE == "8130":
+    runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+else:
+    runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+    runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1023,6 +1056,7 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester6012n.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester7001.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester8001.css?v={VERSION}">
+{new_css_link}
 </head>
 <body>
 {body}
@@ -1295,6 +1329,10 @@ LOCAL_COMMANDS = {
     "tasklist": ["tasklist"], "python": [sys.executable, "--version"],
     "node": ["node", "--version"], "npm": ["npm", "--version"],
     "git": ["git", "--version"], "pingLocal": ["ping", "-n", "2", "127.0.0.1"],
+    # 26330.8130: fixed-argv device / Wi-Fi readouts (no arbitrary arguments accepted).
+    "wifiList": ["netsh", "wlan", "show", "networks"],
+    "wifiStatus": ["netsh", "wlan", "show", "interfaces"],
+    "wifiProfiles": ["netsh", "wlan", "show", "profiles"],
 }
 SEARCH_EXCLUDE = {".git", "__pycache__", "node_modules", ".workbuddy", "AppData",
                   ".cache", ".vscode", "dist", "build"}
@@ -1388,6 +1426,190 @@ def local_run(data):
     return {"ok": True, "cmd": key, "argv": argv, "code": proc.returncode,
             "stdout": stdout[:BRIDGE_MAX_BYTES], "stderr": stderr[:BRIDGE_MAX_BYTES],
             "ms": round((time.time() - t0) * 1000, 1)}
+
+
+# ---------- 26330.8130: real Wi-Fi / network mode (127.0.0.1, explicit user action) ----------
+NET_MODE_FILE = os.path.join(STORE, "v8130-net-mode.json")
+NET_MODES = ("bridge", "direct", "system", "offline")
+
+
+def net_mode_get():
+    try:
+        with open(NET_MODE_FILE, "r", encoding="utf-8") as fh:
+            mode = json.load(fh).get("mode", "bridge")
+    except Exception:
+        mode = "bridge"
+    return mode if mode in NET_MODES else "bridge"
+
+
+def net_mode_set(mode):
+    mode = str(mode or "").strip()
+    if mode not in NET_MODES:
+        return {"ok": False, "error": "unknown mode", "allowed": list(NET_MODES)}
+    try:
+        with open(NET_MODE_FILE, "w", encoding="utf-8") as fh:
+            json.dump({"mode": mode}, fh)
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "mode": mode}
+
+
+def wifi_action(data):
+    """Connect/disconnect through netsh. Password lives only in a temp profile
+    that is deleted immediately; it is never written to a log or a response."""
+    action = str(data.get("action") or "").strip()
+    if action == "list":
+        return local_run({"cmd": "wifiList"})
+    if action == "status":
+        return local_run({"cmd": "wifiStatus"})
+    if action == "disconnect":
+        proc = subprocess.run(["netsh", "wlan", "disconnect"], cwd=WEBROOT,
+                              capture_output=True, timeout=20, shell=False)
+        return {"ok": proc.returncode == 0, "code": proc.returncode, "action": "disconnect"}
+    if action != "connect":
+        return {"ok": False, "error": "unknown wifi action"}
+    ssid = str(data.get("ssid") or "").strip()
+    password = str(data.get("password") or "")
+    if not ssid or len(ssid) > 32 or any(c in ssid for c in ('"', "&", "<")):
+        return {"ok": False, "error": "invalid SSID"}
+    if len(password) < 8 or len(password) > 63:
+        return {"ok": False, "error": "password must be 8-63 characters"}
+    profile_name = "W11SIM_" + re.sub(r"[^A-Za-z0-9_-]", "_", ssid)[:24]
+    xml = ('<?xml version="1.0"?>'
+           '<WLANProfile xmlns="http://www.microsoft.com/networking/WLAN/profile/v1">'
+           '<name>{n}</name><SSIDConfig><SSID><hex>{hex}</hex><name>{n}</name></SSID></SSIDConfig>'
+           '<connectionType>ESS</connectionType><connectionMode>auto</connectionMode>'
+           '<MSM><security><authEncryption><authentication>WPA2PSK</authentication>'
+           '<encryption>AES</encryption><useOneX>false</useOneX></authEncryption>'
+           '<sharedKey><keyType>passPhrase</keyType><protected>false</protected>'
+           '<keyMaterial>{pw}</keyMaterial></sharedKey></security></MSM></WLANProfile>').format(
+               n=xml_escape(profile_name), hex=ssid.encode("utf-8").hex().upper(),
+               pw=xml_escape(password))
+    profile_path = os.path.join(STORE, "v8130-" + profile_name + ".xml")
+    try:
+        with open(profile_path, "w", encoding="utf-8") as fh:
+            fh.write(xml)
+        add = subprocess.run(["netsh", "wlan", "add", "profile", "filename=" + profile_path, "user=current"],
+                             cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        conn = subprocess.run(["netsh", "wlan", "connect", "name=" + profile_name],
+                              cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        ok = add.returncode == 0 and conn.returncode == 0
+        return {"ok": ok, "ssid": ssid, "added": add.returncode == 0,
+                "connected": conn.returncode == 0, "code": conn.returncode}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    finally:
+        try:
+            os.remove(profile_path)
+        except OSError:
+            pass
+
+
+def xml_escape(text):
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;").replace("'", "&apos;"))
+
+
+# ---------- 26330.8709: capture / AI vision / document preview ----------
+AI_ALLOWED_HOSTS = ("api.openai.com", "api.anthropic.com", "api.deepseek.com", "dashscope.aliyuncs.com")
+DOC_TEXT_EXT = {".csv", ".svg", ".txt", ".md"}
+
+
+def capture_screen(data):
+    """Real screenshot via PowerShell + .NET, saved under %TEMP%; returns a small data URL."""
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", str(data.get("name") or "shot"))[:40] or "shot"
+    path = os.path.join(STORE, "v8709-" + name + ".png")
+    ps = ("Add-Type -AssemblyName System.Windows.Forms,System.Drawing; "
+          "$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "
+          "$bmp=New-Object System.Drawing.Bitmap($b.Width,$b.Height); "
+          "$g=[System.Drawing.Graphics]::FromImage($bmp); "
+          "$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); "
+          "$bmp.Save('" + path.replace("'", "''") + "',[System.Drawing.Imaging.ImageFormat]::Png); "
+          "$g.Dispose(); $bmp.Dispose()")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=30, shell=False)
+        if not os.path.isfile(path):
+            return {"ok": False, "error": "capture failed", "detail": proc.stderr.decode("mbcs", "replace")[:300]}
+        import base64
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        data_url = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        return {"ok": True, "name": os.path.basename(path), "path": path, "bytes": len(raw), "dataUrl": data_url}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def ai_vision(data):
+    endpoint = str(data.get("endpoint") or "").strip()
+    key = str(data.get("key") or "").strip()
+    model = str(data.get("model") or "gpt-4o-mini").strip()
+    image = str(data.get("image") or "")
+    prompt = str(data.get("prompt") or "What is in this image?")[:1000]
+    try:
+        host = urllib.parse.urlparse(endpoint).hostname or ""
+    except ValueError:
+        host = ""
+    if host.lower() not in AI_ALLOWED_HOSTS:
+        return {"ok": False, "error": "endpoint host not allowed", "allowed": list(AI_ALLOWED_HOSTS)}
+    if not key or not image.startswith("data:image/"):
+        return {"ok": False, "error": "missing key or image"}
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": [
+        {"type": "text", "text": prompt},
+        {"type": "image_url", "image_url": {"url": image[:2 * 1024 * 1024]}}]}]}).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=body, headers={
+        "Content-Type": "application/json", "Authorization": "Bearer " + key,
+        "User-Agent": "WindowsSimulatorAI/8709"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            payload = json.loads(resp.read(1024 * 1024).decode("utf-8", "replace"))
+        text = payload.get("choices", [{}])[0].get("message", {}).get("content", "")
+        return {"ok": True, "text": str(text)[:BRIDGE_MAX_BYTES], "model": model, "host": host}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def file_preview(data):
+    raw_path = str(data.get("path") or "").strip()
+    if not raw_path:
+        return {"ok": False, "error": "empty path"}
+    path = os.path.realpath(os.path.expanduser(raw_path))
+    allowed = _bridge_roots()
+    if not any(path == r or path.startswith(r + os.sep) for r in allowed):
+        return {"ok": False, "error": "path outside allowed roots", "roots": allowed}
+    if not os.path.isfile(path) or os.path.getsize(path) > 8 * 1024 * 1024:
+        return {"ok": False, "error": "missing or too large (>8MB)"}
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext in DOC_TEXT_EXT:
+            with open(path, "r", encoding="utf-8", errors="replace") as fh:
+                return {"ok": True, "path": path, "kind": ext[1:], "text": fh.read(200000)}
+        if ext in (".docx", ".pptx", ".ppt"):
+            import zipfile
+            from xml.etree import ElementTree as ET
+            with zipfile.ZipFile(path) as zf:
+                names = [n for n in zf.namelist() if n.endswith(".xml") and
+                         ("document" in n or "slide" in n or "header" in n or "footer" in n)]
+                parts = []
+                for n in sorted(names)[:40]:
+                    try:
+                        root = ET.fromstring(zf.read(n))
+                        texts = [e.text or "" for e in root.iter() if e.tag.split("}")[-1] == "t"]
+                        if texts:
+                            parts.append("[%s]\n%s" % (n, " ".join(texts)))
+                    except Exception:
+                        continue
+            return {"ok": True, "path": path, "kind": ext[1:], "text": "\n\n".join(parts)[:200000] or "(no text found)"}
+        if ext in (".doc",):
+            # Legacy binary .doc: best-effort printable-string extraction.
+            with open(path, "rb") as fh:
+                blob = fh.read(2 * 1024 * 1024)
+            chunks = re.findall(rb"[\x20-\x7e\xa1-\xff]{6,}", blob)
+            text = "\n".join(c.decode("mbcs", "replace") for c in chunks[:400])
+            return {"ok": True, "path": path, "kind": "doc", "text": text[:100000] or "(no text found)"}
+        return {"ok": False, "error": "unsupported preview type: " + ext}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
 
 
 def local_tree(data):
@@ -1507,6 +1729,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json({"ok": True, "commands": sorted(LOCAL_COMMANDS),
                         "hosts": sorted(BRIDGE_ALLOWED_HOSTS)})
             return
+        if url.path == "/api/wifi/list":
+            self._json(wifi_action({"action": "list"}))
+            return
+        if url.path == "/api/wifi/status":
+            self._json(wifi_action({"action": "status"}))
+            return
+        if url.path == "/api/net/mode":
+            self._json({"ok": True, "mode": net_mode_get(), "allowed": list(NET_MODES)})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -1532,7 +1763,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json(mail_inbox(data))
             return
         if url.path in ("/api/bridge/request", "/api/local/run",
-                        "/api/local/search", "/api/local/tree"):
+                        "/api/local/search", "/api/local/tree",
+                        "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
+                        "/api/capture/screen", "/api/ai/vision", "/api/file/preview"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -1551,8 +1784,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = local_run(data)
             elif url.path == "/api/local/search":
                 result = local_search(data)
-            else:
+            elif url.path == "/api/local/tree":
                 result = local_tree(data)
+            elif url.path == "/api/wifi/connect":
+                result = wifi_action(dict(data, action="connect"))
+            elif url.path == "/api/wifi/disconnect":
+                result = wifi_action({"action": "disconnect"})
+            elif url.path == "/api/net/mode":
+                data.setdefault("mode", net_mode_get())
+                result = net_mode_set(data.get("mode"))
+            elif url.path == "/api/capture/screen":
+                result = capture_screen(data)
+            elif url.path == "/api/ai/vision":
+                result = ai_vision(data)
+            else:
+                result = file_preview(data)
             self._json(result)
             return
         if url.path != "/api/save":

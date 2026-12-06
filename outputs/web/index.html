@@ -757,6 +757,7 @@
         <li><b data-i18n="wn3265_cloud">Sync Center</b> — <span data-i18n="wn3265_cloud_d">Sync board, offline queue, local profile and device roster — no account data leaves this machine.</span></li>
         <li><b data-i18n="wn3265_game">Game Vault</b> — <span data-i18n="wn3265_game_d">Four-game library with filters, achievement wall, launch counters and per-game statistics.</span></li>
         <li><b data-i18n="wn3265_flags">30 feature flags</b> — <span data-i18n="wn3265_flags_d">Eight groups, all ON by default. Debugging API.bat keeps all 61 original parameters and adds the 3265 command family.</span></li>
+        <li><b>离线本地化热修 / Offline i18n</b> — <span>11 种语言包已内嵌到 locales_builtin.js，双击 index.html 不再显示 exp_quick 之类的原始键名。 / All 11 packs are embedded, so file:// double-click renders real text instead of raw keys.</span></li>
       </ul>
       <div class="wn-item" data-i18n="wn2139a_title">Tester 26330.2139a — Bridge, Local Runtime &amp; Search</div>
       <div class="wn-desc" data-i18n="wn_desc2139a">A real localhost bridge to the internet, a local command runtime, real disk search, and repairs to damaged syntax in core files.</div>
@@ -3018,7 +3019,8 @@
 
 
 
-<!-- 外部依赖：语言包加载器 + 主逻辑（语言包为 locales/*.json，需通过本地服务器访问） -->
+<!-- 语言包：内嵌字典先行（file:// 双击可用），HTTP 下再由 fetch 热更新为 locales/*.json -->
+<script src="scripts/locales_builtin.js?v=36.0.26330.3265"></script>
 <script src="scripts/i18n.js?v=36.0.26330.3265"></script>
 <script src="scripts/app.js?v=36.0.26330.3265"></script>
 </body>

@@ -27,6 +27,7 @@ This is using AI to create project！
 - **Game Vault** — four-game library with type filters, achievement wall, launch counters and per-game statistics.
 - **30 feature flags** — eight groups, all ON by default; 182 new localized strings across all 11 languages.
 - **Debugging API** — the original 61 parameters are preserved and 12 new 3265 commands are registered in the same console (`bridgeLab`, `runQueue`, `searchLab`, `aiCompanion`, `privacyShield`, `syncCenter`, `gameVault`, `superHub`, `api3265`, `linkProbe`, `secAuditNow`, `cloudSyncNow`). The launcher also writes a local launch log under `%TEMP%\windows-simulator-tester` and supports `DEBUG_NO_OPEN=1`.
+- **Offline i18n hotfix** — all 11 language packs are embedded in `scripts/locales_builtin.js` (2.9 MB). The loader starts from that dictionary and hot-updates through `fetch()` when served over HTTP, so double-clicking `index.html` under `file://` renders real translations instead of raw keys such as `exp_quick` or `upg_title`.
 
 ### Tester 26330.2139a — Bridge, Local Runtime & Search
 

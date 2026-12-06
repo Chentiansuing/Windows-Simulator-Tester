@@ -1,14 +1,15 @@
-/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
- * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
+/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
+ * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
  */
 (function () {
   'use strict';
 
   var MANIFEST = 'locales/index.json';
   var FALLBACK = 'zh-CN';
-  var dict = {};
+  var BUILTIN = window.__I18N_BUILTIN__ || { meta: [], dicts: {} };
+  var dict = JSON.parse(JSON.stringify(BUILTIN.dicts || {}));
   var failed = [];
-  var langs = [];          // [{code,label}]
+  var langs = (BUILTIN.meta || []).slice();   // [{code,label}] — file:// 也能显示 11 种语言
   var current = FALLBACK;
 
   try {
@@ -115,8 +116,8 @@
     })
     .catch(function (err) {
       failed.push('index.json');
-      console.error('[i18n] 语言清单加载失败：' + MANIFEST + ' —', err.message);
-      langs = [{ code: 'zh-CN', label: '简体中文' }];
+      console.warn('[i18n] 语言清单加载失败：' + MANIFEST + ' — 使用内嵌清单', err.message);
+      langs = langs.length ? langs : [{ code: 'zh-CN', label: '简体中文' }];
     })
     .then(function () {
       var codes = langs.map(function (x) { return x.code; });
@@ -133,7 +134,7 @@
           .then(function (json) { dict[item.code] = json; })
           .catch(function (err) {
             failed.push(item.code);
-            console.error('[i18n] 语言包加载失败：locales/' + item.code + '.json —', err.message);
+            console.warn('[i18n] 语言包热更新失败：locales/' + item.code + '.json — 沿用内嵌字典', err.message);
           });
       }));
     })

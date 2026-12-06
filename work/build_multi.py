@@ -10,7 +10,7 @@
   locales/en-US.json
   locales/ja-JP.json
   locales/ko-KR.json
-  scripts/i18n.js            清单 + 语言包异步加载器（依赖 fetch → 必须 http）
+  scripts/i18n.js            清单 + 语言包加载器（内嵌字典优先，fetch 热更新，file:// 可用）
   scripts/app.js             主逻辑（依赖 i18n.ready）
   serve.py                   本地服务器 + /api/save /api/list /api/load（写入系统 Temp）
   package.json               显式声明 serve 依赖
@@ -750,17 +750,18 @@ runpy.run_path(str(ROOT / "work" / "add_tester26330_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester2139a_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__main__")
 
-I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
- * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
+I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
+ * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
  */
 (function () {
   'use strict';
 
   var MANIFEST = 'locales/index.json';
   var FALLBACK = 'zh-CN';
-  var dict = {};
+  var BUILTIN = window.__I18N_BUILTIN__ || { meta: [], dicts: {} };
+  var dict = JSON.parse(JSON.stringify(BUILTIN.dicts || {}));
   var failed = [];
-  var langs = [];          // [{code,label}]
+  var langs = (BUILTIN.meta || []).slice();   // [{code,label}] — file:// 也能显示 11 种语言
   var current = FALLBACK;
 
   try {
@@ -867,8 +868,8 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
     })
     .catch(function (err) {
       failed.push('index.json');
-      console.error('[i18n] 语言清单加载失败：' + MANIFEST + ' —', err.message);
-      langs = [{ code: 'zh-CN', label: '简体中文' }];
+      console.warn('[i18n] 语言清单加载失败：' + MANIFEST + ' — 使用内嵌清单', err.message);
+      langs = langs.length ? langs : [{ code: 'zh-CN', label: '简体中文' }];
     })
     .then(function () {
       var codes = langs.map(function (x) { return x.code; });
@@ -885,7 +886,7 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
           .then(function (json) { dict[item.code] = json; })
           .catch(function (err) {
             failed.push(item.code);
-            console.error('[i18n] 语言包加载失败：locales/' + item.code + '.json —', err.message);
+            console.warn('[i18n] 语言包热更新失败：locales/' + item.code + '.json — 沿用内嵌字典', err.message);
           });
       }));
     })
@@ -904,6 +905,21 @@ I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json 
   window.__i18n.ready = ready;
 })();
 """
+# 3265 hotfix: embed all locale packs as a plain script. <script src> survives file://,
+# whereas fetch() does not — so double-clicking index.html no longer leaks raw i18n keys.
+_builtin_meta = json.loads((OUT / "locales" / "index.json").read_text(encoding="utf-8"))
+_builtin_dicts = {}
+for _item in _builtin_meta:
+    _p = OUT / "locales" / (_item["code"] + ".json")
+    if _p.is_file():
+        _builtin_dicts[_item["code"]] = json.loads(_p.read_text(encoding="utf-8"))
+_builtin_js = (
+    "/* Tester 26330.3265 — embedded locale dictionary (file:// safe). */\n"
+    "window.__I18N_BUILTIN__ = "
+    + json.dumps({"meta": _builtin_meta, "dicts": _builtin_dicts}, ensure_ascii=False, separators=(",", ":"))
+    + ";\n"
+)
+(OUT / "scripts" / "locales_builtin.js").write_text(_builtin_js, encoding="utf-8")
 (OUT / "scripts" / "i18n.js").write_text(I18N_JS, encoding="utf-8")
 (OUT / "scripts" / "app.js").write_text(app_js + "\n", encoding="utf-8")
 
@@ -977,7 +993,8 @@ index_html = f"""<!DOCTYPE html>
 <body>
 {body}
 
-<!-- 外部依赖：语言包加载器 + 主逻辑（语言包为 locales/*.json，需通过本地服务器访问） -->
+<!-- 语言包：内嵌字典先行（file:// 双击可用），HTTP 下再由 fetch 热更新为 locales/*.json -->
+<script src="scripts/locales_builtin.js?v={VERSION}"></script>
 <script src="scripts/i18n.js?v={VERSION}"></script>
 <script src="scripts/app.js?v={VERSION}"></script>
 </body>

@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26330.2139a
+Version: 36.0.26330.3265
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Bridge, Local Runtime & Search — real localhost network bridge with host whitelist and DNS/proxy status, 12 whitelisted local commands with captured output, real filesystem search by name or content with previews, repairs to damaged serve.py/project.json/bat/locale/test-part syntax, 14 default-on flags, 90 localized strings (90 new)
+Update: Super Hub Edition — Bridge Lab with request history/retry/failover and latency probes, sequential Run Queue with streamed output, Search Lab with cache/filters/recent queries, AI Companion 4 with offline intents/templates/memory/context, Privacy Shield with integrity audit/sensitive keys/score, Sync Center with local sync board/offline queue/devices, Game Vault with four-game library/achievements/stats, 30 default-on flags in 8 groups, 182 localized strings (182 new), Debugging API.bat keeps all 61 original parameters and adds 12 new 3265 commands (73 total)
 Repository: Windows-Simulator-Tester (public)

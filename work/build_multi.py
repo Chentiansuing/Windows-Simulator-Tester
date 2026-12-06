@@ -21,7 +21,7 @@ import json, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.2139a"
+VERSION = "36.0.26330.3265"
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -358,6 +358,11 @@ t2139a_js = (ROOT / "work" / "extra_tester2139a_web.js").read_text(encoding="utf
 t2139a_wn = (PARTS / "65_tester2139a_whatsnew.html").read_text(encoding="utf-8")
 t2139a_tiles = (PARTS / "65_tester2139a_tiles.html").read_text(encoding="utf-8")
 
+t3265_css = (PARTS / "66_tester3265.css").read_text(encoding="utf-8")
+t3265_js = (ROOT / "work" / "extra_tester3265_web.js").read_text(encoding="utf-8").strip()
+t3265_wn = (PARTS / "66_tester3265_whatsnew.html").read_text(encoding="utf-8")
+t3265_tiles = (PARTS / "66_tester3265_tiles.html").read_text(encoding="utf-8")
+
 # ---------- 2. 拼 body ----------
 body = ""
 for name in ("03_setup.html", "04_flow.html", "05_oobe_desktop.html"):
@@ -376,13 +381,13 @@ body = body.replace('<span class="ver-tag" id="wnVerTag">21.0</span>',
                     '<span class="ver-tag" id="wnVerTag" data-i18n="version_vsplit">36.0 26300</span>', 1)
 _body_wn_marker = '      <h1 class="dlg-h" data-i18n="wn21_title">'
 assert _body_wn_marker in body, "找不到 21.0 新功能页标题"
-body = body.replace(_body_wn_marker, t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
+body = body.replace(_body_wn_marker, t3265_wn + t2139a_wn + t26330_wn + t26312_wn + t0123_wn + t9001_wn + t7130_wn + t6438_wn + t6051_wn + t6012_wn + t5647_wn + t4123_wn + t3105_wn + t2102_wn + merge_wn + dev3104_wn + dev2410_wn + vsplit_wn + v36b1_wn + v36m70a_wn + v36m2_wn + v36m11a_wn + v36m1a_wn + v36pb_wn + v36a5_wn + v36a4_wn + v36a3_wn + v36_wn + v35_wn + v34r_wn + v34b3_wn + v34b2_wn + v34b1_wn + v33_wn + v32_wn + v312_wn + v311_wn + v31_wn + v30_wn + v29_wn + v281_wn + v28_wn + v27_wn + v261_wn + v26_wn + v25_wn + v24_wn + v231_wn + v23_wn + v22_wn + _body_wn_marker, 1)
 _body_tile_marker = '      <div class="sm-app" data-open="taskmgr">'
 assert _body_tile_marker in body, "找不到开始菜单 taskmgr 磁贴"
-body = body.replace(_body_tile_marker, t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
+body = body.replace(_body_tile_marker, t3265_tiles + t2139a_tiles + t26330_tiles + t26312_tiles + t0123_tiles + t9001_tiles + t7130_tiles + t6438_tiles + t6051_tiles + t6012_tiles + t5647_tiles + t4123_tiles + t3105_tiles + t2102_tiles + merge_tiles + dev3104_tiles + dev2410_tiles + vsplit_tiles + v36b1_tiles + v36m70a_tiles + v36m2_tiles + v36m11a_tiles + v36m1a_tiles + v36pb_tiles + v36a5_tiles + v36a4_tiles + v36a3_tiles + v36_tiles + v35_tiles + v34r_tiles + v34b1_tiles + v32_tiles + v31_tiles + v30_tiles + v29_tiles + v28_tiles + v27_tiles + v22_tiles + v23_tiles + _body_tile_marker, 1)
 body = body.replace(
     'data-i18n="welcome_body_v21">安装已完成。邮件应用现在支持真实 SMTP 发送与 IMAP 收件，配置账户即可使用。',
-    f'data-i18n="welcome_body_{BUILD_SHORT}">安装已完成。Windows Simulator Tester {BUILD_ID} 网络桥接、本地运行与磁盘搜索更新。', 1)
+    f'data-i18n="welcome_body_{BUILD_SHORT}">安装已完成。Windows Simulator Tester {BUILD_ID} 桥接实验室、AI 管家 4、隐私护盾与游戏金库更新。', 1)
 body = body.replace('<div class="version-badge" id="versionBadge" title="快捷键">v21.0</div>',
                     '<div class="version-badge" id="versionBadge" title="快捷键">36.0 26300</div>', 1)
 
@@ -549,7 +554,7 @@ app_js = app_js.replace("badge.textContent = 'v21.0';", "badge.textContent = '36
 app_js = app_js.replace("_t('about_version') + ' 21.0.0 · '", f"_t('about_version') + ' {VERSION} · '", 1)
 app_js = app_js.replace("if (tag) tag.textContent = 'v' + (_t('version_v21') || '21.0');",
                         "if (tag) tag.textContent = 'v' + (_t('version_vsplit') || '36.0 26300');", 1)
-app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + new_boot, 1)
+app_js = app_js.replace(old_boot, v14_js + "\n\n" + v15_js + "\n\n" + v16_js + "\n\n" + v17_js + "\n\n" + v18_js + "\n\n" + v19_js + "\n\n" + v20_js + "\n\n" + v201_js + "\n\n" + v21_js + "\n\n" + v22_js + "\n\n" + v23_js + "\n\n" + v231_js + "\n\n" + v25_js + "\n\n" + v27_js + "\n\n" + v28_js + "\n\n" + v29_js + "\n\n" + v30_js + "\n\n" + v31_js + "\n\n" + v32_js + "\n\n" + v33_js + "\n\n" + v34b1_js + "\n\n" + v34b2_js + "\n\n" + v34b3_js + "\n\n" + v34r_js + "\n\n" + v35_js + "\n\n" + v36_js + "\n\n" + v36a3_js + "\n\n" + v36a4_js + "\n\n" + v36a5_js + "\n\n" + v36pb_js + "\n\n" + v36m1a_js + "\n\n" + v36m11a_js + "\n\n" + v36m2_js + "\n\n" + v36m70a_js + "\n\n" + v36b1_js + "\n\n" + vsplit_js + "\n\n" + dev2410_js + "\n\n" + dev3104_js + "\n\n" + merge_js + "\n\n" + t2102_js + "\n\n" + t3105_js + "\n\n" + t4123_js + "\n\n" + t5647_js + "\n\n" + t6012_js + "\n\n" + t6051_js + "\n\n" + t6438_js + "\n\n" + t7130_js + "\n\n" + t9001_js + "\n\n" + t0123_js + "\n\n" + t26312_js + "\n\n" + t26330_js + "\n\n" + t2139a_js + "\n\n" + t3265_js + "\n\n" + new_boot, 1)
 
 # ---------- 5. 组装各文件 ----------
 OUT.mkdir(parents=True, exist_ok=True)
@@ -655,6 +660,7 @@ _wall_data = (ROOT / "work" / "assets" / "wallpapers" / "wallpapers-data.css").r
 (OUT / "styles" / "tester26312.css").write_text(t26312_css, encoding="utf-8")
 (OUT / "styles" / "tester26330.css").write_text(t26330_css, encoding="utf-8")
 (OUT / "styles" / "tester2139a.css").write_text(t2139a_css, encoding="utf-8")
+(OUT / "styles" / "tester3265.css").write_text(t3265_css, encoding="utf-8")
 
 # 语言清单 + 各语言包
 manifest = [{"code": code, "label": LANG_LABELS[code]} for code in LANG_ORDER]
@@ -742,6 +748,7 @@ runpy.run_path(str(ROOT / "work" / "add_tester0123_locales.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester26312_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester26330_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester2139a_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v4.0 —— 依赖外部 locales/index.json + locales/<code>.json
  * 必须通过 http/https 访问（file:// 下 fetch 会被浏览器拦截）。
@@ -965,6 +972,7 @@ index_html = f"""<!DOCTYPE html>
 <link rel="stylesheet" href="styles/tester26312.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester26330.css?v={VERSION}">
 <link rel="stylesheet" href="styles/tester2139a.css?v={VERSION}">
+<link rel="stylesheet" href="styles/tester3265.css?v={VERSION}">
 </head>
 <body>
 {body}

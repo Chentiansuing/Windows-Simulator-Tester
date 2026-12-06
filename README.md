@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.2139a — Bridge, Local Runtime & Search**. A real localhost network bridge, whitelisted local command execution, real filesystem search and repairs to damaged core-file syntax, on top of the 26330 AI/security/cloud/games update.
+Current build: **36.0.26330.3265 — Super Hub Edition**. Bridge Lab, Run Queue and Search Lab extend the localhost toolchain; AI Companion 4, Privacy Shield, Sync Center and Game Vault upgrade the four pillars from 26330.0123.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.2139a
+- **Version:** 36.0.26330.3265
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,17 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.3265 — Super Hub Edition
+
+- **Bridge Lab** — request history merged from 2139a, one-click retry, multi-host failover and latency probes through the same whitelisted localhost bridge.
+- **Run Queue & Search Lab** — sequential execution of whitelisted commands with streamed output; cached filesystem search with result filters, recent queries and JSON export.
+- **AI Companion 4** — offline intent routing, six prompt templates, 40-message conversation memory and context tracking; nothing is sent to a remote model.
+- **Privacy Shield** — localStorage/JSON integrity audit, sensitive-key detection, privacy score and a live shield switch.
+- **Sync Center** — local sync board, offline queue, profile and device roster; no account data leaves the machine.
+- **Game Vault** — four-game library with type filters, achievement wall, launch counters and per-game statistics.
+- **30 feature flags** — eight groups, all ON by default; 182 new localized strings across all 11 languages.
+- **Debugging API** — the original 61 parameters are preserved and 12 new 3265 commands are registered in the same console (`bridgeLab`, `runQueue`, `searchLab`, `aiCompanion`, `privacyShield`, `syncCenter`, `gameVault`, `superHub`, `api3265`, `linkProbe`, `secAuditNow`, `cloudSyncNow`). The launcher also writes a local launch log under `%TEMP%\windows-simulator-tester` and supports `DEBUG_NO_OPEN=1`.
 
 ### Tester 26330.2139a — Bridge, Local Runtime & Search
 

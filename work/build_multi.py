@@ -994,8 +994,8 @@ index_html = f"""<!DOCTYPE html>
 {body}
 
 <!-- 语言包：内嵌字典先行（file:// 双击可用），HTTP 下再由 fetch 热更新为 locales/*.json -->
-<script src="scripts/locales_builtin.js?v={VERSION}"></script>
-<script src="scripts/i18n.js?v={VERSION}"></script>
+<script src="scripts/locales_builtin.js?v={VERSION}-i18nfix1"></script>
+<script src="scripts/i18n.js?v={VERSION}-i18nfix1"></script>
 <script src="scripts/app.js?v={VERSION}"></script>
 </body>
 </html>

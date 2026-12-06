@@ -21,11 +21,12 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.8709"
-# Two releases requested in one pass: 8130 (games/devices/network) then 8709
-# (capture/AI/PowerShell/shop/docs). STAGE='8709' carries all 8130 features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "8709").strip()
-assert STAGE in ("8130", "8709"), "unknown W11SIM_STAGE: " + STAGE
+VERSION = "36.0.26330.9876"
+# Three releases requested in one pass: 8130 (games/devices/network), 8709
+# (capture/AI/PowerShell/shop/docs), then 9876 Final (phone link / device read /
+# simulated charging). STAGE='9876' carries all earlier features forward.
+STAGE = os.environ.get("W11SIM_STAGE", "9876").strip()
+assert STAGE in ("8130", "8709", "9876"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -399,17 +400,34 @@ t8709_js = (ROOT / "work" / "extra_tester8709_web.js").read_text(encoding="utf-8
 t8709_wn = (PARTS / "72_tester8709_whatsnew.html").read_text(encoding="utf-8")
 t8709_tiles = (PARTS / "72_tester8709_tiles.html").read_text(encoding="utf-8")
 
-# Only include the stage currently being released; 8709 carries 8130 forward.
-new_css = t8130_css if STAGE == "8130" else t8130_css + "\n" + t8709_css
-new_js = t8130_js if STAGE == "8130" else t8130_js + "\n\n" + t8709_js
-new_wn = t8130_wn if STAGE == "8130" else t8709_wn + t8130_wn
-new_tiles = t8130_tiles if STAGE == "8130" else t8709_tiles + t8130_tiles
-new_css_file = "tester8130.css" if STAGE == "8130" else "tester8709.css"
-new_css_link = ("<link rel=\"stylesheet\" href=\"styles/tester8130.css?v={VERSION}\">"
-                if STAGE == "8130" else "<link rel=\"stylesheet\" href=\"styles/tester8709.css?v={VERSION}\">")
-new_locale_script = ("add_tester8130_locales.py" if STAGE == "8130" else "add_tester8709_locales.py")
-new_welcome = ("游戏、设备读取、真实 Wi-Fi 与可切换的联网方式更新。" if STAGE == "8130"
-               else "截屏、AI 视觉、PowerShell、amazcn.com 商店与文档预览更新。")
+t9876_css = (PARTS / "73_tester9876.css").read_text(encoding="utf-8")
+t9876_js = (ROOT / "work" / "extra_tester9876_web.js").read_text(encoding="utf-8").strip()
+t9876_wn = (PARTS / "73_tester9876_whatsnew.html").read_text(encoding="utf-8")
+t9876_tiles = (PARTS / "73_tester9876_tiles.html").read_text(encoding="utf-8")
+
+# Only include the stage currently being released; later stages carry earlier ones forward.
+if STAGE == "8130":
+    new_css, new_js = t8130_css, t8130_js
+    new_wn, new_tiles = t8130_wn, t8130_tiles
+    new_css_file = "tester8130.css"
+    new_locale_script = "add_tester8130_locales.py"
+    new_welcome = "游戏、设备读取、真实 Wi-Fi 与可切换的联网方式更新。"
+elif STAGE == "8709":
+    new_css = t8130_css + "\n" + t8709_css
+    new_js = t8130_js + "\n\n" + t8709_js
+    new_wn, new_tiles = t8709_wn + t8130_wn, t8709_tiles + t8130_tiles
+    new_css_file = "tester8709.css"
+    new_locale_script = "add_tester8709_locales.py"
+    new_welcome = "截屏、AI 视觉、PowerShell、amazcn.com 商店与文档预览更新。"
+else:
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js
+    new_wn = t9876_wn + t8709_wn + t8130_wn
+    new_tiles = t9876_tiles + t8709_tiles + t8130_tiles
+    new_css_file = "tester9876.css"
+    new_locale_script = "add_tester9876_locales.py"
+    new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
+new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
 body = ""
@@ -806,11 +824,11 @@ runpy.run_path(str(ROOT / "work" / "add_tester5032_locales.py"), run_name="__mai
 runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
-if STAGE == "8130":
-    runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-else:
-    runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+if STAGE in ("8709", "9876"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
+if STAGE == "9876":
+    runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1067,7 +1085,7 @@ index_html = f"""<!DOCTYPE html>
 </body>
 </html>
 """
-(OUT / "index.html").write_text(index_html, encoding="utf-8")
+(OUT / "index.html").write_text(index_html.replace("{VERSION}", VERSION), encoding="utf-8")
 
 SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
 
@@ -1077,6 +1095,10 @@ SERVE_PY = r'''r"""Windows 11 Setup Simulator __VERSION__ — 本地服务器。
   GET  /api/load?name=notes.txt                         → 读取文件内容
 26330.2139a: GET /api/bridge/status|/api/bridge/roots|/api/local/commands;
   POST /api/bridge/request | /api/local/run | /api/local/search | /api/local/tree.
+26330.9876: GET /api/phone/list | /api/phone/commands;
+  POST /api/phone/status | /api/phone/files | /api/phone/read | /api/phone/charge.
+  Phone access uses opaque tokens, a /sdcard/ directory whitelist and a fixed ADB
+  argv; charging is simulator state only and never changes real USB power.
 语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
 """
 import http.server
@@ -1104,7 +1126,7 @@ import email.header
 import email.utils
 import email.policy
 
-PORT = 8765
+PORT = int(os.environ.get("W11SIM_PORT", "8765"))
 WEBROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(WEBROOT)
 STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
@@ -1611,6 +1633,241 @@ def file_preview(data):
         return {"ok": False, "error": str(exc)}
 
 
+# ---------- 26330.9876: phone link / device read / simulated charging ----------
+# Device identifiers are replaced by opaque tokens before they reach the browser.
+# ADB arguments are restricted to a fixed serial regex and /sdcard/ directory
+# whitelist; no arbitrary shell string is ever accepted.
+PHONE_SERIAL_RE = re.compile(r"^[A-Za-z0-9_.-]{4,64}$")
+PHONE_DIR_WHITELIST = {
+    "/sdcard/", "/sdcard/DCIM/", "/sdcard/Download/",
+    "/sdcard/Documents/", "/sdcard/Pictures/",
+}
+PHONE_TEXT_EXT = {".txt", ".md", ".csv", ".json", ".log", ".xml"}
+PHONE_TOKENS = {}
+PHONE_STATE = {"on": False, "level": 0, "status": "unknown", "events": []}
+PHONE_API_COMMANDS = ["phoneScan", "phoneStatus", "phoneFiles", "phoneRead",
+                      "phoneCharge", "chargeProbe", "dataSync", "audit9876"]
+PHONE_DEMO_FILES = {
+    "/sdcard/DCIM/": [{"name": "IMG_0001.jpg", "size": 2841600, "isDir": False},
+                      {"name": "IMG_0002.jpg", "size": 3122176, "isDir": False},
+                      {"name": "notes.txt", "size": 412, "isDir": False}],
+    "/sdcard/Download/": [{"name": "report.csv", "size": 2048, "isDir": False},
+                          {"name": "readme.md", "size": 918, "isDir": False},
+                          {"name": "setup.apk", "size": 8421376, "isDir": False}],
+    "/sdcard/Documents/": [{"name": "meeting.txt", "size": 736, "isDir": False},
+                           {"name": "todo.md", "size": 284, "isDir": False},
+                           {"name": "contacts.csv", "size": 1560, "isDir": False}],
+    "/sdcard/Pictures/": [{"name": "wallpaper.png", "size": 1245184, "isDir": False},
+                          {"name": "capture.jpg", "size": 655360, "isDir": False}],
+    "/sdcard/": [{"name": "DCIM", "size": 0, "isDir": True},
+                 {"name": "Download", "size": 0, "isDir": True},
+                 {"name": "Documents", "size": 0, "isDir": True},
+                 {"name": "Pictures", "size": 0, "isDir": True}],
+}
+
+
+def _phone_mask(serial):
+    s = str(serial or "")
+    if len(s) > 8:
+        return s[:4] + "****" + s[-4:]
+    return s[:2] + "**" if s else ""
+
+
+def _phone_token(serial):
+    key = str(serial or "")
+    for token, value in list(PHONE_TOKENS.items()):
+        if value == key:
+            return token
+    import secrets
+    token = secrets.token_hex(6)
+    PHONE_TOKENS[token] = key
+    while len(PHONE_TOKENS) > 64:
+        PHONE_TOKENS.pop(next(iter(PHONE_TOKENS)))
+    return token
+
+
+def phone_resolve(token):
+    return PHONE_TOKENS.get(str(token or ""), "")
+
+
+def _adb_path():
+    import shutil
+    found = shutil.which("adb")
+    if found:
+        return found
+    candidates = [
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Android", "Sdk", "platform-tools", "adb.exe"),
+        os.path.join(os.environ.get("ProgramFiles", ""), "Android", "platform-tools", "adb.exe"),
+    ]
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return ""
+
+
+def _adb_devices():
+    exe = _adb_path()
+    if not exe:
+        return [], False
+    try:
+        proc = subprocess.run([exe, "devices"], cwd=WEBROOT, capture_output=True, timeout=12, shell=False)
+        text = proc.stdout.decode("utf-8", "replace")
+        serials = []
+        for line in text.splitlines()[1:]:
+            cells = line.split()
+            if len(cells) >= 2 and cells[1] == "device" and PHONE_SERIAL_RE.match(cells[0]):
+                serials.append(cells[0])
+        return serials, True
+    except Exception:
+        return [], False
+
+
+def _wmi_phones():
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in @('AndroidUsbDeviceClass','MTP','WPD') "
+          "-or $_.FriendlyName -match 'Phone|Android|iPhone|MTP|Portable Device|ADB Interface' } | "
+          "Select-Object -First 40 | ForEach-Object { \"$($_.Status)|$($_.Class)|$($_.FriendlyName)|$($_.InstanceId)\" }")
+    devices = []
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=25, shell=False)
+        text = proc.stdout.decode("mbcs", "replace")
+    except Exception as exc:
+        return devices, str(exc)
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().split("|")]
+        if len(cells) < 4 or not cells[3]:
+            continue
+        instance = "|".join(cells[3:])[:160]
+        token = _phone_token(instance)
+        devices.append({"token": token, "name": (cells[2] or "Portable device")[:60],
+                        "masked": _phone_mask(instance), "via": "USB",
+                        "status": cells[0] or "unknown", "kind": cells[1] or "USB"})
+    return devices, ""
+
+
+def phone_list(data=None):
+    usb, wmi_error = _wmi_phones()
+    adb_serials, adb_ok = _adb_devices()
+    devices = list(usb)
+    for serial in adb_serials:
+        masked = _phone_mask(serial)
+        if any(d.get("masked") == masked for d in devices):
+            continue
+        devices.append({"token": _phone_token(serial), "name": "ADB Android phone",
+                        "masked": masked, "via": "ADB", "status": "device", "kind": "adb"})
+    demo_only = not devices
+    if demo_only:
+        devices.append({"token": _phone_token("demo-phone"), "name": "Demo phone (no device)",
+                        "masked": "DEMO****9876", "via": "DEMO", "status": "demo", "kind": "demo"})
+    return {"ok": True, "devices": devices[:20], "adb": adb_ok, "demoOnly": demo_only,
+            "wmiError": wmi_error, "total": len(devices)}
+
+
+def phone_status(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    serial = phone_resolve(token)
+    if not serial:
+        return {"ok": False, "error": "unknown device token"}
+    exe = _adb_path()
+    if exe and PHONE_SERIAL_RE.match(serial):
+        try:
+            proc = subprocess.run([exe, "-s", serial, "shell", "dumpsys", "battery"],
+                                  cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+            text = proc.stdout.decode("utf-8", "replace")
+            level_match = re.search(r"level:(\d+)", text)
+            status_match = re.search(r"status:(\d+)", text)
+            plugged_match = re.search(r"plugged:(\d+)", text)
+            status_code = int(status_match.group(1)) if status_match else 0
+            status = {1: "charging", 2: "discharging", 3: "not-charging", 4: "full"}.get(status_code, "unknown")
+            level = int(level_match.group(1)) if level_match else PHONE_STATE["level"]
+            PHONE_STATE["level"] = max(0, min(100, level))
+            PHONE_STATE["status"] = status
+            return {"ok": True, "level": PHONE_STATE["level"], "status": status,
+                    "plugged": plugged_match.group(1) if plugged_match else "0",
+                    "simulated": False, "source": "adb"}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+    return {"ok": True, "level": PHONE_STATE["level"], "status": PHONE_STATE["status"],
+            "simulated": True, "source": "simulation",
+            "note": "ADB is unavailable for this device; showing simulator state only."}
+
+
+def phone_files(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    if not phone_resolve(token):
+        return {"ok": False, "error": "unknown device token"}
+    directory = str(data.get("dir") or "/sdcard/DCIM/")
+    if directory not in PHONE_DIR_WHITELIST:
+        return {"ok": False, "error": "directory outside /sdcard whitelist",
+                "allowed": sorted(PHONE_DIR_WHITELIST)}
+    serial = phone_resolve(token)
+    exe = _adb_path()
+    if not exe or not PHONE_SERIAL_RE.match(serial):
+        return {"ok": True, "dir": directory, "demo": True,
+                "items": PHONE_DEMO_FILES.get(directory, []),
+                "note": "ADB unavailable; sample listing shown, not real phone data."}
+    try:
+        proc = subprocess.run([exe, "-s", serial, "shell", "ls", "-la", directory],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        text = proc.stdout.decode("utf-8", "replace")
+        items = []
+        for line in text.splitlines()[1:]:
+            cells = line.split(None, 7)
+            if len(cells) < 8 or not cells[0][:1] in ("-", "d"):
+                continue
+            name = cells[7].strip()
+            if not name or name in (".", "..") or "/" in name:
+                continue
+            try:
+                size = int(cells[4])
+            except ValueError:
+                size = 0
+            items.append({"name": name[:120], "size": size, "isDir": cells[0].startswith("d")})
+        return {"ok": True, "dir": directory, "items": items[:80], "demo": False}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def phone_read(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    if not phone_resolve(token):
+        return {"ok": False, "error": "unknown device token"}
+    path = str(data.get("path") or "").strip()
+    if (not path.startswith("/sdcard/") or ".." in path or "\\" in path or
+            ";" in path or "|" in path or "`" in path or "$" in path):
+        return {"ok": False, "error": "phone path outside /sdcard or contains shell metacharacters"}
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in PHONE_TEXT_EXT:
+        return {"ok": False, "error": "unsupported phone file type", "allowed": sorted(PHONE_TEXT_EXT)}
+    serial = phone_resolve(token)
+    exe = _adb_path()
+    if not exe or not PHONE_SERIAL_RE.match(serial):
+        demo = ("[DEMO] " + path + "\nThis is a sample phone file shown because ADB is unavailable.\n" +
+                "No real phone data was read.\n")
+        return {"ok": True, "path": path, "text": demo, "bytes": len(demo), "demo": True}
+    try:
+        proc = subprocess.run([exe, "-s", serial, "shell", "cat", path],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        raw = proc.stdout[:65536]
+        return {"ok": True, "path": path, "text": raw.decode("utf-8", "replace"),
+                "bytes": len(raw), "demo": False}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def phone_charge(data):
+    token = str(data.get("token") or data.get("serial") or "")
+    serial = phone_resolve(token)
+    on = bool(data.get("on"))
+    PHONE_STATE["on"] = on
+    PHONE_STATE["events"].insert(0, {"at": time.time(), "token": token[:12],
+                                     "masked": _phone_mask(serial), "on": on})
+    PHONE_STATE["events"] = PHONE_STATE["events"][:30]
+    return {"ok": True, "on": on, "simulated": True, "source": "simulation",
+            "level": PHONE_STATE["level"], "status": PHONE_STATE["status"],
+            "note": "Simulator state only; real USB power delivery is never changed."}
+
+
 def local_tree(data):
     roots = _bridge_roots()
     raw = str((data.get("root") or (roots[0] if roots else "")))
@@ -1737,6 +1994,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/net/mode":
             self._json({"ok": True, "mode": net_mode_get(), "allowed": list(NET_MODES)})
             return
+        if url.path == "/api/phone/list":
+            self._json(phone_list())
+            return
+        if url.path == "/api/phone/commands":
+            self._json({"ok": True, "commands": PHONE_API_COMMANDS})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -1764,7 +2027,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path in ("/api/bridge/request", "/api/local/run",
                         "/api/local/search", "/api/local/tree",
                         "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
-                        "/api/capture/screen", "/api/ai/vision", "/api/file/preview"):
+                        "/api/capture/screen", "/api/ai/vision", "/api/file/preview",
+                        "/api/phone/status", "/api/phone/files",
+                        "/api/phone/read", "/api/phone/charge"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -1796,6 +2061,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = capture_screen(data)
             elif url.path == "/api/ai/vision":
                 result = ai_vision(data)
+            elif url.path == "/api/phone/status":
+                result = phone_status(data)
+            elif url.path == "/api/phone/files":
+                result = phone_files(data)
+            elif url.path == "/api/phone/read":
+                result = phone_read(data)
+            elif url.path == "/api/phone/charge":
+                result = phone_charge(data)
             else:
                 result = file_preview(data)
             self._json(result)
@@ -1846,7 +2119,7 @@ with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": f"Windows Simulator Tester {BUILD_ID} — real network bridge, local command runtime and local disk search",
+    "description": f"Windows Simulator Tester {BUILD_ID} — phone link, device reading, simulated charging, real network bridge and local command runtime",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

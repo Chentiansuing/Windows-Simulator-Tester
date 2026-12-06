@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.8709 — Capture, AI Vision & Docs Edition**. Ctrl+PrtSc screenshots, AI image reading with your own API key, a PowerShell workspace, the amazcn.com store and PPT/DOC/CSV/SVG previews — carrying all 8130 Games, Devices & Network features forward.
+Current build: **36.0.26330.9876 — Phone Link Final Edition**. Real USB/ADB phone discovery, whitelisted on-device text reading and a clearly simulated charging desk — carrying all 8130 Games/Devices/Network and 8709 Capture/AI/PowerShell/Shop/Docs features forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.8709
+- **Version:** 36.0.26330.9876
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,15 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.9876 — Phone Link Final Edition
+
+- **Phone connection** — enumerates present USB / Android / MTP devices via PowerShell WMI and ADB serials through the local bridge. Identifiers are replaced with opaque tokens and masked before they reach the browser.
+- **Read phone data** — lists `DCIM`, `Download`, `Documents` and `Pictures` through ADB. Only small TXT/MD/CSV/JSON/LOG/XML files under `/sdcard/` can be opened; the directory whitelist and fixed ADB argv reject every other path and any shell metacharacters.
+- **Charging desk** — reads real battery level and charge state from `dumpsys battery` when ADB is available. The on/off switch is explicitly labelled as simulation: it changes simulator state only and never alters real USB power delivery.
+- **Carry-forward** — games, device readouts, real Wi-Fi, screenshots, AI vision, PowerShell, amazcn.com and document previews remain available.
+- **15 feature flags** in three default-on groups; **Debugging API** keeps the 121 existing parameters and adds 8 final commands (`phoneScan`, `phoneStatus`, `phoneFiles`, `phoneRead`, `phoneCharge`, `chargeProbe`, `dataSync`, `audit9876`) for 129 total.
+- **63 new interface strings** across all 11 languages.
 
 ### Tester 26330.8709 — Capture, AI Vision & Docs Edition
 

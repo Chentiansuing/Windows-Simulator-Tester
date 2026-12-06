@@ -21,11 +21,10 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26330.8130"
+VERSION = "36.0.26330.8709"
 # Two releases requested in one pass: 8130 (games/devices/network) then 8709
-# (capture/AI/PowerShell/shop/docs). Flip STAGE to '8709' for the second build;
-# the 8709 build naturally carries all 8130 features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "8130").strip()
+# (capture/AI/PowerShell/shop/docs). STAGE='8709' carries all 8130 features forward.
+STAGE = os.environ.get("W11SIM_STAGE", "8709").strip()
 assert STAGE in ("8130", "8709"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]

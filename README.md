@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.8130 — Games, Devices & Network Edition**. Four playable offline games, real device readout, real Wi-Fi connect with your own password, Wi-Fi in the browser and four switchable network modes — built on top of the 8001 Settings Unified release.
+Current build: **36.0.26330.8709 — Capture, AI Vision & Docs Edition**. Ctrl+PrtSc screenshots, AI image reading with your own API key, a PowerShell workspace, the amazcn.com store and PPT/DOC/CSV/SVG previews — carrying all 8130 Games, Devices & Network features forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.8130
+- **Version:** 36.0.26330.8709
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,16 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.8709 — Capture, AI Vision & Docs Edition
+
+- **Screenshot** — press Ctrl+PrtSc (SysRq) anywhere for a real screen capture through the local bridge; PNGs are saved under `%TEMP%\\windows-simulator-tester` and listed in a history view.
+- **AI Vision** — load an image, preview it on a canvas and ask a question. Supply your own API key, endpoint and model for real vision answers; requests are forwarded only to whitelisted hosts, with a local description fallback when no key is set.
+- **PowerShell** — a safe terminal with `help`, `Get-Date`, `Get-ComputerInfo`, `Get-Process` and `Get-Wifi`; read-only queries go to the local bridge, arbitrary commands are refused.
+- **amazcn.com** — a simulated shopping site with six products, a cart, checkout and local orders. No real payments.
+- **Document support** — previews for `.ppt`/`.pptx`/`.doc`/`.docx` (OOXML text extraction or legacy string scan), `.csv` and `.svg`, with strict allowed-root path checks and an 8 MB size cap.
+- **15 feature flags** in five default-on groups; **Debugging API** keeps the 113 existing parameters and adds 8 new 8709 commands (`capture`, `captureProbe`, `aiVision`, `aiKey`, `psRun`, `shopOpen`, `filePreview`, `audit8709`) for 121 total.
+- **85 new interface strings** across all 11 languages.
 
 ### Tester 26330.8130 — Games, Devices & Network Edition
 

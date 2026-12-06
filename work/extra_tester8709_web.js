@@ -49,11 +49,12 @@
   }
   var V8709 = { s: v8709Blank(), psHooked: false, renderWrapper: false, keyHooked: false };
 
-  function v8709T(k, ctx, fallback) {
+  function v8709T(k, ctx, fallback, ctx2) {
     var v = (typeof _t === 'function' ? _t(k) : '') || k;
     if (fallback && v === k) v = fallback;
-    if (ctx && typeof ctx === 'object') {
-      Object.keys(ctx).forEach(function (key) { v = String(v).split('{' + key + '}').join(String(ctx[key])); });
+    var data = (ctx && typeof ctx === 'object') ? ctx : ctx2;
+    if (data && typeof data === 'object') {
+      Object.keys(data).forEach(function (key) { v = String(v).split('{' + key + '}').join(String(data[key])); });
     }
     return v;
   }

@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.6012 — Wallpaper & Widget Edition**. Wallpaper Plus brings twelve presets, live filters, overlays, slideshow and local image import; Widget Lab adds eight widget types, a drag-and-drop board and direct injection into the Windows 11 widgets panel — built on top of the 5032 Sandbox & Focus release.
+Current build: **36.0.26330.7001 — BIOS & Desktop Edition**. A simulated pre-boot BIOS with POST and setup, four fullscreen layouts, twelve new shortcuts, a system-process BSOD guard, W11SIM-Award, and upgraded Run / Settings 2.0 — built on top of the 6012 Wallpaper & Widget release.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.6012
+- **Version:** 36.0.26330.7001
 - **Repository:** Windows-Simulator-Tester
 
 WARNING
@@ -16,6 +16,18 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26330.7001 — BIOS & Desktop Edition
+
+- **Simulated pre-boot BIOS** — an eight-step POST sequence runs before the boot animation, with F2/Del setup, boot order (NVMe/SATA/USB/network), Secure Boot, TPM, fast boot, POST speed and Esc/Enter skip. Configuration and POST history persist locally.
+- **Fullscreen layouts** — Standard, Focus, Cinema and Canvas reshape desktop icons, taskbar opacity, wallpaper treatment and window chrome. `Alt+Shift+1…4` selects a layout; `Alt+Shift+F` cycles them.
+- **Twelve new shortcuts** — BIOS replay (`Ctrl+Alt+B`), BIOS setup (`Ctrl+Alt+T`), shortcut sheet (`Ctrl+Alt+K`), Run 2.0 (`Ctrl+Alt+R`), Settings 2.0 (`Ctrl+Alt+S`), W11SIM-Award (`Ctrl+Alt+A`) and audit hub (`Ctrl+Alt+Z`) join the layout hotkeys; every press is counted in the audit.
+- **System-process BSOD guard** — Task Manager now offers an end-task button for protected system processes (System Idle, svchost, dwm, MsMpEng, RuntimeBroker). Ending one shows its real stop code on a simulated blue screen, then recovers to the desktop.
+- **W11SIM-Award** — ten awards covering POST, setup, boot handoff, layouts, hotkeys, BSOD recovery, the award cabinet itself, Run 2.0, Settings 2.0 and audit export.
+- **Run & Settings 2.0** — Run gains fuzzy command search, categories, recent history and keyboard navigation; the original Win+R dialog is upgraded in place. Settings gains a 2.0 toolbar with page shortcuts and live layout/award/process-guard controls.
+- **12 feature flags** in four default-on groups (BIOS, layouts, shortcuts, system protection).
+- **Debugging API** — the 89 existing parameters are preserved and 8 new 7001 commands are registered (`biosLab`, `biosSetup`, `layoutLab`, `keyMap`, `awardCenter`, `run2`, `settings2`, `procProbe`), for 97 total. The launcher keeps its local log and `DEBUG_NO_OPEN=1` support.
+- **182 new interface strings** across all 11 languages; the historical `26310.6012` entries remain untouched.
 
 ### Tester 26330.6012 — Wallpaper & Widget Edition
 

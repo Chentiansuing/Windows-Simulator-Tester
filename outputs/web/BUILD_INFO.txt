@@ -1,6 +1,6 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Version: 36.0.26330.6012
+Version: 36.0.26330.7001
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Wallpaper & Widget Edition — Wallpaper Plus with 12 presets (7 Bloom SVGs + 5 gradients), live blur/brightness/saturation/hue, 4 fit modes and 3 overlays applied to the desktop, timed slideshow, local image import and CSS export; Widget Lab with 8 widget types, drag-and-drop board, resize/edit/JSON export, live clock/countdown and injection into the existing Windows 11 widgets panel; 12 default-on flags in 3 groups; Debugging API.bat keeps 81 original parameters and adds 8 new 6012 commands (89 total). Offline i18n embeds all 11 language packs.
+Update: BIOS & Desktop Edition — simulated pre-boot BIOS with eight POST steps, F2/Del setup, boot order/Secure Boot/TPM/fast boot and skip keys; four fullscreen layouts (Standard/Focus/Cinema/Canvas) with Alt+Shift hotkeys; twelve new shortcuts with usage audit; system-process BSOD guard in Task Manager with real stop codes and recovery; W11SIM-Award with ten collectable awards; Run 2.0 with fuzzy search/history and Settings 2.0 toolbar; 12 default-on flags in 4 groups; Debugging API.bat keeps 89 original parameters and adds 8 new 7001 commands (97 total). Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

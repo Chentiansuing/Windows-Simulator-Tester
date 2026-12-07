@@ -6319,5 +6319,17 @@
   "wn2901_badge_d": "Every badge now displays the actual build number instead of a stale hardcoded one.",
   "wn2901_carry": "Everything kept",
   "wn2901_carry_d": "Smart pen, secure link, phone link, games, Wi-Fi, screenshots, AI vision and all earlier releases remain available.",
-  "welcome_body_2901": "Setup is complete. Windows Simulator Tester 26340.2901 is a stability release that fixes the sticky dark theme and BIOS raw-key text."
+  "welcome_body_2901": "Setup is complete. Windows Simulator Tester 26340.2901 is a stability release that fixes the sticky dark theme and BIOS raw-key text.",
+  "wn5013_title": "Tester 26340.5013 - Developer Release (Beta 1)",
+  "wn_desc5013": "A developer preview built on the 2901 stability baseline. Beta 1 carries every 8130 / 8709 / 9876 / 0564 / 2901 feature forward for testing and feedback.",
+  "wn_v5013": "DEVELOPER · BETA 1 · DECEMBER 7",
+  "wn5013_beta": "Beta 1",
+  "wn5013_beta_d": "First developer preview of the 26340.5013 branch, dated December 7, 2026. This is a testing build, not a final release.",
+  "wn5013_baseline": "Stable baseline",
+  "wn5013_baseline_d": "Built on 2901: the sticky dark theme and BIOS raw-key issues are already fixed and stay fixed.",
+  "wn5013_dev": "Developer channel",
+  "wn5013_dev_d": "Version badges, BUILD_INFO and What's New all report the real 26340.5013 build so testers always know what they are running.",
+  "wn5013_carry": "Everything kept",
+  "wn5013_carry_d": "Smart pen, secure link, phone link, games, Wi-Fi, screenshots, AI vision and all earlier releases remain available.",
+  "welcome_body_5013": "Setup is complete. Windows Simulator Tester 26340.5013 is a Developer Release (Beta 1) built on the 2901 stability baseline."
 }

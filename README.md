@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26340.2901 — Stability Edition**. Fixes the sticky dark theme and pre-boot BIOS raw-key text; carries every 8130 / 8709 / 9876 / 0564 feature forward.
+Current build: **36.0.26340.5013 — Developer Release (Beta 1)**. A developer preview built on the 2901 stability baseline, dated December 7, 2026; carries every 8130 / 8709 / 9876 / 0564 / 2901 feature forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26340.2901
+- **Version:** 36.0.26340.5013
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -27,6 +27,13 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26340.5013 — Developer Release (Beta 1)
+
+- **Beta 1** — first developer preview of the 26340.5013 branch, dated December 7, 2026; a testing build, not a final release.
+- **Stable baseline** — built on 2901; the sticky dark theme and BIOS raw-key fixes remain in place.
+- **Honest identity** — version badges, BUILD_INFO and What's New all report the real 26340.5013 build.
+- **Everything kept** — smart pen, secure link, phone link, games, Wi-Fi, screenshots, AI vision and all earlier releases remain available.
 
 ### Tester 26340.2901 — Stability Edition
 

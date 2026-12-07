@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26340.5013 — Developer Release (Beta 1)**. A developer preview built on the 2901 stability baseline, dated December 7, 2026; carries every 8130 / 8709 / 9876 / 0564 / 2901 feature forward.
+Current build: **36.0.26340.9513 — Efficiency & Account Edition (Developer Release, Beta 1)**. App cleanup with high-frequency merge, a local account concept and an AI email-fill assistant; carries every earlier release forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26340.5013
+- **Version:** 36.0.26340.9513
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -27,6 +27,13 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26340.9513 — Efficiency & Account Edition (Beta 1)
+
+- **App cleanup** — duplicate / low-use apps are hidden from Start (one-click restore); high-frequency apps are promoted into one place.
+- **Account concept** — a local account center with sign-in, profile and data snapshot, clearly marked as simulated and stored only on this device.
+- **AI email fill** — one line in the mail composer drafts recipient, subject and body. Draft only — never auto-sends.
+- **Everything kept** — smart pen, secure link, phone link, games, Wi-Fi, screenshots, AI vision and all earlier releases remain available.
 
 ### Tester 26340.5013 — Developer Release (Beta 1)
 

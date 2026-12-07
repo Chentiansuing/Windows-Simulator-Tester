@@ -1,4 +1,4 @@
-r"""Windows 11 Setup Simulator 36.0.26340.5013 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26340.9513 — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
@@ -183,6 +183,24 @@ def mail_test(data):
     except Exception:
         pass
     return {"ok": True}
+
+
+def ai_mailfill(data):
+    """26340.9513: simulated AI email drafting. Offline, deterministic,
+    clearly labelled — never sends anything and never reads real mail."""
+    hint = re.sub(r"[\x00-\x1f\x7f]", " ", _mstr(data, "hint"))[:120].strip() or "项目进度"
+    to = _mstr(data, "to").strip()
+    if not to or "@" not in to:
+        to = "team@example.com"
+    return {
+        "ok": True, "simulated": True, "hint": hint,
+        "to": to,
+        "subject": "关于「" + hint + "」的更新",
+        "body": ("你好，\n\n这里有一份关于「" + hint + "」的简要更新：\n\n"
+                 "1. 当前进展：按计划推进中。\n"
+                 "2. 下一步：确认细节并同步给相关同事。\n\n"
+                 "如有补充，欢迎回复。\n\n谢谢！")
+    }
 
 
 def _decode_hdr(raw):
@@ -1061,6 +1079,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/pen/commands":
             self._json({"ok": True, "commands": PEN_API_COMMANDS})
             return
+        if url.path == "/api/ai/mailfill":
+            self._json({"ok": True, "simulated": True, "usage": "POST {hint, to}"})
+            return
         if url.path == "/api/theme/dark":
             self._json(dark_get())
             return
@@ -1096,7 +1117,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/phone/read", "/api/phone/charge",
                         "/api/pen/pair", "/api/pen/ink",
                         "/api/net/sslhandshake", "/api/net/http200",
-                        "/api/theme/dark"):
+                        "/api/theme/dark", "/api/ai/mailfill"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -1146,6 +1167,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = http200(data)
             elif url.path == "/api/theme/dark":
                 result = dark_set(data)
+            elif url.path == "/api/ai/mailfill":
+                result = ai_mailfill(data)
             else:
                 result = file_preview(data)
             self._json(result)
@@ -1188,7 +1211,7 @@ except OSError as exc:
 with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
     print("=" * 72)
-    print(f"Windows 11 Setup Simulator 36.0.26340.5013 已启动")
+    print(f"Windows 11 Setup Simulator 36.0.26340.9513 已启动")
     print(f"请在浏览器打开：{url}")
     print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")

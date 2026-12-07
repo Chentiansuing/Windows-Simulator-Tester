@@ -21,13 +21,13 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26340.5013"
+VERSION = "36.0.26340.9513"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
 # STAGE='0564' carries all earlier features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "5013").strip()
-assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013"), "unknown W11SIM_STAGE: " + STAGE
+STAGE = os.environ.get("W11SIM_STAGE", "9513").strip()
+assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -412,6 +412,10 @@ t0564_wn = (PARTS / "74_tester0564_whatsnew.html").read_text(encoding="utf-8")
 t0564_tiles = (PARTS / "74_tester0564_tiles.html").read_text(encoding="utf-8")
 t2901_wn = (PARTS / "75_tester2901_whatsnew.html").read_text(encoding="utf-8")
 t5013_wn = (PARTS / "76_tester5013_whatsnew.html").read_text(encoding="utf-8")
+t9513_css = (PARTS / "77_tester9513.css").read_text(encoding="utf-8")
+t9513_js = (ROOT / "work" / "extra_tester9513_web.js").read_text(encoding="utf-8").strip()
+t9513_wn = (PARTS / "77_tester9513_whatsnew.html").read_text(encoding="utf-8")
+t9513_tiles = (PARTS / "77_tester9513_tiles.html").read_text(encoding="utf-8")
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -436,13 +440,13 @@ elif STAGE == "9876":
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
-    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js
-    new_wn = (t5013_wn if STAGE == "5013" else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js
+    new_wn = (t9513_wn if STAGE == "9513" else "") + (t5013_wn if STAGE in ("5013", "9513") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = (t9513_tiles if STAGE == "9513" else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester0564.css"
     new_locale_script = "add_tester0564_locales.py"
-    new_welcome = "开发者 Beta 1：以 2901 稳定版为基线，携带全部历史特性。"
+    new_welcome = "应用精简、账号中心与 AI 自动填写邮箱，保留全部旧版本。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -841,16 +845,18 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876", "0564", "2901", "5013"):
+if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE in ("9876", "0564", "2901", "5013"):
+if STAGE in ("9876", "0564", "2901", "5013", "9513"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
-if STAGE in ("0564", "2901", "5013"):
+if STAGE in ("0564", "2901", "5013", "9513"):
     runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
-if STAGE in ("2901", "5013"):
+if STAGE in ("2901", "5013", "9513"):
     runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
-if STAGE == "5013":
+if STAGE in ("5013", "9513"):
     runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
+if STAGE == "9513":
+    runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1294,6 +1300,24 @@ def mail_test(data):
     except Exception:
         pass
     return {"ok": True}
+
+
+def ai_mailfill(data):
+    """26340.9513: simulated AI email drafting. Offline, deterministic,
+    clearly labelled — never sends anything and never reads real mail."""
+    hint = re.sub(r"[\x00-\x1f\x7f]", " ", _mstr(data, "hint"))[:120].strip() or "项目进度"
+    to = _mstr(data, "to").strip()
+    if not to or "@" not in to:
+        to = "team@example.com"
+    return {
+        "ok": True, "simulated": True, "hint": hint,
+        "to": to,
+        "subject": "关于「" + hint + "」的更新",
+        "body": ("你好，\n\n这里有一份关于「" + hint + "」的简要更新：\n\n"
+                 "1. 当前进展：按计划推进中。\n"
+                 "2. 下一步：确认细节并同步给相关同事。\n\n"
+                 "如有补充，欢迎回复。\n\n谢谢！")
+    }
 
 
 def _decode_hdr(raw):
@@ -2172,6 +2196,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/pen/commands":
             self._json({"ok": True, "commands": PEN_API_COMMANDS})
             return
+        if url.path == "/api/ai/mailfill":
+            self._json({"ok": True, "simulated": True, "usage": "POST {hint, to}"})
+            return
         if url.path == "/api/theme/dark":
             self._json(dark_get())
             return
@@ -2207,7 +2234,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/phone/read", "/api/phone/charge",
                         "/api/pen/pair", "/api/pen/ink",
                         "/api/net/sslhandshake", "/api/net/http200",
-                        "/api/theme/dark"):
+                        "/api/theme/dark", "/api/ai/mailfill"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -2257,6 +2284,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = http200(data)
             elif url.path == "/api/theme/dark":
                 result = dark_set(data)
+            elif url.path == "/api/ai/mailfill":
+                result = ai_mailfill(data)
             else:
                 result = file_preview(data)
             self._json(result)

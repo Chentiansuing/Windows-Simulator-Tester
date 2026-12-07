@@ -1,8 +1,8 @@
 {
   "name": "Windows Simulator Tester",
   "channel": "Tester (merged)",
-  "version": "36.0.26330.9876",
-  "displayVersion": "9876",
+  "version": "36.0.26340.2901",
+  "displayVersion": "2901",
   "repository": "Windows-Simulator-Tester",
   "source": "36.0 Beta 1",
   "mergedFrom": [

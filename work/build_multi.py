@@ -21,13 +21,13 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26340.0564"
+VERSION = "36.0.26340.2901"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
 # STAGE='0564' carries all earlier features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "0564").strip()
-assert STAGE in ("8130", "8709", "9876", "0564"), "unknown W11SIM_STAGE: " + STAGE
+STAGE = os.environ.get("W11SIM_STAGE", "2901").strip()
+assert STAGE in ("8130", "8709", "9876", "0564", "2901"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -410,6 +410,7 @@ t0564_css = (PARTS / "74_tester0564.css").read_text(encoding="utf-8")
 t0564_js = (ROOT / "work" / "extra_tester0564_web.js").read_text(encoding="utf-8").strip()
 t0564_wn = (PARTS / "74_tester0564_whatsnew.html").read_text(encoding="utf-8")
 t0564_tiles = (PARTS / "74_tester0564_tiles.html").read_text(encoding="utf-8")
+t2901_wn = (PARTS / "75_tester2901_whatsnew.html").read_text(encoding="utf-8")
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -436,11 +437,11 @@ elif STAGE == "9876":
 else:
     new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css
     new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js
-    new_wn = t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_wn = (t2901_wn if STAGE == "2901" else "") + t0564_wn + t9876_wn + t8709_wn + t8130_wn
     new_tiles = t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester0564.css"
     new_locale_script = "add_tester0564_locales.py"
-    new_welcome = "智能笔连接、TLS 与 HTTP 200 安全探测、精简开始菜单，并保留全部旧版本。"
+    new_welcome = "稳定性版本：修复暗黑模式粘滞与 BIOS 文案裸键，保留全部旧版本。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -839,12 +840,14 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876", "0564"):
+if STAGE in ("8709", "9876", "0564", "2901"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE in ("9876", "0564"):
+if STAGE in ("9876", "0564", "2901"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
-if STAGE == "0564":
+if STAGE in ("0564", "2901"):
     runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
+if STAGE == "2901":
+    runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -1149,6 +1152,10 @@ import email.policy
 PORT = int(os.environ.get("W11SIM_PORT", "8765"))
 # Hidden 26340.0564 easter egg: set by `启动（需本地服务器）.bat --dark`.
 DARK_STATE = os.environ.get("W11SIM_DARK", "") == "1"
+# One-shot arming: only the first GET after a --dark launch may arm the theme.
+# Ctrl+R (POST off) or that first read consumes it, so it never comes back
+# on reload or in a later normal (non --dark) session.
+DARK_INITIAL_PENDING = DARK_STATE
 WEBROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(WEBROOT)
 STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
@@ -2009,12 +2016,18 @@ def http200(data):
 
 
 def dark_get():
-    return {"ok": True, "on": DARK_STATE}
+    # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
+    # one-shot arming flag fixed at process boot, consumed on first read.
+    global DARK_INITIAL_PENDING
+    initial = bool(DARK_INITIAL_PENDING)
+    DARK_INITIAL_PENDING = False
+    return {"ok": True, "on": bool(DARK_STATE), "initial": initial}
 
 
 def dark_set(data):
-    global DARK_STATE
+    global DARK_STATE, DARK_INITIAL_PENDING
     DARK_STATE = bool(data.get("on"))
+    DARK_INITIAL_PENDING = False
     return {"ok": True, "on": DARK_STATE}
 
 

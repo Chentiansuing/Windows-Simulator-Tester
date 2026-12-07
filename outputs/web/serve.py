@@ -1,4 +1,4 @@
-r"""Windows 11 Setup Simulator 36.0.26330.9876 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26340.2901 — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
@@ -10,7 +10,11 @@ r"""Windows 11 Setup Simulator 36.0.26330.9876 — 本地服务器。
   POST /api/phone/status | /api/phone/files | /api/phone/read | /api/phone/charge.
   Phone access uses opaque tokens, a /sdcard/ directory whitelist and a fixed ADB
   argv; charging is simulator state only and never changes real USB power.
-语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1 。
+26340.0564: GET /api/pen/list | /api/pen/commands | /api/theme/dark;
+  POST /api/pen/pair | /api/pen/ink | /api/net/sslhandshake | /api/net/http200 |
+  /api/theme/dark. Pen IDs are masked; TLS/HTTP hosts are whitelisted; W11SIM_DARK=1
+  (or the hidden --dark launcher argument) enables the easter egg until Ctrl+R.
+语言包与脚本通过 fetch 加载，必须走 http://127.0.0.1:8765/index.html ；端口 8765 不能省略。
 """
 import http.server
 import imaplib
@@ -38,6 +42,12 @@ import email.utils
 import email.policy
 
 PORT = int(os.environ.get("W11SIM_PORT", "8765"))
+# Hidden 26340.0564 easter egg: set by `启动（需本地服务器）.bat --dark`.
+DARK_STATE = os.environ.get("W11SIM_DARK", "") == "1"
+# One-shot arming: only the first GET after a --dark launch may arm the theme.
+# Ctrl+R (POST off) or that first read consumes it, so it never comes back
+# on reload or in a later normal (non --dark) session.
+DARK_INITIAL_PENDING = DARK_STATE
 WEBROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(WEBROOT)
 STORE = os.path.join(tempfile.gettempdir(), "windows11-sim")
@@ -558,6 +568,11 @@ PHONE_TOKENS = {}
 PHONE_STATE = {"on": False, "level": 0, "status": "unknown", "events": []}
 PHONE_API_COMMANDS = ["phoneScan", "phoneStatus", "phoneFiles", "phoneRead",
                       "phoneCharge", "chargeProbe", "dataSync", "audit9876"]
+# 26340.0564: smart pen tokens and a hidden dark-theme state.
+PEN_TOKENS = {}
+PEN_STATE = {"paired": {}, "ink": [], "events": []}
+PEN_API_COMMANDS = ["penScan", "penPair", "penInk", "sslProbe", "http200",
+                    "startCompact", "darkOn", "audit0564"]
 PHONE_DEMO_FILES = {
     "/sdcard/DCIM/": [{"name": "IMG_0001.jpg", "size": 2841600, "isDir": False},
                       {"name": "IMG_0002.jpg", "size": 3122176, "isDir": False},
@@ -779,6 +794,135 @@ def phone_charge(data):
             "note": "Simulator state only; real USB power delivery is never changed."}
 
 
+# ---------- 26340.0564: smart pen, TLS/HTTP200 probe, hidden dark state ----------
+def _wmi_pens():
+    ps = ("Get-PnpDevice -PresentOnly | Where-Object { $_.FriendlyName -match "
+          "'Pen|Stylus|Wacom|Surface Pen|Digitizer' } | "
+          "Select-Object Status,Class,FriendlyName,InstanceId | ConvertTo-Json -Compress")
+    try:
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+                              cwd=WEBROOT, capture_output=True, timeout=15, shell=False)
+        text = proc.stdout.decode("utf-8", "replace").strip()
+        rows = json.loads(text) if text else []
+    except Exception as exc:
+        return [], str(exc)
+    if isinstance(rows, dict):
+        rows = [rows]
+    devices = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        instance = str(row.get("InstanceId") or "")
+        token = _phone_token(instance)
+        PEN_TOKENS[token] = instance
+        devices.append({"token": token, "name": str(row.get("FriendlyName") or "Stylus")[:60],
+                        "masked": _phone_mask(instance), "via": "WMI",
+                        "status": str(row.get("Status") or "unknown"),
+                        "kind": str(row.get("Class") or "HID")})
+    return devices, ""
+
+
+def pen_list(data=None):
+    pens, err = _wmi_pens()
+    demo_only = not pens
+    if demo_only:
+        token = _phone_token("demo-pen")
+        PEN_TOKENS[token] = "demo-pen"
+        pens = [{"token": token, "name": "Demo pen (no device)", "masked": "PEN****0564",
+                 "via": "DEMO", "status": "demo", "kind": "demo"}]
+    return {"ok": True, "devices": pens[:20], "demoOnly": demo_only,
+            "wmiError": err, "total": len(pens)}
+
+
+def pen_pair(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    PEN_STATE["paired"][token] = True
+    PEN_STATE["events"].insert(0, {"at": time.time(), "token": token[:12], "on": True})
+    PEN_STATE["events"] = PEN_STATE["events"][:30]
+    return {"ok": True, "token": token, "paired": True, "simulated": True,
+            "note": "Simulator pairing only; no radio or HID state is changed."}
+
+
+def pen_ink(data):
+    token = str(data.get("token") or data.get("pen") or "")
+    if token not in PEN_TOKENS:
+        return {"ok": False, "error": "unknown pen token"}
+    seed = sum(ord(c) for c in token) % 5
+    ys = [44, 32, 26, 34, 50, 64, 58, 40, 28, 36, 52, 44]
+    points = [{"x": 10 + i * 7, "y": ys[i] + seed} for i in range(len(ys))]
+    PEN_STATE["ink"] = points
+    return {"ok": True, "token": token, "points": points,
+            "simulated": True, "source": "simulation"}
+
+
+def ssl_handshake(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    if host not in BRIDGE_ALLOWED_HOSTS:
+        return {"ok": False, "error": "host outside whitelist", "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    if str(data.get("port") or "443") != "443":
+        return {"ok": False, "error": "only port 443 is allowed"}
+    started = time.time()
+    try:
+        ctx = ssl.create_default_context()
+        with socket.create_connection((host, 443), timeout=8) as raw:
+            with ctx.wrap_socket(raw, server_hostname=host) as conn:
+                cert = conn.getpeercert() or {}
+                parts = []
+                for rdn in cert.get("subject", ()):
+                    for key, value in rdn:
+                        parts.append("%s=%s" % (key, value))
+                cipher = conn.cipher()
+                return {"ok": True, "host": host, "protocol": conn.version(),
+                        "cipher": cipher[0] if cipher else "",
+                        "subject": ", ".join(parts)[:200],
+                        "ms": int((time.time() - started) * 1000), "sent": 0}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "host": host,
+                "ms": int((time.time() - started) * 1000)}
+
+
+def http200(data):
+    host = str(data.get("host") or "example.com").strip().lower()
+    path = str(data.get("path") or "/")
+    if host not in BRIDGE_ALLOWED_HOSTS or path.startswith("//") or \
+            ".." in path or re.search(r"%2e", path, re.I) or \
+            not re.match(r"^/[A-Za-z0-9/_.?=&%-]{0,120}$", path):
+        return {"ok": False, "error": "host or path outside whitelist",
+                "allowed": sorted(BRIDGE_ALLOWED_HOSTS)}
+    url = "https://" + host + path
+    started = time.time()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "W11SIM/0564"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            status = int(getattr(resp, "status", 0) or resp.getcode() or 0)
+            chunk = resp.read(4096)
+            ctype = resp.headers.get("Content-Type", "")[:120]
+        return {"ok": status == 200, "status": status, "bytes": len(chunk),
+                "contentType": ctype, "url": url,
+                "ms": int((time.time() - started) * 1000)}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "url": url,
+                "ms": int((time.time() - started) * 1000)}
+
+
+def dark_get():
+    # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
+    # one-shot arming flag fixed at process boot, consumed on first read.
+    global DARK_INITIAL_PENDING
+    initial = bool(DARK_INITIAL_PENDING)
+    DARK_INITIAL_PENDING = False
+    return {"ok": True, "on": bool(DARK_STATE), "initial": initial}
+
+
+def dark_set(data):
+    global DARK_STATE, DARK_INITIAL_PENDING
+    DARK_STATE = bool(data.get("on"))
+    DARK_INITIAL_PENDING = False
+    return {"ok": True, "on": DARK_STATE}
+
+
 def local_tree(data):
     roots = _bridge_roots()
     raw = str((data.get("root") or (roots[0] if roots else "")))
@@ -911,6 +1055,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/phone/commands":
             self._json({"ok": True, "commands": PHONE_API_COMMANDS})
             return
+        if url.path == "/api/pen/list":
+            self._json(pen_list())
+            return
+        if url.path == "/api/pen/commands":
+            self._json({"ok": True, "commands": PEN_API_COMMANDS})
+            return
+        if url.path == "/api/theme/dark":
+            self._json(dark_get())
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -940,7 +1093,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/wifi/connect", "/api/wifi/disconnect", "/api/net/mode",
                         "/api/capture/screen", "/api/ai/vision", "/api/file/preview",
                         "/api/phone/status", "/api/phone/files",
-                        "/api/phone/read", "/api/phone/charge"):
+                        "/api/phone/read", "/api/phone/charge",
+                        "/api/pen/pair", "/api/pen/ink",
+                        "/api/net/sslhandshake", "/api/net/http200",
+                        "/api/theme/dark"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -980,6 +1136,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = phone_read(data)
             elif url.path == "/api/phone/charge":
                 result = phone_charge(data)
+            elif url.path == "/api/pen/pair":
+                result = pen_pair(data)
+            elif url.path == "/api/pen/ink":
+                result = pen_ink(data)
+            elif url.path == "/api/net/sslhandshake":
+                result = ssl_handshake(data)
+            elif url.path == "/api/net/http200":
+                result = http200(data)
+            elif url.path == "/api/theme/dark":
+                result = dark_set(data)
             else:
                 result = file_preview(data)
             self._json(result)
@@ -1012,11 +1178,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json({"ok": True, "name": name, "path": path, "dir": STORE, "bytes": size})
 
 
-with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+try:
+    httpd = socketserver.TCPServer(("127.0.0.1", PORT), Handler)
+except OSError as exc:
+    print(f"启动失败：端口 {PORT} 不可用（{exc}）。")
+    print(f"可换端口启动：set W11SIM_PORT=8791 && python serve.py")
+    raise SystemExit(1)
+
+with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
-    print(f"Windows 11 Setup Simulator 36.0.26330.9876 已启动：{url}")
+    print("=" * 72)
+    print(f"Windows 11 Setup Simulator 36.0.26340.2901 已启动")
+    print(f"请在浏览器打开：{url}")
+    print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")
     print("按 Ctrl+C 停止服务")
+    print("=" * 72)
     if os.environ.get("W11SIM_NO_BROWSER") != "1":
         try:
             webbrowser.open(url)

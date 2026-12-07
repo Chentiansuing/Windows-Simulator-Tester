@@ -2,20 +2,46 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26330.9876 — Phone Link Final Edition**. Real USB/ADB phone discovery, whitelisted on-device text reading and a clearly simulated charging desk — carrying all 8130 Games/Devices/Network and 8709 Capture/AI/PowerShell/Shop/Docs features forward.
+Current build: **36.0.26340.2901 — Stability Edition**. Fixes the sticky dark theme and pre-boot BIOS raw-key text; carries every 8130 / 8709 / 9876 / 0564 feature forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26330.9876
+- **Version:** 36.0.26340.2901
 - **Repository:** Windows-Simulator-Tester
+
+## Quick start
+
+Double-click `outputs/web/启动（需本地服务器）.bat`, or run:
+
+```bat
+cd outputs\web
+python serve.py
+```
+
+Then open **http://127.0.0.1:8765/index.html** — the `:8765` port is required. Visiting `http://127.0.0.1` alone means port 80 and will show `ERR_CONNECTION_REFUSED`. If 8765 is occupied, use `set W11SIM_PORT=8791 && python serve.py` and open `http://127.0.0.1:8791/index.html`.
 
 WARNING
 This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26340.2901 — Stability Edition
+
+- **Dark theme fixed** — the hidden horror mode is armed once by `--dark` and ends permanently with Ctrl+R; reloads and later normal launches stay bright.
+- **No more raw keys** — the 7001 module carries a built-in zh-CN fallback, so BIOS screens never show `v7001_*` keys while the language pack is still loading.
+- **Reliable launcher** — the startup script resolves the real Python instead of the Microsoft Store stub and verifies port 8765 before opening the browser.
+- **Honest version** — every version badge now shows the real build number instead of a stale hardcoded one.
+
+### Tester 26340.0564 — Smart Pen & Secure Link Edition
+
+- **Smart pen connection** — discovers present HID / Wacom styluses through a fixed PowerShell WMI query. Identifiers become opaque tokens and are masked before reaching the browser; pairing and stroke capture are explicitly simulated.
+- **Secure link checks** — performs a real TLS handshake and an HTTP 200 probe only for a fixed host whitelist on port 443, with timeouts, no arbitrary shell arguments and a 4 KB response cap.
+- **Compact start menu** — a non-invasive class hides non-essential tiles and keeps the eight pinned apps that matter; the real start-menu DOM is never rebuilt.
+- **Debugging API** — adds 8 commands (`penScan`, `penPair`, `penInk`, `sslProbe`, `http200`, `startCompact`, `darkOn`, `audit0564`) for 137 total, plus 61 new interface strings across all 11 languages.
+- **Carry-forward** — phone link, games, device readouts, real Wi-Fi, screenshots, AI vision, PowerShell, amazcn.com and document previews remain available.
 
 ### Tester 26330.9876 — Phone Link Final Edition
 

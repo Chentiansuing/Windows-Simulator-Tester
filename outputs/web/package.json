@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26330.9876",
+  "version": "36.0.26340.2901",
   "private": true,
-  "description": "Windows Simulator Tester 26330.9876 — phone link, device reading, simulated charging, real network bridge and local command runtime",
+  "description": "Windows Simulator Tester 26340.2901 — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
   "scripts": {
     "start": "serve -l 8765 ."
   },

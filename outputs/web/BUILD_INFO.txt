@@ -1,7 +1,7 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Stage: Developer Release, Beta 1 (December 7, 2026) — Efficiency & Account Edition
-Version: 36.0.26340.9513
+Stage: 26341 Series First Build (Developer Beta) — carries all 9513 features
+Version: 36.0.26341.0283
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Efficiency & Account Edition (Developer Beta 1) — app cleanup hides duplicate/low-use apps from Start (one-click restore) and promotes high-frequency apps; a local account center adds sign-in, profile and data snapshot (simulated, on-device only); the AI email-fill assistant drafts recipient/subject/body from one hint via /api/ai/mailfill (offline, labelled, never auto-sends). All 8130 / 8709 / 9876 / 0564 / 2901 / 5013 features remain. Offline i18n embeds all 11 language packs.
+Update: 26341 series opener — no new app is introduced; the complete 9513 feature set is carried forward unchanged (app cleanup with one-click restore, local account center, AI email-fill assistant via /api/ai/mailfill), together with smart pen, TLS/HTTP200 secure link checks, compact Start, phone link, games, Wi-Fi and every earlier release. All badges, What's New and the local server report the real 26341.0283 build. Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

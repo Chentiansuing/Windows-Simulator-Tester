@@ -1,4 +1,4 @@
-r"""Windows 11 Setup Simulator 36.0.26340.9513 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26341.0283 — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
@@ -1211,7 +1211,7 @@ except OSError as exc:
 with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
     print("=" * 72)
-    print(f"Windows 11 Setup Simulator 36.0.26340.9513 已启动")
+    print(f"Windows 11 Setup Simulator 36.0.26341.0283 已启动")
     print(f"请在浏览器打开：{url}")
     print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")

@@ -21,13 +21,13 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26341.0283"
+VERSION = "36.0.26341.8832"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
-# STAGE='0283' opens the 26341 series and carries all earlier features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "0283").strip()
-assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283"), "unknown W11SIM_STAGE: " + STAGE
+# STAGE='8832' is the second 26341 build and carries all earlier features forward.
+STAGE = os.environ.get("W11SIM_STAGE", "8832").strip()
+assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -419,6 +419,10 @@ t9513_tiles = (PARTS / "77_tester9513_tiles.html").read_text(encoding="utf-8")
 t0283_css = (PARTS / "78_tester0283.css").read_text(encoding="utf-8")
 t0283_wn = (PARTS / "78_tester0283_whatsnew.html").read_text(encoding="utf-8")
 t0283_tiles = (PARTS / "78_tester0283_tiles.html").read_text(encoding="utf-8")
+t8832_css = (PARTS / "79_tester8832.css").read_text(encoding="utf-8")
+t8832_wn = (PARTS / "79_tester8832_whatsnew.html").read_text(encoding="utf-8")
+t8832_tiles = (PARTS / "79_tester8832_tiles.html").read_text(encoding="utf-8")
+t8832_js = (ROOT / "work" / "extra_tester8832_web.js").read_text(encoding="utf-8").strip()
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -443,13 +447,13 @@ elif STAGE == "9876":
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
-    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js
-    new_wn = (t0283_wn if STAGE == "0283" else "") + (t9513_wn if STAGE in ("9513", "0283") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = (t0283_tiles if STAGE == "0283" else "") + (t9513_tiles if STAGE in ("9513", "0283") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js
+    new_wn = (t8832_wn if STAGE == "8832" else "") + (t0283_wn if STAGE in ("0283", "8832") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = (t8832_tiles if STAGE == "8832" else "") + (t0283_tiles if STAGE in ("0283", "8832") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester0564.css"
-    new_locale_script = "add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"
-    new_welcome = "26341 新系列首发版：账号中心、AI 自动填写邮箱、应用精简与全部历史功能保留。"
+    new_locale_script = "add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py")
+    new_welcome = "26341.8832 power tools：AI 管家、文件资源管理器 Pro、多用户锁屏与可拖拽小组件工坊。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -848,20 +852,22 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283"):
+if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283"):
+if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
-if STAGE in ("0564", "2901", "5013", "9513", "0283"):
+if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
-if STAGE in ("2901", "5013", "9513", "0283"):
+if STAGE in ("2901", "5013", "9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
-if STAGE in ("5013", "9513", "0283"):
+if STAGE in ("5013", "9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
-if STAGE in ("9513", "0283"):
+if STAGE in ("9513", "0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
-if STAGE == "0283":
+if STAGE in ("0283", "8832"):
     runpy.run_path(str(ROOT / "work" / "add_tester0283_locales.py"), run_name="__main__")
+if STAGE == "8832":
+    runpy.run_path(str(ROOT / "work" / "add_tester8832_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -2047,6 +2053,176 @@ def http200(data):
                 "ms": int((time.time() - started) * 1000)}
 
 
+# ---------- 26341.8832: Power Tools Edition ----------
+# File browsing is read-anywhere-inside-whitelist, write/delete only inside STORE.
+V8832_FS_ROOTS = {
+    "store": STORE,
+    "desktop": os.path.join(os.path.expanduser("~"), "Desktop"),
+    "documents": os.path.join(os.path.expanduser("~"), "Documents"),
+    "downloads": os.path.join(os.path.expanduser("~"), "Downloads"),
+}
+
+def _8832_base(root):
+    key = str(root or "store")
+    if key not in V8832_FS_ROOTS:
+        return None, None
+    return key, os.path.realpath(V8832_FS_ROOTS[key])
+
+def _8832_join(base, path):
+    rel = str(path or "").replace("\\", "/").strip("/")
+    parts = [p for p in rel.split("/") if p]
+    if any(p in ("..", ".") or "%2e" in p.lower() for p in parts):
+        return None, None
+    target = os.path.realpath(os.path.join(base, *parts)) if parts else base
+    if target != base and not target.startswith(base + os.sep):
+        return None, None
+    return target, "/".join(parts)
+
+def fs_roots():
+    return {"ok": True, "roots": {k: os.path.isdir(p) for k, p in V8832_FS_ROOTS.items()}}
+
+def fs_list(query):
+    root = (query.get("root") or ["store"])[0]
+    key, base = _8832_base(root)
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, rel = _8832_join(base, (query.get("path") or [""])[0])
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    items = []
+    try:
+        names = sorted(os.listdir(target))[:500]
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    for name in names:
+        full = os.path.join(target, name)
+        try:
+            is_dir = os.path.isdir(full)
+            size = 0 if is_dir else os.path.getsize(full)
+            ext = os.path.splitext(name)[1].lower()
+            kind = "dir" if is_dir else (ext[1:] if ext else "file")
+        except OSError:
+            continue
+        items.append({"name": name[:200], "type": "dir" if is_dir else "file",
+                      "size": size, "kind": kind})
+    return {"ok": True, "root": key, "path": rel, "items": items}
+
+def fs_read(data):
+    _, base = _8832_base(data.get("root"))
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isfile(target):
+        return {"ok": False, "error": "not found"}
+    if os.path.getsize(target) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(target, "r", encoding="utf-8", errors="replace") as fh:
+        content = fh.read(MAX_CONTENT)
+    return {"ok": True, "name": os.path.basename(target), "content": content}
+
+def fs_write(data):
+    _, base = _8832_base("store")
+    target, rel = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    name = safe_name(data.get("name"))
+    full = os.path.realpath(os.path.join(target, name))
+    if os.path.commonpath([full, base]) != base:
+        return {"ok": False, "error": "outside store"}
+    content = str(data.get("content") or "")
+    if len(content.encode("utf-8")) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(full, "w", encoding="utf-8") as fh:
+        fh.write(content)
+    return {"ok": True, "name": name, "path": (rel + "/" + name if rel else name)}
+
+def fs_delete(data):
+    _, base = _8832_base("store")
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    names = data.get("names")
+    if not isinstance(names, list):
+        return {"ok": False, "error": "bad names"}
+    removed = []
+    for raw in names[:50]:
+        full = os.path.realpath(os.path.join(target, safe_name(raw)))
+        if os.path.commonpath([full, base]) != base or not os.path.isfile(full):
+            continue
+        try:
+            os.remove(full)
+            removed.append(os.path.basename(full))
+        except OSError:
+            pass
+    return {"ok": True, "removed": removed}
+
+def sys_stats():
+    mem = "unavailable"
+    try:
+        import ctypes
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        st = MEMORYSTATUSEX()
+        st.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+        mem = "%d%% used, %.1f GB total" % (st.dwMemoryLoad, st.ullTotalPhys / 1073741824.0)
+    except Exception:
+        pass
+    return {"ok": True, "cpu_count": os.cpu_count(), "memory": mem, "simulated": False}
+
+V8832_BUTLER_RULES = [
+    ("open", r"(打开|open|启动)\s*(.*)"),
+    ("theme_dark", r"(暗色|暗黑|夜间|dark|阴森)"),
+    ("theme_light", r"(亮色|浅色|白天|light)"),
+    ("mail", r"(邮件|邮箱|mail|写信)"),
+    ("files", r"(文件|目录|资源管理器|files)"),
+    ("widgets", r"(小组件|桌面|widget)"),
+    ("users", r"(用户|登录|锁屏|user)"),
+    ("diagnose", r"(诊断|检查|状态|diagnos|status)"),
+    ("settings", r"(设置|settings)")
+]
+V8832_APP_ALIAS = {
+    "邮件": "mailhub", "mail": "mailhub", "邮箱": "mailhub",
+    "文件": "fileexplorer8832", "资源管理器": "fileexplorer8832", "files": "fileexplorer8832",
+    "小组件": "widgetstudio8832", "桌面": "widgetstudio8832", "widget": "widgetstudio8832",
+    "用户": "usersession8832", "锁屏": "usersession8832", "user": "usersession8832",
+    "设置": "settings", "settings": "settings", "cmd": "cmd", "终端": "cmd",
+    "账号": "accountcenter9513", "高效": "efficiencyhub9513"
+}
+
+def ai_butler(data):
+    q = str(data.get("q") or "").strip()[:200]
+    if not q:
+        return {"ok": True, "simulated": True, "intent": "empty", "action": None, "reply": "Say something."}
+    for intent, pattern in V8832_BUTLER_RULES:
+        m = re.search(pattern, q, re.I)
+        if not m:
+            continue
+        action, target = None, ""
+        if intent == "open":
+            raw = (m.group(2) or "").strip()
+            target = V8832_APP_ALIAS.get(raw) or V8832_APP_ALIAS.get(raw.lower()) or ""
+            if target:
+                action = {"type": "open", "app": target}
+        elif intent in ("mail", "files", "widgets", "users", "settings"):
+            target = {"mail": "mailhub", "files": "fileexplorer8832",
+                      "widgets": "widgetstudio8832", "users": "usersession8832",
+                      "settings": "settings"}[intent]
+            action = {"type": "open", "app": target}
+        elif intent in ("theme_dark", "theme_light"):
+            action = {"type": "theme", "on": intent == "theme_dark"}
+        elif intent == "diagnose":
+            action = {"type": "diagnose"}
+        return {"ok": True, "simulated": True, "intent": intent, "action": action,
+                "target": target, "reply": "intent: " + intent + (" -> " + target if target else "")}
+    return {"ok": True, "simulated": True, "intent": "chat", "action": None,
+            "reply": "Received: " + q}
+
+
 def dark_get():
     # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
     # one-shot arming flag fixed at process boot, consumed on first read.
@@ -2207,6 +2383,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/theme/dark":
             self._json(dark_get())
             return
+        if url.path == "/api/fs/roots":
+            self._json(fs_roots())
+            return
+        if url.path == "/api/fs/list":
+            self._json(fs_list(urllib.parse.parse_qs(url.query)))
+            return
+        if url.path == "/api/sys/stats":
+            self._json(sys_stats())
+            return
+        if url.path == "/api/ai/butler":
+            self._json({"ok": True, "simulated": True, "usage": "POST {q}"})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -2239,7 +2427,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/phone/read", "/api/phone/charge",
                         "/api/pen/pair", "/api/pen/ink",
                         "/api/net/sslhandshake", "/api/net/http200",
-                        "/api/theme/dark", "/api/ai/mailfill"):
+                        "/api/theme/dark", "/api/ai/mailfill",
+                        "/api/ai/butler", "/api/fs/read", "/api/fs/write",
+                        "/api/fs/delete", "/api/sys/stats"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -2291,6 +2481,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = dark_set(data)
             elif url.path == "/api/ai/mailfill":
                 result = ai_mailfill(data)
+            elif url.path == "/api/ai/butler":
+                result = ai_butler(data)
+            elif url.path == "/api/fs/read":
+                result = fs_read(data)
+            elif url.path == "/api/fs/write":
+                result = fs_write(data)
+            elif url.path == "/api/fs/delete":
+                result = fs_delete(data)
+            elif url.path == "/api/sys/stats":
+                result = sys_stats()
             else:
                 result = file_preview(data)
             self._json(result)

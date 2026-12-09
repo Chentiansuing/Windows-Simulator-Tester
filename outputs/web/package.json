@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26341.0283",
+  "version": "36.0.26341.8832",
   "private": true,
-  "description": "Windows Simulator Tester 26341.0283 — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
+  "description": "Windows Simulator Tester 26341.8832 — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
   "scripts": {
     "start": "serve -l 8765 ."
   },

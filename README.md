@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26341.0283 — 26341 Series First Build**. Opens the 26341 series by carrying the full 9513 feature set — app cleanup, a local account concept and an AI email-fill assistant — with every earlier release forward.
+Current build: **36.0.26341.8832 — Power Tools Edition**. Four real systems: an AI butler that opens apps and runs actions, a file explorer that reads real folders, local multi-user with a PIN lock screen, and a draggable widget studio with live system stats. Every earlier release is carried forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26341.0283
+- **Version:** 36.0.26341.8832
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -27,6 +27,14 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26341.8832 — Power Tools Edition
+
+- **AI butler 2.0** — type a sentence to open apps, switch theme, run diagnostics or draft mail; remembers the conversation and suggests next steps.
+- **File Explorer Pro** — browse whitelisted real folders, preview text, drop files in; writes and deletes only inside the simulator store.
+- **Multi-user & lock** — local simulated users, PIN gate, per-user folders and a full-screen lock overlay, clearly marked as a simulation.
+- **Widget Studio** — drag-to-arrange grid with real clock/calendar, live CPU/memory, notes and three themes.
+- **Everything kept** — account center, AI email fill, app cleanup, smart pen, secure link, phone link, games, Wi-Fi and all earlier releases.
 
 ### Tester 26341.0283 — 26341 Series First Build
 

@@ -1,4 +1,4 @@
-r"""Windows 11 Setup Simulator 36.0.26341.0283 — 本地服务器。
+r"""Windows 11 Setup Simulator 36.0.26341.8832 — 本地服务器。
 
 除了静态文件，还提供三个只在本机运行的 Temp 文件接口：
   POST /api/save   {"name": "notes.txt", "content": "..."}  → %TEMP%\windows11-sim\notes.txt
@@ -925,6 +925,176 @@ def http200(data):
                 "ms": int((time.time() - started) * 1000)}
 
 
+# ---------- 26341.8832: Power Tools Edition ----------
+# File browsing is read-anywhere-inside-whitelist, write/delete only inside STORE.
+V8832_FS_ROOTS = {
+    "store": STORE,
+    "desktop": os.path.join(os.path.expanduser("~"), "Desktop"),
+    "documents": os.path.join(os.path.expanduser("~"), "Documents"),
+    "downloads": os.path.join(os.path.expanduser("~"), "Downloads"),
+}
+
+def _8832_base(root):
+    key = str(root or "store")
+    if key not in V8832_FS_ROOTS:
+        return None, None
+    return key, os.path.realpath(V8832_FS_ROOTS[key])
+
+def _8832_join(base, path):
+    rel = str(path or "").replace("\\", "/").strip("/")
+    parts = [p for p in rel.split("/") if p]
+    if any(p in ("..", ".") or "%2e" in p.lower() for p in parts):
+        return None, None
+    target = os.path.realpath(os.path.join(base, *parts)) if parts else base
+    if target != base and not target.startswith(base + os.sep):
+        return None, None
+    return target, "/".join(parts)
+
+def fs_roots():
+    return {"ok": True, "roots": {k: os.path.isdir(p) for k, p in V8832_FS_ROOTS.items()}}
+
+def fs_list(query):
+    root = (query.get("root") or ["store"])[0]
+    key, base = _8832_base(root)
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, rel = _8832_join(base, (query.get("path") or [""])[0])
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    items = []
+    try:
+        names = sorted(os.listdir(target))[:500]
+    except OSError as exc:
+        return {"ok": False, "error": str(exc)}
+    for name in names:
+        full = os.path.join(target, name)
+        try:
+            is_dir = os.path.isdir(full)
+            size = 0 if is_dir else os.path.getsize(full)
+            ext = os.path.splitext(name)[1].lower()
+            kind = "dir" if is_dir else (ext[1:] if ext else "file")
+        except OSError:
+            continue
+        items.append({"name": name[:200], "type": "dir" if is_dir else "file",
+                      "size": size, "kind": kind})
+    return {"ok": True, "root": key, "path": rel, "items": items}
+
+def fs_read(data):
+    _, base = _8832_base(data.get("root"))
+    if not base:
+        return {"ok": False, "error": "unknown root"}
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isfile(target):
+        return {"ok": False, "error": "not found"}
+    if os.path.getsize(target) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(target, "r", encoding="utf-8", errors="replace") as fh:
+        content = fh.read(MAX_CONTENT)
+    return {"ok": True, "name": os.path.basename(target), "content": content}
+
+def fs_write(data):
+    _, base = _8832_base("store")
+    target, rel = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    name = safe_name(data.get("name"))
+    full = os.path.realpath(os.path.join(target, name))
+    if os.path.commonpath([full, base]) != base:
+        return {"ok": False, "error": "outside store"}
+    content = str(data.get("content") or "")
+    if len(content.encode("utf-8")) > MAX_CONTENT:
+        return {"ok": False, "error": "too large"}
+    with open(full, "w", encoding="utf-8") as fh:
+        fh.write(content)
+    return {"ok": True, "name": name, "path": (rel + "/" + name if rel else name)}
+
+def fs_delete(data):
+    _, base = _8832_base("store")
+    target, _ = _8832_join(base, data.get("path"))
+    if not target or not os.path.isdir(target):
+        return {"ok": False, "error": "invalid path"}
+    names = data.get("names")
+    if not isinstance(names, list):
+        return {"ok": False, "error": "bad names"}
+    removed = []
+    for raw in names[:50]:
+        full = os.path.realpath(os.path.join(target, safe_name(raw)))
+        if os.path.commonpath([full, base]) != base or not os.path.isfile(full):
+            continue
+        try:
+            os.remove(full)
+            removed.append(os.path.basename(full))
+        except OSError:
+            pass
+    return {"ok": True, "removed": removed}
+
+def sys_stats():
+    mem = "unavailable"
+    try:
+        import ctypes
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        st = MEMORYSTATUSEX()
+        st.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+        mem = "%d%% used, %.1f GB total" % (st.dwMemoryLoad, st.ullTotalPhys / 1073741824.0)
+    except Exception:
+        pass
+    return {"ok": True, "cpu_count": os.cpu_count(), "memory": mem, "simulated": False}
+
+V8832_BUTLER_RULES = [
+    ("open", r"(打开|open|启动)\s*(.*)"),
+    ("theme_dark", r"(暗色|暗黑|夜间|dark|阴森)"),
+    ("theme_light", r"(亮色|浅色|白天|light)"),
+    ("mail", r"(邮件|邮箱|mail|写信)"),
+    ("files", r"(文件|目录|资源管理器|files)"),
+    ("widgets", r"(小组件|桌面|widget)"),
+    ("users", r"(用户|登录|锁屏|user)"),
+    ("diagnose", r"(诊断|检查|状态|diagnos|status)"),
+    ("settings", r"(设置|settings)")
+]
+V8832_APP_ALIAS = {
+    "邮件": "mailhub", "mail": "mailhub", "邮箱": "mailhub",
+    "文件": "fileexplorer8832", "资源管理器": "fileexplorer8832", "files": "fileexplorer8832",
+    "小组件": "widgetstudio8832", "桌面": "widgetstudio8832", "widget": "widgetstudio8832",
+    "用户": "usersession8832", "锁屏": "usersession8832", "user": "usersession8832",
+    "设置": "settings", "settings": "settings", "cmd": "cmd", "终端": "cmd",
+    "账号": "accountcenter9513", "高效": "efficiencyhub9513"
+}
+
+def ai_butler(data):
+    q = str(data.get("q") or "").strip()[:200]
+    if not q:
+        return {"ok": True, "simulated": True, "intent": "empty", "action": None, "reply": "Say something."}
+    for intent, pattern in V8832_BUTLER_RULES:
+        m = re.search(pattern, q, re.I)
+        if not m:
+            continue
+        action, target = None, ""
+        if intent == "open":
+            raw = (m.group(2) or "").strip()
+            target = V8832_APP_ALIAS.get(raw) or V8832_APP_ALIAS.get(raw.lower()) or ""
+            if target:
+                action = {"type": "open", "app": target}
+        elif intent in ("mail", "files", "widgets", "users", "settings"):
+            target = {"mail": "mailhub", "files": "fileexplorer8832",
+                      "widgets": "widgetstudio8832", "users": "usersession8832",
+                      "settings": "settings"}[intent]
+            action = {"type": "open", "app": target}
+        elif intent in ("theme_dark", "theme_light"):
+            action = {"type": "theme", "on": intent == "theme_dark"}
+        elif intent == "diagnose":
+            action = {"type": "diagnose"}
+        return {"ok": True, "simulated": True, "intent": intent, "action": action,
+                "target": target, "reply": "intent: " + intent + (" -> " + target if target else "")}
+    return {"ok": True, "simulated": True, "intent": "chat", "action": None,
+            "reply": "Received: " + q}
+
+
 def dark_get():
     # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
     # one-shot arming flag fixed at process boot, consumed on first read.
@@ -1085,6 +1255,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/theme/dark":
             self._json(dark_get())
             return
+        if url.path == "/api/fs/roots":
+            self._json(fs_roots())
+            return
+        if url.path == "/api/fs/list":
+            self._json(fs_list(urllib.parse.parse_qs(url.query)))
+            return
+        if url.path == "/api/sys/stats":
+            self._json(sys_stats())
+            return
+        if url.path == "/api/ai/butler":
+            self._json({"ok": True, "simulated": True, "usage": "POST {q}"})
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -1117,7 +1299,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/phone/read", "/api/phone/charge",
                         "/api/pen/pair", "/api/pen/ink",
                         "/api/net/sslhandshake", "/api/net/http200",
-                        "/api/theme/dark", "/api/ai/mailfill"):
+                        "/api/theme/dark", "/api/ai/mailfill",
+                        "/api/ai/butler", "/api/fs/read", "/api/fs/write",
+                        "/api/fs/delete", "/api/sys/stats"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -1169,6 +1353,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = dark_set(data)
             elif url.path == "/api/ai/mailfill":
                 result = ai_mailfill(data)
+            elif url.path == "/api/ai/butler":
+                result = ai_butler(data)
+            elif url.path == "/api/fs/read":
+                result = fs_read(data)
+            elif url.path == "/api/fs/write":
+                result = fs_write(data)
+            elif url.path == "/api/fs/delete":
+                result = fs_delete(data)
+            elif url.path == "/api/sys/stats":
+                result = sys_stats()
             else:
                 result = file_preview(data)
             self._json(result)
@@ -1211,7 +1405,7 @@ except OSError as exc:
 with httpd:
     url = f"http://127.0.0.1:{PORT}/index.html"
     print("=" * 72)
-    print(f"Windows 11 Setup Simulator 36.0.26341.0283 已启动")
+    print(f"Windows 11 Setup Simulator 36.0.26341.8832 已启动")
     print(f"请在浏览器打开：{url}")
     print(f"注意：不要访问 http://127.0.0.1（那是 80 端口），必须带 :{PORT}")
     print(f"Temp 目录：{STORE}")

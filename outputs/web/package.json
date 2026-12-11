@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26341.9263",
+  "version": "36.0.26350.0123",
   "private": true,
-  "description": "Windows Simulator Tester 26341.9263 — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
+  "description": "Windows Simulator Tester 26350.0123 — Alpha Labs Edition: experiment lab, release channels and diagnostics, with all earlier releases carried forward",
   "scripts": {
     "start": "serve -l 8765 ."
   },

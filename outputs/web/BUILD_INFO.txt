@@ -1,7 +1,7 @@
 Windows Simulator Tester
-Channel: Tester (merged)
-Stage: 26341 Series Unstable Apps Edition — three everyday utility apps
-Version: 36.0.26341.9263
+Channel: Tester (merged) · Alpha | Unstable
+Stage: 26350 Series Alpha Labs Edition — experiment lab, release channels and diagnostics
+Version: 36.0.26350.0123
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Unstable Apps Edition — (1) Photo Viewer browses a local photo library with full-screen view and rotation; (2) Archive Tool selects files and builds a ZIP or a self-extracting package, with extraction; (3) Disk Cleaner scans and clears temporary files, thumbnail caches and old logs. All 8832 power tools and every 8130/8709/9876/0564/2901/5013/9513/0283 feature remain. Offline i18n embeds all 11 language packs. Some actions in these apps have well-known rough edges; see the repository notes.
+Update: Alpha Labs Edition — (1) Alpha Lab with six live UI experiment switches, local persistence and JSON audit export; (2) Release Channels board with honest build IDs and a clearly simulated channel switch; (3) Diagnostics & telemetry reading browser hardware info plus local /api/sys/stats with an exportable report. Alpha channel, explicitly Unstable. All 9263 tools, 8832 power tools and every earlier release remain. Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

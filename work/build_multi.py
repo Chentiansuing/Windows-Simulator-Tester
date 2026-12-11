@@ -21,19 +21,19 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26341.9263"
+VERSION = "36.0.26350.0123"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
-# STAGE='9263' is the third 26341 build (Unstable Apps Edition) and carries
-# all earlier features forward, including the full 8832 power-tools set.
-STAGE = os.environ.get("W11SIM_STAGE", "9263").strip()
-assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"), "unknown W11SIM_STAGE: " + STAGE
+# STAGE='0123' is the 26350 series opener (Alpha Labs Edition, Alpha/Unstable)
+# and carries every earlier release forward, including 9263, 8832 and 0283.
+STAGE = os.environ.get("W11SIM_STAGE", "0123").strip()
+assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
 # 26330.6012 与历史 26310.6012 同号：欢迎页使用独立键，避免覆盖旧语言条目。
-WELCOME_KEY = "welcome_body_6012n" if BUILD_SHORT == "6012" else "welcome_body_" + BUILD_SHORT
+WELCOME_KEY = "welcome_body_6012n" if BUILD_SHORT == "6012" else ("welcome_body_26350" if BUILD_ID == "26350.0123" else "welcome_body_" + BUILD_SHORT)
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
@@ -428,6 +428,10 @@ t9263_css = (PARTS / "80_tester9263.css").read_text(encoding="utf-8")
 t9263_wn = (PARTS / "80_tester9263_whatsnew.html").read_text(encoding="utf-8")
 t9263_tiles = (PARTS / "80_tester9263_tiles.html").read_text(encoding="utf-8")
 t9263_js = (ROOT / "work" / "extra_tester9263_web.js").read_text(encoding="utf-8").strip()
+t26350_css = (PARTS / "81_tester26350.css").read_text(encoding="utf-8")
+t26350_wn = (PARTS / "81_tester26350_whatsnew.html").read_text(encoding="utf-8")
+t26350_tiles = (PARTS / "81_tester26350_tiles.html").read_text(encoding="utf-8")
+t26350_js = (ROOT / "work" / "extra_tester26350_web.js").read_text(encoding="utf-8").strip()
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -452,13 +456,13 @@ elif STAGE == "9876":
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
-    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js
-    new_wn = (t9263_wn if STAGE == "9263" else "") + (t8832_wn if STAGE in ("8832", "9263") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = (t9263_tiles if STAGE == "9263" else "") + (t8832_tiles if STAGE in ("8832", "9263") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
-    new_css_file = "tester0564.css"
-    new_locale_script = "add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))
-    new_welcome = "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。"
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css + (("\n" + t26350_css) if STAGE == "0123" else "")
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + (("\n\n" + t26350_js) if STAGE == "0123" else "")
+    new_wn = (t26350_wn if STAGE == "0123" else "") + (t9263_wn if STAGE in ("9263", "0123") else "") + (t8832_wn if STAGE in ("8832", "9263", "0123") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = (t26350_tiles if STAGE == "0123" else "") + (t9263_tiles if STAGE in ("9263", "0123") else "") + (t8832_tiles if STAGE in ("8832", "9263", "0123") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css_file = "tester26350.css" if STAGE == "0123" else "tester0564.css"
+    new_locale_script = ("add_tester26350_locales.py" if STAGE == "0123" else ("add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))))
+    new_welcome = ("26350.0123 加入 Alpha 实验室、发布频道管理器与诊断遥测面板（Alpha 不稳定版）。" if STAGE == "0123" else "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。")
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -857,24 +861,26 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"):
+if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"):
+if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
-if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832", "9263"):
+if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
-if STAGE in ("2901", "5013", "9513", "0283", "8832", "9263"):
+if STAGE in ("2901", "5013", "9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
-if STAGE in ("5013", "9513", "0283", "8832", "9263"):
+if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
-if STAGE in ("9513", "0283", "8832", "9263"):
+if STAGE in ("9513", "0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
-if STAGE in ("0283", "8832", "9263"):
+if STAGE in ("0283", "8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester0283_locales.py"), run_name="__main__")
-if STAGE in ("8832", "9263"):
+if STAGE in ("8832", "9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester8832_locales.py"), run_name="__main__")
-if STAGE == "9263":
+if STAGE in ("9263", "0123"):
     runpy.run_path(str(ROOT / "work" / "add_tester9263_locales.py"), run_name="__main__")
+if STAGE == "0123":
+    runpy.run_path(str(ROOT / "work" / "add_tester26350_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -2559,7 +2565,7 @@ with httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": f"Windows Simulator Tester {BUILD_ID} — smart pen, TLS/HTTP200 secure link, compact start, phone link and local bridge",
+    "description": f"Windows Simulator Tester {BUILD_ID} — Alpha Labs Edition: experiment lab, release channels and diagnostics, with all earlier releases carried forward",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

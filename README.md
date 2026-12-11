@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26341.9263 — Unstable Apps Edition**. Three everyday utility apps — a photo viewer, an archive tool and a disk cleaner — with a few well-known rough edges in this build. Earlier releases are carried forward.
+Current build: **36.0.26350.0123 — Alpha Labs Edition (Alpha | Unstable)**. First build of the 26350 series: an experiment lab, a release-channel board and a diagnostics panel. Every earlier release is carried forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
-- **Channel:** Tester (merged)
-- **Version:** 36.0.26341.9263
+- **Channel:** Tester (merged) · Alpha
+- **Version:** 36.0.26350.0123
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -27,6 +27,18 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26350.0123 — Alpha Labs Edition (Alpha | Unstable)
+
+First build of the 26350 series, on the Alpha channel and explicitly marked **Unstable**.
+
+- **Alpha Lab** — six real experiment switches (Fluent Next visuals, compact Start, taskbar glow, AI sidebar preview, enhanced motion, high contrast) that change live UI classes instantly, persist locally and are recorded in an audit trail with JSON export.
+- **Release Channels** — a five-channel board (Stable / Beta / Dev / Tester / Alpha) with honest build identities and risk levels; switching channels is clearly marked as a local simulation that downloads and installs nothing.
+- **Diagnostics & telemetry** — reads public browser hardware details (CPU cores, device memory, screen, platform, language, online state) and optionally the local bridge `/api/sys/stats`, with an exportable JSON report. Nothing is uploaded.
+- **Honest identity** — badges, BUILD_INFO, What's New and the local server all report the real 26350.0123 Alpha build; a built-in zh-CN fallback stops raw keys before the locale pack finishes loading.
+- **Everything kept** — 9263's photo/archive/cleaner tools, the 8832 power tools, account center, AI mail fill, smart pen, secure link, phone link, games, Wi-Fi and every earlier release.
+
+> Alpha channel: features may change or be unstable. This build is for exploration and feedback.
 
 ### Tester 26341.9263 — Unstable Apps Edition
 
@@ -682,31 +694,31 @@ KNOWN ISSUES — 36.0.26341.9263 (Unstable Apps Edition)
 These are reproducible in this build. All are simulated in-app and never
 touch the real system; they recover automatically or via the on-screen button.
 
-  KI-9263-01  Interface hang (卡死)
+  KI-9263-01  Interface hang 
     Repro: Disk Cleaner -> "Scan". The UI freezes at "Not Responding".
     Recovery: "Force close" button; otherwise auto-recovers in ~12s.
 
-  KI-9263-02  Crash / BSOD (崩溃)
+  KI-9263-02  Crash / BSOD 
     Repro: Disk Cleaner -> "Restart to finish". A blue screen appears with a
     stop code (DRIVER_IRQL_NOT_LESS_OR_EQUAL / CRITICAL_PROCESS_DIED).
     Recovery: "Restart" button; otherwise auto-recovers in ~12s.
 
-  KI-9263-03  Missing DLL (找不到 .dll)
+  KI-9263-03  Missing DLL 
     Repro: Archive Tool -> check a file -> "Create self-extracting package".
     A startup error reports a missing msvcp140.dll / vcruntime140.dll, etc.
     Recovery: "Retry" / "Cancel"; otherwise auto-recovers in ~12s.
 
-  KI-9263-04  Missing critical file (找不到关键文件)
+  KI-9263-04  Missing critical file 
     Repro: Disk Cleaner -> check "Old logs" -> "Start cleaning".
     A boot error reports a missing bootmgr / system configuration hive.
     Recovery: "OK" button; otherwise auto-recovers in ~12s.
 
-  KI-9263-05  Screen artifacts (花屏)
+  KI-9263-05  Screen artifacts 
     Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "View full screen".
     Coloured blocks, noise and colour shift cover the screen.
     Recovery: auto-recovers in ~12s.
 
-  KI-9263-06  Screen tearing (撕裂)
+  KI-9263-06  Screen tearing 
     Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "Rotate".
     Horizontal bands shift and scroll as if refresh were out of sync.
     Recovery: auto-recovers in ~12s.

@@ -2,13 +2,13 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26341.8832 — Power Tools Edition**. Four real systems: an AI butler that opens apps and runs actions, a file explorer that reads real folders, local multi-user with a PIN lock screen, and a draggable widget studio with live system stats. Every earlier release is carried forward.
+Current build: **36.0.26341.9263 — Fault Injection Edition**. A deliberately "broken" tester build for feedback/QA drills: a fault lab (freeze, BSOD crash, missing DLL, missing critical file, artifacts, screen tearing), a full known-issues ledger and a real diagnostics center. Every injected fault is a simulation, one-click recoverable and auto-expiring; earlier releases are carried forward.
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged)
-- **Version:** 36.0.26341.8832
+- **Version:** 36.0.26341.9263
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -27,6 +27,13 @@ This is using AI to create project！
 
 
 ## What's New
+
+### Tester 26341.9263 — Fault Injection Edition
+
+- **Fault Lab** — inject freeze, BSOD crash, missing DLL, missing critical file, artifacts and screen tearing; plus a chaos mode that fires several at once. All are simulations with one-click recovery and automatic expiry — no real hang, no access to the real system.
+- **Known Issues** — a full ledger of all six intentional faults with severity, status and reproduction steps; the same list is printed in What's New and served at `/api/fault/catalog`.
+- **Diagnostics** — a real scanner that detects active faults, keeps scan history, reads live CPU/memory stats and exports a JSON report (`/api/fault/report`).
+- **Everything kept** — the 8832 power tools (AI butler, File Explorer Pro, multi-user lock, Widget Studio), account center, AI email fill, smart pen, secure link, phone link, games, Wi-Fi and all earlier releases.
 
 ### Tester 26341.8832 — Power Tools Edition
 

@@ -21,13 +21,14 @@ import json, os, pathlib, re, runpy, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26341.8832"
+VERSION = "36.0.26341.9263"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
-# STAGE='8832' is the second 26341 build and carries all earlier features forward.
-STAGE = os.environ.get("W11SIM_STAGE", "8832").strip()
-assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832"), "unknown W11SIM_STAGE: " + STAGE
+# STAGE='9263' is the third 26341 build (Fault Injection Edition) and carries
+# all earlier features forward, including the full 8832 power-tools set.
+STAGE = os.environ.get("W11SIM_STAGE", "9263").strip()
+assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"), "unknown W11SIM_STAGE: " + STAGE
 # 7130: derive the short build identity once; no hand-edited version strings.
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
@@ -423,6 +424,10 @@ t8832_css = (PARTS / "79_tester8832.css").read_text(encoding="utf-8")
 t8832_wn = (PARTS / "79_tester8832_whatsnew.html").read_text(encoding="utf-8")
 t8832_tiles = (PARTS / "79_tester8832_tiles.html").read_text(encoding="utf-8")
 t8832_js = (ROOT / "work" / "extra_tester8832_web.js").read_text(encoding="utf-8").strip()
+t9263_css = (PARTS / "80_tester9263.css").read_text(encoding="utf-8")
+t9263_wn = (PARTS / "80_tester9263_whatsnew.html").read_text(encoding="utf-8")
+t9263_tiles = (PARTS / "80_tester9263_tiles.html").read_text(encoding="utf-8")
+t9263_js = (ROOT / "work" / "extra_tester9263_web.js").read_text(encoding="utf-8").strip()
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -447,13 +452,13 @@ elif STAGE == "9876":
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
-    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js
-    new_wn = (t8832_wn if STAGE == "8832" else "") + (t0283_wn if STAGE in ("0283", "8832") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = (t8832_tiles if STAGE == "8832" else "") + (t0283_tiles if STAGE in ("0283", "8832") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js
+    new_wn = (t9263_wn if STAGE == "9263" else "") + (t8832_wn if STAGE in ("8832", "9263") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = (t9263_tiles if STAGE == "9263" else "") + (t8832_tiles if STAGE in ("8832", "9263") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester0564.css"
-    new_locale_script = "add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py")
-    new_welcome = "26341.8832 power tools：AI 管家、文件资源管理器 Pro、多用户锁屏与可拖拽小组件工坊。"
+    new_locale_script = "add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))
+    new_welcome = "26341.9263 故障注入版：故障实验室、已知问题病历与真诊断中心（故障均为模拟、可一键恢复）。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -852,22 +857,24 @@ runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__ma
 runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
-if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832"):
+if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
-if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832"):
+if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
-if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832"):
+if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
-if STAGE in ("2901", "5013", "9513", "0283", "8832"):
+if STAGE in ("2901", "5013", "9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
-if STAGE in ("5013", "9513", "0283", "8832"):
+if STAGE in ("5013", "9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
-if STAGE in ("9513", "0283", "8832"):
+if STAGE in ("9513", "0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
-if STAGE in ("0283", "8832"):
+if STAGE in ("0283", "8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester0283_locales.py"), run_name="__main__")
-if STAGE == "8832":
+if STAGE in ("8832", "9263"):
     runpy.run_path(str(ROOT / "work" / "add_tester8832_locales.py"), run_name="__main__")
+if STAGE == "9263":
+    runpy.run_path(str(ROOT / "work" / "add_tester9263_locales.py"), run_name="__main__")
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -2223,6 +2230,43 @@ def ai_butler(data):
             "reply": "Received: " + q}
 
 
+# ---------- 26341.9263: Fault Injection Edition (server side) ----------
+# The server keeps a catalog of the (intentional) faults and known issues,
+# plus an in-memory log of diagnostic reports. Nothing here damages the host.
+V9263_CATALOG = [
+    {"id": "freeze", "severity": "High", "recoverable": True},
+    {"id": "crash", "severity": "Critical", "recoverable": True},
+    {"id": "dll", "severity": "High", "recoverable": True},
+    {"id": "missing", "severity": "Critical", "recoverable": True},
+    {"id": "artifacts", "severity": "Medium", "recoverable": True},
+    {"id": "tearing", "severity": "Medium", "recoverable": True},
+]
+V9263_KNOWN_ISSUES = [
+    {"id": "KI-9263-01", "title": "Interface hang", "severity": "Critical", "status": "Open", "fault": "freeze"},
+    {"id": "KI-9263-02", "title": "BSOD crash", "severity": "Critical", "status": "Investigating", "fault": "crash"},
+    {"id": "KI-9263-03", "title": "Missing DLL at startup", "severity": "High", "status": "Open", "fault": "dll"},
+    {"id": "KI-9263-04", "title": "Missing critical file", "severity": "High", "status": "By Design", "fault": "missing"},
+    {"id": "KI-9263-05", "title": "GPU artifacts", "severity": "Medium", "status": "Open", "fault": "artifacts"},
+    {"id": "KI-9263-06", "title": "Screen tearing", "severity": "Medium", "status": "Investigating", "fault": "tearing"},
+]
+V9263_REPORTS = []
+
+def fault_catalog():
+    return {"ok": True, "build": "36.0.26341.9263", "simulated": True,
+            "faults": V9263_CATALOG, "knownIssues": V9263_KNOWN_ISSUES,
+            "note": "All faults are simulations and auto-expire on the client."}
+
+def fault_report(data):
+    entry = {"at": data.get("at") or "", "build": data.get("build") or "",
+             "activeCount": int(data.get("activeCount") or 0),
+             "active": data.get("active") if isinstance(data.get("active"), list) else []}
+    V9263_REPORTS.append(entry)
+    if len(V9263_REPORTS) > 100:
+        del V9263_REPORTS[0]
+    return {"ok": True, "stored": True, "total": len(V9263_REPORTS),
+            "simulated": True, "entry": entry}
+
+
 def dark_get():
     # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
     # one-shot arming flag fixed at process boot, consumed on first read.
@@ -2395,6 +2439,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/ai/butler":
             self._json({"ok": True, "simulated": True, "usage": "POST {q}"})
             return
+        if url.path == "/api/fault/catalog":
+            self._json(fault_catalog())
+            return
         return super().do_GET()
 
     def do_POST(self):
@@ -2429,7 +2476,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/net/sslhandshake", "/api/net/http200",
                         "/api/theme/dark", "/api/ai/mailfill",
                         "/api/ai/butler", "/api/fs/read", "/api/fs/write",
-                        "/api/fs/delete", "/api/sys/stats"):
+                        "/api/fs/delete", "/api/sys/stats",
+                        "/api/fault/report"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -2491,6 +2539,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = fs_delete(data)
             elif url.path == "/api/sys/stats":
                 result = sys_stats()
+            elif url.path == "/api/fault/report":
+                result = fault_report(data)
             else:
                 result = file_preview(data)
             self._json(result)

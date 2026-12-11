@@ -1,7 +1,7 @@
 Windows Simulator Tester
 Channel: Tester (merged)
-Stage: 26341 Series Power Tools Edition — four new real feature systems
-Version: 36.0.26341.8832
+Stage: 26341 Series Fault Injection Edition — deliberately broken QA build
+Version: 36.0.26341.9263
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Power Tools Edition — (1) AI butler 2.0 parses natural-language intents and really opens apps, toggles theme, diagnoses or drafts mail, with conversation memory and suggestions (/api/ai/butler + local fallback); (2) File Explorer Pro browses whitelisted real folders, previews text, supports drag-in and writes/deletes only inside the simulator store (/api/fs/*); (3) multi-user & lock adds local simulated users, a PIN gate, per-user folders and a full-screen lock overlay; (4) Widget Studio offers a draggable grid with real clock/calendar, live CPU/memory (/api/sys/stats), notes and themes. All 8130/8709/9876/0564/2901/5013/9513/0283 features remain. Offline i18n embeds all 11 language packs.
+Update: Fault Injection Edition — (1) Fault Lab injects six SIMULATED faults (freeze / "Not Responding", BSOD crash with stop codes, missing DLL popup, missing critical file boot error, colour artifacts, screen tearing) plus a chaos mode; every fault is visual-only, has a one-click recovery button and auto-expires after 45s — never a real hang, never touches the real system; (2) Known Issues ledger lists all six intentional faults (KI-9263-01..06) with severity, status and reproduction steps, rendered in-app, in What's New and at GET /api/fault/catalog; (3) Diagnostics scans active faults, keeps history, reads live CPU/memory (/api/sys/stats) and exports a report (POST /api/fault/report). All 8832 power tools and every 8130/8709/9876/0564/2901/5013/9513/0283 feature remain. Offline i18n embeds all 11 language packs.
 Repository: Windows-Simulator-Tester (public)

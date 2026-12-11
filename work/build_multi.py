@@ -25,7 +25,7 @@ VERSION = "36.0.26341.9263"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
-# STAGE='9263' is the third 26341 build (Fault Injection Edition) and carries
+# STAGE='9263' is the third 26341 build (Unstable Apps Edition) and carries
 # all earlier features forward, including the full 8832 power-tools set.
 STAGE = os.environ.get("W11SIM_STAGE", "9263").strip()
 assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263"), "unknown W11SIM_STAGE: " + STAGE
@@ -458,7 +458,7 @@ else:
     new_tiles = (t9263_tiles if STAGE == "9263" else "") + (t8832_tiles if STAGE in ("8832", "9263") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester0564.css"
     new_locale_script = "add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))
-    new_welcome = "26341.9263 故障注入版：故障实验室、已知问题病历与真诊断中心（故障均为模拟、可一键恢复）。"
+    new_welcome = "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。"
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -2230,43 +2230,6 @@ def ai_butler(data):
             "reply": "Received: " + q}
 
 
-# ---------- 26341.9263: Fault Injection Edition (server side) ----------
-# The server keeps a catalog of the (intentional) faults and known issues,
-# plus an in-memory log of diagnostic reports. Nothing here damages the host.
-V9263_CATALOG = [
-    {"id": "freeze", "severity": "High", "recoverable": True},
-    {"id": "crash", "severity": "Critical", "recoverable": True},
-    {"id": "dll", "severity": "High", "recoverable": True},
-    {"id": "missing", "severity": "Critical", "recoverable": True},
-    {"id": "artifacts", "severity": "Medium", "recoverable": True},
-    {"id": "tearing", "severity": "Medium", "recoverable": True},
-]
-V9263_KNOWN_ISSUES = [
-    {"id": "KI-9263-01", "title": "Interface hang", "severity": "Critical", "status": "Open", "fault": "freeze"},
-    {"id": "KI-9263-02", "title": "BSOD crash", "severity": "Critical", "status": "Investigating", "fault": "crash"},
-    {"id": "KI-9263-03", "title": "Missing DLL at startup", "severity": "High", "status": "Open", "fault": "dll"},
-    {"id": "KI-9263-04", "title": "Missing critical file", "severity": "High", "status": "By Design", "fault": "missing"},
-    {"id": "KI-9263-05", "title": "GPU artifacts", "severity": "Medium", "status": "Open", "fault": "artifacts"},
-    {"id": "KI-9263-06", "title": "Screen tearing", "severity": "Medium", "status": "Investigating", "fault": "tearing"},
-]
-V9263_REPORTS = []
-
-def fault_catalog():
-    return {"ok": True, "build": "36.0.26341.9263", "simulated": True,
-            "faults": V9263_CATALOG, "knownIssues": V9263_KNOWN_ISSUES,
-            "note": "All faults are simulations and auto-expire on the client."}
-
-def fault_report(data):
-    entry = {"at": data.get("at") or "", "build": data.get("build") or "",
-             "activeCount": int(data.get("activeCount") or 0),
-             "active": data.get("active") if isinstance(data.get("active"), list) else []}
-    V9263_REPORTS.append(entry)
-    if len(V9263_REPORTS) > 100:
-        del V9263_REPORTS[0]
-    return {"ok": True, "stored": True, "total": len(V9263_REPORTS),
-            "simulated": True, "entry": entry}
-
-
 def dark_get():
     # `on` is the live state (Ctrl+R can flip it off for good); `initial` is a
     # one-shot arming flag fixed at process boot, consumed on first read.
@@ -2439,9 +2402,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if url.path == "/api/ai/butler":
             self._json({"ok": True, "simulated": True, "usage": "POST {q}"})
             return
-        if url.path == "/api/fault/catalog":
-            self._json(fault_catalog())
-            return
         return super().do_GET()
 
     def do_POST(self):
@@ -2476,8 +2436,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         "/api/net/sslhandshake", "/api/net/http200",
                         "/api/theme/dark", "/api/ai/mailfill",
                         "/api/ai/butler", "/api/fs/read", "/api/fs/write",
-                        "/api/fs/delete", "/api/sys/stats",
-                        "/api/fault/report"):
+                        "/api/fs/delete", "/api/sys/stats"):
             length = int(self.headers.get("Content-Length") or 0)
             if length > MAX_CONTENT:
                 self._json({"ok": False, "error": "too large"}, 413)
@@ -2539,8 +2498,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 result = fs_delete(data)
             elif url.path == "/api/sys/stats":
                 result = sys_stats()
-            elif url.path == "/api/fault/report":
-                result = fault_report(data)
             else:
                 result = file_preview(data)
             self._json(result)

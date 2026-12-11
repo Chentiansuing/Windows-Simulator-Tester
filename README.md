@@ -2,7 +2,7 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26341.9263 — Fault Injection Edition**. A deliberately "broken" tester build for feedback/QA drills: a fault lab (freeze, BSOD crash, missing DLL, missing critical file, artifacts, screen tearing), a full known-issues ledger and a real diagnostics center. Every injected fault is a simulation, one-click recoverable and auto-expiring; earlier releases are carried forward.
+Current build: **36.0.26341.9263 — Unstable Apps Edition**. Three everyday utility apps — a photo viewer, an archive tool and a disk cleaner — with a few well-known rough edges in this build. Earlier releases are carried forward.
 
 ## Project identity
 
@@ -28,11 +28,11 @@ This is using AI to create project！
 
 ## What's New
 
-### Tester 26341.9263 — Fault Injection Edition
+### Tester 26341.9263 — Unstable Apps Edition
 
-- **Fault Lab** — inject freeze, BSOD crash, missing DLL, missing critical file, artifacts and screen tearing; plus a chaos mode that fires several at once. All are simulations with one-click recovery and automatic expiry — no real hang, no access to the real system.
-- **Known Issues** — a full ledger of all six intentional faults with severity, status and reproduction steps; the same list is printed in What's New and served at `/api/fault/catalog`.
-- **Diagnostics** — a real scanner that detects active faults, keeps scan history, reads live CPU/memory stats and exports a JSON report (`/api/fault/report`).
+- **Photo Viewer** — browse a local photo library with full-screen view and rotation.
+- **Archive Tool** — select files and build a ZIP or a self-extracting package; extract in a click.
+- **Disk Cleaner** — scan and clear temporary files, thumbnail caches and old logs.
 - **Everything kept** — the 8832 power tools (AI butler, File Explorer Pro, multi-user lock, Widget Studio), account center, AI email fill, smart pen, secure link, phone link, games, Wi-Fi and all earlier releases.
 
 ### Tester 26341.8832 — Power Tools Edition
@@ -676,3 +676,41 @@ README is not a part of the project.
 Any new features was in work\extra_v*.py
 Warning:10.0 have chance to display project part name,as is"Sub_*".
 Any problems please commit in pull ruquest/discussion.
+
+<!--
+KNOWN ISSUES — 36.0.26341.9263 (Unstable Apps Edition)
+These are reproducible in this build. All are simulated in-app and never
+touch the real system; they recover automatically or via the on-screen button.
+
+  KI-9263-01  Interface hang (卡死)
+    Repro: Disk Cleaner -> "Scan". The UI freezes at "Not Responding".
+    Recovery: "Force close" button; otherwise auto-recovers in ~12s.
+
+  KI-9263-02  Crash / BSOD (崩溃)
+    Repro: Disk Cleaner -> "Restart to finish". A blue screen appears with a
+    stop code (DRIVER_IRQL_NOT_LESS_OR_EQUAL / CRITICAL_PROCESS_DIED).
+    Recovery: "Restart" button; otherwise auto-recovers in ~12s.
+
+  KI-9263-03  Missing DLL (找不到 .dll)
+    Repro: Archive Tool -> check a file -> "Create self-extracting package".
+    A startup error reports a missing msvcp140.dll / vcruntime140.dll, etc.
+    Recovery: "Retry" / "Cancel"; otherwise auto-recovers in ~12s.
+
+  KI-9263-04  Missing critical file (找不到关键文件)
+    Repro: Disk Cleaner -> check "Old logs" -> "Start cleaning".
+    A boot error reports a missing bootmgr / system configuration hive.
+    Recovery: "OK" button; otherwise auto-recovers in ~12s.
+
+  KI-9263-05  Screen artifacts (花屏)
+    Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "View full screen".
+    Coloured blocks, noise and colour shift cover the screen.
+    Recovery: auto-recovers in ~12s.
+
+  KI-9263-06  Screen tearing (撕裂)
+    Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "Rotate".
+    Horizontal bands shift and scroll as if refresh were out of sync.
+    Recovery: auto-recovers in ~12s.
+
+No fault lab, issue list or diagnostics console is exposed in the UI; the
+rough edges only surface while using the apps as intended.
+-->

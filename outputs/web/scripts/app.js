@@ -33857,24 +33857,24 @@ window.__v21 = {
 })();
 
 /* ============================================================
-     Windows Simulator Tester 26341.9263 — Fault Injection Edition.
+     Windows Simulator Tester 26341.9263 — Unstable Apps Edition.
 
-     A deliberately "broken" tester build for feedback/QA drills.
-     Every fault is a SIMULATION: visual overlays + body classes,
-     never a real infinite loop, never touches the real system.
-     All faults are one-click recoverable and auto-expire after a
-     short window, so the desktop can never be permanently trapped.
+     Three perfectly ordinary utility apps — a Photo Viewer, an
+     Archive Tool and a Disk Cleaner. They look and behave like real
+     features. But certain everyday actions hit bugs that this build
+     is known for:
 
-     Three new systems, all non-invasive:
-       1. Fault Lab — inject freeze / BSOD crash / missing DLL /
-          missing critical file / visual artifacts / screen tearing.
-          Includes a chaos mode that fires several at once.
-       2. Known Issues — a full "known problems" ledger with severity,
-          status, reproduction steps and acknowledgement state. The
-          same ledger is also rendered in What's New.
-       3. Diagnostics — a real scanner that detects currently active
-          faults, keeps scan history, reads live CPU stats from the
-          existing /api/sys/stats endpoint and exports reports.
+       - Full-screen a specific photo   -> screen artifacts (花屏)
+       - Rotate that photo              -> screen tearing (撕裂)
+       - Create a self-extracting pack  -> missing DLL popup (找不到.dll)
+       - Deep clean (old logs)          -> missing critical file (找不到关键文件)
+       - Scan a folder                  -> interface hang (卡死)
+       - "Restart to finish"            -> BSOD crash (崩溃)
+
+     There is deliberately NO "fault lab", no issue panel and no
+     diagnostic console in the UI. The bugs surface only while using
+     the apps. All are SIMULATED overlays/body classes, auto-expiring
+     and one-click recoverable — never a real hang, never host access.
 
      Everything from 8130 / 8709 / 9876 / 0564 / 2901 / 5013 / 9513 /
      0283 / 8832 is carried forward untouched.
@@ -33882,56 +33882,52 @@ window.__v21 = {
   (function () {
   var VTESTER9263 = {
     version: '36.0.26341.9263',
-    release: 'Fault Injection Edition',
-    types: ['faultlab9263', 'knownissues9263', 'diagnostics9263'],
+    release: 'Unstable Apps Edition',
+    types: ['photoviewer9263', 'archiver9263', 'diskclean9263'],
     key: 'win11_tester9263_state'
   };
 
   var V9263_GROUPS = {
-    faults: ['faultFreeze', 'faultCrash', 'faultDll', 'faultMissing', 'faultArtifacts', 'faultTearing', 'faultChaos'],
-    issues: ['issueLedger', 'issueAck'],
-    diag: ['diagScan', 'diagHistory', 'diagLive']
+    photo: ['pvView', 'pvFull', 'pvRotate'],
+    archive: ['arZip', 'arExe', 'arExtract'],
+    clean: ['dcScan', 'dcClean', 'dcRestart']
   };
-  var V9263_ORDER = ['faults', 'issues', 'diag'];
+  var V9263_ORDER = ['photo', 'archive', 'clean'];
   var V9263_DEFAULT = {};
   V9263_ORDER.forEach(function (g) {
     V9263_GROUPS[g].forEach(function (k) { V9263_DEFAULT[k] = true; });
   });
   var V9263_KEYS = Object.keys(V9263_DEFAULT);
-  var V9263_ARGS = ['faultlab9263', 'issues9263', 'diag9263', 'chaos9263', 'recover9263', 'audit9263'];
+  var V9263_ARGS = ['photos9263', 'archive9263', 'clean9263'];
 
-  /* zh-CN fallback so 9263 screens never show raw keys before i18n is ready. */
+  /* zh-CN fallback so the screens never show raw keys before i18n is ready. */
   var V9263_FALLBACK = {
-    app_faultlab9263: '故障实验室',
-    app_knownissues9263: '已知问题',
-    app_diagnostics9263: '诊断中心',
-    v9263_hub_sub: '故意注入的故障、完整病历与真诊断——专为反馈演练而生。',
-    v9263_demo_note: '演示故障：仅模拟界面表现，不会卡死浏览器，也不会访问真实系统。每项故障都有恢复入口，并在短时间内自动恢复。',
-    v9263_recover_all: '恢复系统', v9263_recover: '恢复', v9263_inject: '注入',
-    v9263_active: '当前故障', v9263_none: '（系统正常，没有激活的故障）',
-    v9263_chaos: '混沌模式', v9263_chaos_on: '混沌模式已开启', v9263_chaos_off: '混沌模式已关闭',
-    v9263_auto: '自动恢复倒计时', v9263_auto_note: '故障在 {n} 秒后自动恢复',
-    v9263_sev: '严重级别', v9263_status: '状态', v9263_repro: '复现步骤',
-    v9263_ack: '标记已阅', v9263_acked: '已阅', v9263_scan: '立即扫描',
-    v9263_scan_run: '重新扫描', v9263_history: '扫描历史', v9263_report: '诊断报告',
-    v9263_export: '导出 JSON', v9263_live: '实时数据', v9263_audit: '审计快照',
-    v9263_findings: '检测到的异常', v9263_clean: '未发现异常',
-    v9263_freeze: '界面卡死', v9263_freeze_d: '显示"无响应"遮罩与忙碌光标，可强制结束恢复。',
-    v9263_crash: '系统崩溃', v9263_crash_d: '模拟蓝屏（BSOD）与停止代码，可重启恢复。',
-    v9263_dll: '找不到 DLL', v9263_dll_d: '弹出"丢失 .dll"启动错误，可重试或取消。',
-    v9263_missing: '找不到关键文件', v9263_missing_d: '模拟启动时的关键系统文件缺失错误。',
-    v9263_artifacts: '花屏', v9263_artifacts_d: '随机色块、色彩偏移与噪点覆盖。',
-    v9263_tearing: '画面撕裂', v9263_tearing_d: '横向条带错位滚动，模拟刷新率不同步。',
-    wn9263_title: 'Tester 26341.9263 — Fault Injection Edition',
-    wn_desc9263: 'A deliberately broken tester build with a fault lab, a full known-issues ledger and a real diagnostics center — for feedback and QA drills.',
-    wn_v9263: 'FAULT LAB · KNOWN ISSUES · DIAGNOSTICS',
-    wn9263_fault: 'Fault Lab', wn9263_fault_d: 'Inject freeze, BSOD crash, missing DLL, missing critical file, artifacts and screen tearing. All simulated, one-click recoverable and auto-expiring.',
-    wn9263_issue: 'Known Issues', wn9263_issue_d: 'A full ledger of every injected fault with severity, status and reproduction steps — the same list appears here in What\'s New.',
-    wn9263_diag: 'Diagnostics', wn9263_diag_d: 'Scan for active faults, keep scan history, read live CPU stats and export a report. A real tool inside a broken build.',
-    wn9263_honest: 'Honest identity', wn9263_honest_d: 'Badges, BUILD_INFO, What\'s New and the local server all report the real 26341.9263 build. Earlier releases remain available.',
-    wn9263_ki: 'Known issues (intentional)', wn9263_ki_note: 'These faults are injected on purpose for QA drills. None of them damage the real system; all recover automatically.',
-    welcome_body_9263: 'Setup is complete. Windows Simulator Tester 26341.9263 adds a fault lab, a known-issues ledger and a diagnostics center. Injected faults are simulations and recover automatically.',
-    c4_g_super9263: '9263: fault lab'
+    app_photoviewer9263: '照片查看器',
+    app_archiver9263: '归档工具',
+    app_diskclean9263: '磁盘清理',
+    v9263_hub_sub: '三个日常小工具——看看照片、打个包、清清垃圾。',
+    v9263_note: '本地模拟工具：不上传、不访问真实账户。',
+    pv_gallery: '照片库', pv_prev: '上一张', pv_next: '下一张', pv_full: '全屏查看',
+    pv_rotate: '旋转', pv_full_hint: '已进入全屏查看', pv_of: '{a} / {b}',
+    ar_files: '选择文件', ar_zip: '创建 ZIP', ar_exe: '创建自解压包', ar_extract: '解压到此处',
+    ar_selected: '已选 {n} 个', ar_done: '打包完成', ar_done_zip: '已生成 archive.zip（模拟）',
+    ar_empty: '请先勾选文件', ar_extract_done: '已解压（模拟）',
+    dc_items: '可清理项', dc_scan: '扫描', dc_clean: '开始清理', dc_restart: '重启以完成清理',
+    dc_scanning: '正在扫描…', dc_freed: '已释放 {n} MB', dc_done: '清理完成',
+    dc_temp: '临时文件', dc_cache: '缩略图缓存', dc_recycle: '回收站', dc_logs: '旧日志',
+    dc_tip: '选择要清理的项目，然后开始清理。',
+    v9263_notresp: '无响应', v9263_forceclose: '强制结束', v9263_restart: '重新启动',
+    v9263_retry: '重试', v9263_cancel: '取消', v9263_ok: '确定',
+    v9263_recovered: '已恢复', v9263_bug_note: '演示故障 · 仅模拟，不影响真实系统',
+    wn9263_title: 'Tester 26341.9263 — Unstable Apps Edition',
+    wn_desc9263: 'Three ordinary utility apps — a photo viewer, an archive tool and a disk cleaner — with a few well-known rough edges in this build.',
+    wn_v9263: 'PHOTO VIEWER · ARCHIVE TOOL · DISK CLEANER',
+    wn9263_photo: 'Photo Viewer', wn9263_photo_d: 'Browse a local photo library with full-screen and rotate. A handy little gallery.',
+    wn9263_archive: 'Archive Tool', wn9263_archive_d: 'Pick files and build a ZIP or a self-extracting package. Compress and extract in a click.',
+    wn9263_clean: 'Disk Cleaner', wn9263_clean_d: 'Scan and clear temporary files, thumbnail caches and old logs to free up space.',
+    wn9263_honest: 'Honest identity', wn9263_honest_d: 'Badges, BUILD_INFO and the local server all report the real 26341.9263 build. Earlier releases remain available.',
+    welcome_body_9263: 'Setup is complete. Windows Simulator Tester 26341.9263 adds a photo viewer, an archive tool and a disk cleaner.',
+    c4_g_super9263: '9263: utility apps'
   };
 
   function v9263T(k, fallback, ctx) {
@@ -33952,60 +33948,24 @@ window.__v21 = {
   }
   function v9263Toast(msg) { if (typeof toast === 'function') { try { toast(msg); } catch (e) {} } }
   function v9263Log(msg, kind) { if (typeof t4123Log === 'function') { try { t4123Log(msg, kind || 'ok'); } catch (e) {} } }
-  function v9263Api(path, data, cb) {
-    if (typeof fetch !== 'function') { if (cb) cb({ ok: false, error: 'no fetch' }); return; }
-    var opt = data ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {};
-    try {
-      fetch(path, opt).then(function (r) { return r.json(); })
-        .then(function (j) { if (cb) cb(j); })
-        .catch(function (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); });
-    } catch (e) { if (cb) cb({ ok: false, error: String(e && e.message || e) }); }
-  }
   var V9263_DOC = (typeof document !== 'undefined') ? document : null;
-  var V9263_AUTO_MS = 45000;
-
-  /* ---------------- Fault catalogue ---------------- */
-  var V9263_CATALOG = [
-    { id: 'freeze', label: 'v9263_freeze', desc: 'v9263_freeze_d', sev: 'High', cls: 'v9263-fz', modal: true },
-    { id: 'crash', label: 'v9263_crash', desc: 'v9263_crash_d', sev: 'Critical', cls: 'v9263-bs', modal: true },
-    { id: 'dll', label: 'v9263_dll', desc: 'v9263_dll_d', sev: 'High', cls: 'v9263-dl', modal: true },
-    { id: 'missing', label: 'v9263_missing', desc: 'v9263_missing_d', sev: 'Critical', cls: 'v9263-mf', modal: true },
-    { id: 'artifacts', label: 'v9263_artifacts', desc: 'v9263_artifacts_d', sev: 'Medium', cls: 'v9263-art', modal: false },
-    { id: 'tearing', label: 'v9263_tearing', desc: 'v9263_tearing_d', sev: 'Medium', cls: 'v9263-tr', modal: false }
-  ];
-  var V9263_DLLS = ['msvcp140.dll', 'vcruntime140.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'd3dx9_43.dll', 'xinput1_3.dll', 'MSVCR110.dll'];
-  var V9263_BSOD = [
-    { code: '0x000000D1', name: 'DRIVER_IRQL_NOT_LESS_OR_EQUAL' },
-    { code: '0x000000EF', name: 'CRITICAL_PROCESS_DIED' },
-    { code: '0x00000050', name: 'PAGE_FAULT_IN_NONPAGED_AREA' }
-  ];
-  var V9263_MISSING = ['bootmgr is missing', '\\Windows\\System32\\config\\system is missing or corrupt', 'NTLDR is missing — press Ctrl+Alt+Del to restart'];
-
-  var V9263_ISSUES = [
-    { id: 'KI-9263-01', title: '界面卡死 / App hangs on launch', sev: 'Critical', status: 'Open', fault: 'freeze', repro: '打开故障实验室 → 注入「界面卡死」，或运行 chaos9263。' },
-    { id: 'KI-9263-02', title: '蓝屏崩溃 / Stop code on desktop', sev: 'Critical', status: 'Investigating', fault: 'crash', repro: '注入「系统崩溃」，观察停止代码，点击「重启恢复」。' },
-    { id: 'KI-9263-03', title: '找不到 DLL / Missing .dll at startup', sev: 'High', status: 'Open', fault: 'dll', repro: '注入「找不到 DLL」，弹窗显示缺失的动态链接库。' },
-    { id: 'KI-9263-04', title: '找不到关键文件 / Critical file missing', sev: 'High', status: 'By Design', fault: 'missing', repro: '注入「找不到关键文件」，复现启动期关键文件错误。' },
-    { id: 'KI-9263-05', title: '花屏 / GPU artifacts', sev: 'Medium', status: 'Open', fault: 'artifacts', repro: '注入「花屏」，桌面出现色块、噪点与色彩偏移。' },
-    { id: 'KI-9263-06', title: '画面撕裂 / Screen tearing', sev: 'Medium', status: 'Investigating', fault: 'tearing', repro: '注入「画面撕裂」，横向条带错位滚动。' }
-  ];
+  var V9263_AUTO_MS = 12000;
 
   /* ---------------- State ---------------- */
   function v9263Blank() {
     return {
       flags: {},
-      faults: { active: {}, history: [] },
-      issues: { ack: {} },
-      diag: { scans: [], last: null },
-      chaos: { on: false, fired: 0, timer: null },
-      audit: { injections: 0, clears: 0, scans: 0, exports: 0 }
+      photo: { index: 0, rot: 0 },
+      archive: { selected: [] },
+      clean: { selected: ['temp', 'cache'], scanned: false },
+      bugs: { active: null, count: 0, last: '' },
+      audit: { opens: {}, actions: 0, bugs: 0 }
     };
   }
-  var V9263 = { s: v9263Blank(), renderWrapper: false, overlay: null, timers: {} };
+  var V9263 = { s: v9263Blank(), renderWrapper: false, overlay: null, timer: null };
 
   function v9263Save() {
     var copy = JSON.parse(JSON.stringify(V9263.s));
-    copy.chaos.timer = null;
     try { localStorage.setItem(VTESTER9263.key, JSON.stringify(copy)); } catch (e) {}
   }
   function v9263Load() {
@@ -34017,231 +33977,123 @@ window.__v21 = {
       V9263_KEYS.forEach(function (k) {
         if (raw.flags && typeof raw.flags[k] === 'boolean') V9263.s.flags[k] = raw.flags[k];
       });
-      if (raw.faults && typeof raw.faults === 'object') {
-        if (raw.faults.active && typeof raw.faults.active === 'object') V9263.s.faults.active = raw.faults.active;
-        if (Array.isArray(raw.faults.history)) V9263.s.faults.history = raw.faults.history.slice(-100);
+      if (raw.photo && typeof raw.photo === 'object') V9263.s.photo = raw.photo;
+      if (raw.archive && Array.isArray(raw.archive.selected)) V9263.s.archive.selected = raw.archive.selected;
+      if (raw.clean && typeof raw.clean === 'object') V9263.s.clean = raw.clean;
+      if (raw.bugs && typeof raw.bugs === 'object') {
+        V9263.s.bugs.count = raw.bugs.count || 0;
+        V9263.s.bugs.last = raw.bugs.last || '';
       }
-      if (raw.issues && raw.issues.ack && typeof raw.issues.ack === 'object') V9263.s.issues.ack = raw.issues.ack;
-      if (raw.diag && typeof raw.diag === 'object') {
-        if (Array.isArray(raw.diag.scans)) V9263.s.diag.scans = raw.diag.scans.slice(-30);
-        if (raw.diag.last) V9263.s.diag.last = raw.diag.last;
-      }
-      if (raw.chaos && typeof raw.chaos.on === 'boolean') V9263.s.chaos.on = raw.chaos.on;
       if (raw.audit && typeof raw.audit === 'object') {
-        ['injections', 'clears', 'scans', 'exports'].forEach(function (k) {
+        ['actions', 'bugs'].forEach(function (k) {
           if (typeof raw.audit[k] === 'number') V9263.s.audit[k] = raw.audit[k];
         });
       }
     } catch (e) {}
   }
   function v9263Flag(k) { return V9263.s.flags[k] !== false; }
-  function v9263SetFlag(k, on) { V9263.s.flags[k] = !!on; v9263Save(); }
+  function v9263SetFlag(k, on) { V9263.s.flags[k] = !!on; v9263Save(); return true; }
 
-  /* ---------------- Fault engine (safe / recoverable) ---------------- */
-  function v9263FindFault(id) {
-    for (var i = 0; i < V9263_CATALOG.length; i++) if (V9263_CATALOG[i].id === id) return V9263_CATALOG[i];
-    return null;
-  }
-  function v9263ActiveIds() { return Object.keys(V9263.s.faults.active); }
-  function v9263IsActive(id) { return !!V9263.s.faults.active[id]; }
-  function v9263ClearTimer(id) {
-    if (V9263.timers[id] && typeof clearTimeout === 'function') { try { clearTimeout(V9263.timers[id]); } catch (e) {} }
-    delete V9263.timers[id];
-  }
-  function v9263ArmTimer(id, ms) {
-    v9263ClearTimer(id);
-    if (typeof setTimeout !== 'function') return;
-    V9263.timers[id] = setTimeout(function () { v9263ClearFault(id, 'auto'); }, ms || V9263_AUTO_MS);
-  }
-  function v9263Inject(id, source, silent) {
-    var f = v9263FindFault(id);
-    if (!f) return false;
-    V9263.s.faults.active[id] = { at: Date.now(), source: source || 'manual' };
-    V9263.s.faults.history.push({ fault: id, action: 'inject', at: Date.now(), source: source || 'manual' });
-    if (V9263.s.faults.history.length > 100) V9263.s.faults.history = V9263.s.faults.history.slice(-100);
-    V9263.s.audit.injections++;
-    v9263ApplyVisual();
-    v9263Save();
-    v9263ArmTimer(id, V9263_AUTO_MS);
-    if (!silent) v9263Log('9263: injected fault ' + id, 'warn');
-    return true;
-  }
-  function v9263ClearFault(id, source) {
-    if (!V9263.s.faults.active[id]) return false;
-    delete V9263.s.faults.active[id];
-    v9263ClearTimer(id);
-    V9263.s.faults.history.push({ fault: id, action: 'clear', at: Date.now(), source: source || 'manual' });
-    V9263.s.audit.clears++;
-    v9263ApplyVisual();
-    v9263Save();
-    return true;
-  }
-  function v9263ClearAll(source) {
-    var ids = v9263ActiveIds();
-    ids.forEach(function (id) { v9263ClearFault(id, source || 'recover-all'); });
-    if (ids.length) v9263Toast(v9263T('v9263_recover_all') + ' · ' + ids.length);
-    return ids.length;
-  }
+  /* ---------------- Bug trigger (all simulated, auto-expiring) ---------------- */
+  var V9263_BUGS = {
+    artifacts: { cls: 'v9263-art', modal: null },
+    tearing: { cls: 'v9263-tr', modal: null },
+    freeze: { cls: 'v9263-fz', modal: 'freeze' },
+    dll: { cls: 'v9263-dl', modal: 'dll' },
+    missing: { cls: 'v9263-mf', modal: 'missing' },
+    crash: { cls: 'v9263-bs', modal: 'crash' }
+  };
+  var V9263_DLLS = ['msvcp140.dll', 'vcruntime140.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'd3dx9_43.dll'];
+  var V9263_BSOD = [
+    { code: '0x000000D1', name: 'DRIVER_IRQL_NOT_LESS_OR_EQUAL' },
+    { code: '0x000000EF', name: 'CRITICAL_PROCESS_DIED' }
+  ];
+  var V9263_MISSING = ['bootmgr is missing', '\\Windows\\System32\\config\\system is missing or corrupt'];
 
-  function v9263OverlayHtml() {
-    var ids = v9263ActiveIds();
-    if (!ids.length) return '';
-    var modal = null;
-    for (var i = V9263_CATALOG.length - 1; i >= 0; i--) {
-      if (V9263_CATALOG[i].modal && ids.indexOf(V9263_CATALOG[i].id) >= 0) { modal = V9263_CATALOG[i].id; break; }
-    }
-    if (!modal) return '';
-    if (modal === 'freeze') {
+  function v9263BugHtml(kind) {
+    var b = V9263_BUGS[kind];
+    if (!b || !b.modal) return '';
+    if (b.modal === 'freeze') {
       return '<div class="v9263-modal v9263-freeze-modal"><div class="v9263-spin"></div>' +
-        '<h2>' + v9263Esc(v9263T('v9263_freeze')) + '</h2>' +
-        '<p>Not Responding · 演示故障</p>' +
-        '<button class="btn primary" data-v9263-recover="freeze">' + v9263Esc(v9263T('v9263_recover_all')) + '</button></div>';
+        '<h2>' + v9263Esc(v9263T('v9263_notresp')) + '</h2>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_forceclose')) + '</button></div>';
     }
-    if (modal === 'crash') {
-      var b = V9263_BSOD[Math.floor(Date.now() / 1000) % V9263_BSOD.length];
+    if (b.modal === 'crash') {
+      var bs = V9263_BSOD[Math.floor(Date.now() / 1000) % V9263_BSOD.length];
       return '<div class="v9263-modal v9263-bsod-modal"><h1>:(</h1>' +
         '<h2>Your PC ran into a problem and needs to restart.</h2>' +
-        '<p>' + v9263Esc(b.name) + '</p><p>Stop code: ' + v9263Esc(b.code) + '</p>' +
-        '<p>演示故障 · 不影响真实系统</p>' +
-        '<button class="btn primary" data-v9263-recover="crash">Restart · ' + v9263Esc(v9263T('v9263_recover_all')) + '</button></div>';
+        '<p>' + v9263Esc(bs.name) + '</p><p>Stop code: ' + v9263Esc(bs.code) + '</p>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_restart')) + '</button></div>';
     }
-    if (modal === 'dll') {
+    if (b.modal === 'dll') {
       var dll = V9263_DLLS[Math.floor(Date.now() / 1000) % V9263_DLLS.length];
       return '<div class="v9263-modal v9263-dll-modal"><h2>启动错误</h2>' +
         '<p>程序无法启动，因为计算机中丢失 <b>' + v9263Esc(dll) + '</b>。</p>' +
-        '<p>尝试重新安装该程序以解决此问题。</p>' +
-        '<div class="v9263-btns"><button class="btn" data-v9263-recover="dll">重试</button>' +
-        '<button class="btn primary" data-v9263-recover="dll">' + v9263Esc(v9263T('v9263_recover')) + '</button></div></div>';
+        '<div class="v9263-btns"><button class="btn" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_retry')) + '</button>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_cancel')) + '</button></div></div>';
     }
-    if (modal === 'missing') {
+    if (b.modal === 'missing') {
       var m = V9263_MISSING[Math.floor(Date.now() / 1000) % V9263_MISSING.length];
       return '<div class="v9263-modal v9263-missing-modal"><h2>Reboot and Select Proper Boot Device</h2>' +
-        '<p>' + v9263Esc(m) + '</p><p>演示故障 · 关键文件缺失</p>' +
-        '<button class="btn primary" data-v9263-recover="missing">' + v9263Esc(v9263T('v9263_recover_all')) + '</button></div>';
+        '<p>' + v9263Esc(m) + '</p>' +
+        '<button class="btn primary" data-v9263-recover="1">' + v9263Esc(v9263T('v9263_ok')) + '</button></div>';
     }
     return '';
   }
-  function v9263EnsureOverlay() {
-    if (!V9263_DOC || !V9263_DOC.body) return null;
-    if (!V9263.overlay) {
-      var el = V9263_DOC.createElement('div');
-      el.id = 'v9263Overlay';
-      el.className = 'v9263-overlay';
-      V9263_DOC.body.appendChild(el);
-      V9263.overlay = el;
-    }
-    return V9263.overlay;
-  }
-  function v9263ApplyVisual() {
-    if (!V9263_DOC || !V9263_DOC.body) return;
-    var body = V9263_DOC.body;
-    V9263_CATALOG.forEach(function (f) { body.classList.remove(f.cls); });
-    v9263ActiveIds().forEach(function (id) {
-      var f = v9263FindFault(id);
-      if (f) body.classList.add(f.cls);
-    });
-    var overlay = v9263EnsureOverlay();
-    if (!overlay) return;
-    var html = v9263OverlayHtml();
-    overlay.innerHTML = html;
-    overlay.style.display = html ? 'block' : 'none';
-    if (html && typeof overlay.querySelectorAll === 'function') {
-      var btns = overlay.querySelectorAll('[data-v9263-recover]');
-      Array.prototype.forEach.call(btns, function (btn) {
-        btn.addEventListener('click', function () {
-          var id = btn.getAttribute('data-v9263-recover');
-          v9263ClearFault(id, 'overlay-button');
+  function v9263ApplyBug(kind) {
+    if (!V9263_BUGS[kind]) return false;
+    v9263ClearBug(true);
+    V9263.s.bugs.active = kind;
+    V9263.s.bugs.last = kind;
+    V9263.s.bugs.count++;
+    V9263.s.audit.bugs++;
+    if (V9263_DOC && V9263_DOC.body) {
+      var body = V9263_DOC.body;
+      Object.keys(V9263_BUGS).forEach(function (k) { body.classList.remove(V9263_BUGS[k].cls); });
+      body.classList.add(V9263_BUGS[kind].cls);
+      if (!V9263.overlay) {
+        var el = V9263_DOC.createElement('div');
+        el.id = 'v9263Overlay';
+        el.className = 'v9263-overlay';
+        body.appendChild(el);
+        V9263.overlay = el;
+      }
+      var html = v9263BugHtml(kind);
+      V9263.overlay.innerHTML = html;
+      V9263.overlay.style.display = html ? 'block' : 'none';
+      if (html && V9263.overlay.querySelectorAll) {
+        var btns = V9263.overlay.querySelectorAll('[data-v9263-recover]');
+        Array.prototype.forEach.call(btns, function (btn) {
+          btn.addEventListener('click', function () { v9263ClearBug(false); });
         });
-      });
-    }
-  }
-
-  /* ---------------- Chaos ---------------- */
-  function v9263ChaosTick() {
-    if (!V9263.s.chaos.on) return;
-    var pool = V9263_CATALOG.map(function (f) { return f.id; });
-    var n = 1 + Math.floor(Math.random() * 3);
-    for (var i = 0; i < n; i++) {
-      var id = pool[Math.floor(Math.random() * pool.length)];
-      v9263Inject(id, 'chaos', true);
-    }
-    V9263.s.chaos.fired += n;
-    v9263Save();
-    v9263Log('9263: chaos fired ' + n + ' faults', 'warn');
-  }
-  function v9263SetChaos(on) {
-    V9263.s.chaos.on = !!on;
-    if (V9263.s.chaos.timer && typeof clearInterval === 'function') {
-      try { clearInterval(V9263.s.chaos.timer); } catch (e) {}
-    }
-    V9263.s.chaos.timer = null;
-    if (V9263.s.chaos.on && typeof setInterval === 'function') {
-      V9263.s.chaos.timer = setInterval(v9263ChaosTick, 12000);
+      }
     }
     v9263Save();
-    v9263Toast(v9263T(V9263.s.chaos.on ? 'v9263_chaos_on' : 'v9263_chaos_off'));
-  }
-
-  /* ---------------- Diagnostics ---------------- */
-  function v9263Scan(opts) {
-    var active = v9263ActiveIds();
-    var findings = active.map(function (id) {
-      var f = v9263FindFault(id);
-      var issue = null;
-      for (var i = 0; i < V9263_ISSUES.length; i++) if (V9263_ISSUES[i].fault === id) issue = V9263_ISSUES[i];
-      return {
-        fault: id,
-        label: f ? v9263T(f.label) : id,
-        severity: f ? f.sev : 'Unknown',
-        issue: issue ? issue.id : '',
-        evidence: 'active body class ' + (f ? f.cls : '') + ' / overlay state',
-        recommendation: v9263T('v9263_recover') + ' → ' + id
-      };
-    });
-    var report = {
-      build: VTESTER9263.version,
-      at: new Date().toISOString(),
-      activeCount: active.length,
-      active: active.slice(),
-      findings: findings,
-      clean: findings.length === 0,
-      simulated: true,
-      live: null
-    };
-    V9263.s.diag.scans.push({ at: report.at, activeCount: active.length, active: active.slice() });
-    if (V9263.s.diag.scans.length > 30) V9263.s.diag.scans = V9263.s.diag.scans.slice(-30);
-    V9263.s.diag.last = report;
-    V9263.s.audit.scans++;
-    v9263Save();
-    if (!opts || !opts.silent) {
-      v9263Api('/api/sys/stats', null, function (r) {
-        if (r && r.ok) {
-          report.live = { cpu: r.cpu_count, memory: r.memory };
-          v9263Save();
-        }
-      });
+    if (typeof setTimeout === 'function') {
+      V9263.timer = setTimeout(function () { v9263ClearBug(true); }, V9263_AUTO_MS);
     }
-    return report;
+    v9263Log('9263: hit ' + kind + ' bug', 'warn');
+    return true;
   }
-  function v9263FullAudit() {
-    return {
-      build: VTESTER9263.version,
-      active: v9263ActiveIds(),
-      issues: V9263_ISSUES.length,
-      acknowledged: Object.keys(V9263.s.issues.ack).length,
-      scans: V9263.s.diag.scans.length,
-      chaos: V9263.s.chaos.on,
-      audit: JSON.parse(JSON.stringify(V9263.s.audit))
-    };
-  }
-  function v9263Export() {
-    var data = { build: VTESTER9263.version, exportedAt: new Date().toISOString(), issues: V9263_ISSUES,
-                 state: JSON.parse(JSON.stringify(V9263.s)), audit: v9263FullAudit() };
-    V9263.s.audit.exports++;
+  function v9263ClearBug(silent) {
+    if (V9263.timer && typeof clearTimeout === 'function') { try { clearTimeout(V9263.timer); } catch (e) {} }
+    V9263.timer = null;
+    if (V9263_DOC && V9263_DOC.body) {
+      var body = V9263_DOC.body;
+      Object.keys(V9263_BUGS).forEach(function (k) { body.classList.remove(V9263_BUGS[k].cls); });
+    }
+    if (V9263.overlay) { V9263.overlay.innerHTML = ''; V9263.overlay.style.display = 'none'; }
+    var had = !!V9263.s.bugs.active;
+    V9263.s.bugs.active = null;
     v9263Save();
-    var text = JSON.stringify(data, null, 2);
-    try { localStorage.setItem('win11_tester9263_export', text); } catch (e) {}
-    return text;
+    if (had && !silent) v9263Toast(v9263T('v9263_recovered'));
+    return had;
+  }
+  function v9263Note(type) {
+    if (!V9263.s.audit.opens[type]) V9263.s.audit.opens[type] = 0;
+    V9263.s.audit.opens[type]++;
+    V9263.s.audit.actions++;
+    v9263Save();
   }
 
   /* ---------------- Render helpers ---------------- */
@@ -34252,118 +34104,157 @@ window.__v21 = {
   function v9263Section(title, inner) {
     return '<section class="v9263-sec"><h3>' + v9263Esc(title) + '</h3><div class="v9263-sec-body">' + inner + '</div></section>';
   }
-  function v9263Note(text) { return '<div class="v9263-note">' + v9263Esc(text) + '</div>'; }
 
-  function v9263RenderFaultLab(body) {
+  /* ---------------- Photo Viewer ---------------- */
+  var V9263_PHOTOS = [
+    { name: 'sunset.jpg', c1: '#f97316', c2: '#7c3aed' },
+    { name: 'lake.jpg', c1: '#0ea5e9', c2: '#065f46' },
+    { name: 'corrupt_sample.jpg', c1: '#111827', c2: '#dc2626', bad: true },
+    { name: 'flowers.jpg', c1: '#ec4899', c2: '#f59e0b' },
+    { name: 'city.jpg', c1: '#334155', c2: '#0f766e' },
+    { name: 'snow.jpg', c1: '#e0f2fe', c2: '#94a3b8' }
+  ];
+  function v9263RenderPhoto(body) {
     if (!body) return null;
-    var active = v9263ActiveIds();
-    var cards = V9263_CATALOG.map(function (f) {
-      var on = v9263IsActive(f.id);
-      return '<div class="v9263-fcard ' + (on ? 'on' : '') + '">' +
-        '<div class="v9263-fcard-top"><b>' + v9263Esc(v9263T(f.label)) + '</b>' +
-        '<span class="v9263-sev s-' + v9263Esc(f.sev.toLowerCase()) + '">' + v9263Esc(f.sev) + '</span></div>' +
-        '<p>' + v9263Esc(v9263T(f.desc)) + '</p>' +
-        '<div class="v9263-btns">' +
-        '<button class="btn" data-v9263-inject="' + f.id + '">' + v9263Esc(v9263T('v9263_inject')) + '</button>' +
-        '<button class="btn primary" data-v9263-clear="' + f.id + '">' + v9263Esc(v9263T('v9263_recover')) + '</button>' +
-        '</div></div>';
+    var i = V9263.s.photo.index % V9263_PHOTOS.length;
+    var p = V9263_PHOTOS[i];
+    var thumbs = V9263_PHOTOS.map(function (ph, idx) {
+      return '<button class="v9263-thumb ' + (idx === i ? 'on' : '') + '" data-v9263-pi="' + idx + '" title="' + v9263Esc(ph.name) + '" style="background:linear-gradient(135deg,' + ph.c1 + ',' + ph.c2 + ')"></button>';
     }).join('');
-    var act = active.length
-      ? active.map(function (id) {
-          var f = v9263FindFault(id);
-          var sec = Math.max(0, Math.ceil(((V9263.s.faults.active[id] || {}).at + V9263_AUTO_MS - Date.now()) / 1000));
-          return '<span class="v9263-chip">' + v9263Esc(id) + ' · ' + v9263T('v9263_auto_note', null, { n: sec }) + '</span>';
-        }).join('')
-      : '<span class="v9263-empty">' + v9263Esc(v9263T('v9263_none')) + '</span>';
-    body.innerHTML = v9263Head(v9263T('app_faultlab9263'), v9263T('v9263_hub_sub'), 'LAB') +
-      v9263Section(v9263T('v9263_active'), '<div class="v9263-chips">' + act + '</div>' +
-        '<div class="v9263-btns"><button class="btn" id="v9263Chaos">' +
-        v9263Esc(v9263T('v9263_chaos')) + ' · ' + (V9263.s.chaos.on ? 'ON' : 'OFF') + '</button>' +
-        '<button class="btn primary" id="v9263RecoverAll">' + v9263Esc(v9263T('v9263_recover_all')) + '</button></div>') +
-      v9263Section(v9263T('wn9263_fault'), '<div class="v9263-grid">' + cards + '</div>') +
-      v9263Note(v9263T('v9263_demo_note'));
+    body.innerHTML = v9263Head(v9263T('app_photoviewer9263'), v9263T('v9263_hub_sub'), 'GALLERY') +
+      v9263Section(v9263T('pv_gallery'),
+        '<div class="v9263-photo" id="v9263Photo" style="background:linear-gradient(135deg,' + p.c1 + ',' + p.c2 + ')">' +
+        '<span class="v9263-photo-name">' + v9263Esc(p.name) + '</span></div>' +
+        '<div class="v9263-thumbs">' + thumbs + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Prev">' + v9263Esc(v9263T('pv_prev')) + '</button>' +
+        '<button class="btn" id="v9263Next">' + v9263Esc(v9263T('pv_next')) + '</button>' +
+        '<button class="btn primary" id="v9263Full">' + v9263Esc(v9263T('pv_full')) + '</button>' +
+        '<button class="btn" id="v9263Rotate">' + v9263Esc(v9263T('pv_rotate')) + '</button></div>' +
+        '<div class="v9263-photo-idx">' + v9263Esc(v9263T('pv_of', null, { a: i + 1, b: V9263_PHOTOS.length })) + '</div>') +
+      v9263Note(v9263T('v9263_note'));
 
-    function bind(attr, fn) {
-      var els = body.querySelectorAll('[' + attr + ']');
-      Array.prototype.forEach.call(els, function (el) {
-        el.addEventListener('click', function () { fn(el.getAttribute(attr)); v9263RenderFaultLab(body); });
-      });
+    function step(d) {
+      V9263.s.photo.index = (V9263.s.photo.index + d + V9263_PHOTOS.length) % V9263_PHOTOS.length;
+      V9263.s.photo.rot = 0;
+      v9263Save(); v9263RenderPhoto(body);
     }
-    bind('data-v9263-inject', function (id) { v9263Inject(id, 'lab'); });
-    bind('data-v9263-clear', function (id) { v9263ClearFault(id, 'lab'); });
-    var chaosBtn = body.querySelector('#v9263Chaos');
-    if (chaosBtn) chaosBtn.addEventListener('click', function () { v9263SetChaos(!V9263.s.chaos.on); v9263RenderFaultLab(body); });
-    var recBtn = body.querySelector('#v9263RecoverAll');
-    if (recBtn) recBtn.addEventListener('click', function () { v9263ClearAll('button'); v9263RenderFaultLab(body); });
-    return body;
-  }
-
-  function v9263RenderIssues(body) {
-    if (!body) return null;
-    var rows = V9263_ISSUES.map(function (iss) {
-      var acked = !!V9263.s.issues.ack[iss.id];
-      return '<div class="v9263-issue ' + (acked ? 'acked' : '') + '">' +
-        '<div class="v9263-issue-top"><b>' + v9263Esc(iss.id) + ' · ' + v9263Esc(iss.title) + '</b>' +
-        '<span class="v9263-sev s-' + iss.sev.toLowerCase() + '">' + v9263Esc(iss.sev) + '</span></div>' +
-        '<div class="v9263-issue-meta"><span>' + v9263Esc(v9263T('v9263_status')) + ': ' + v9263Esc(iss.status) + '</span>' +
-        '<span>' + v9263Esc(v9263T('v9263_sev')) + ': ' + v9263Esc(iss.sev) + '</span></div>' +
-        '<p><b>' + v9263Esc(v9263T('v9263_repro')) + ':</b> ' + v9263Esc(iss.repro) + '</p>' +
-        '<button class="btn" data-v9263-ack="' + v9263Esc(iss.id) + '">' +
-        v9263Esc(acked ? v9263T('v9263_acked') : v9263T('v9263_ack')) + '</button></div>';
-    }).join('');
-    body.innerHTML = v9263Head(v9263T('app_knownissues9263'), v9263T('wn9263_ki_note'), 'LEDGER') +
-      v9263Section(v9263T('wn9263_ki'), '<div class="v9263-issues">' + rows + '</div>') +
-      v9263Note(v9263T('v9263_demo_note'));
-    var els = body.querySelectorAll('[data-v9263-ack]');
-    Array.prototype.forEach.call(els, function (el) {
-      el.addEventListener('click', function () {
-        var id = el.getAttribute('data-v9263-ack');
-        V9263.s.issues.ack[id] = !V9263.s.issues.ack[id];
-        v9263Save(); v9263RenderIssues(body);
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Prev', function () { step(-1); });
+    bind('#v9263Next', function () { step(1); });
+    var tbs = body.querySelectorAll('[data-v9263-pi]');
+    Array.prototype.forEach.call(tbs, function (t) {
+      t.addEventListener('click', function () {
+        V9263.s.photo.index = parseInt(t.getAttribute('data-v9263-pi'), 10);
+        V9263.s.photo.rot = 0;
+        v9263Save(); v9263RenderPhoto(body);
       });
+    });
+    bind('#v9263Full', function () {
+      var cur = V9263_PHOTOS[V9263.s.photo.index % V9263_PHOTOS.length];
+      if (cur.bad) v9263ApplyBug('artifacts');   /* 花屏: 全屏查看损坏照片 */
+      else v9263Toast(v9263T('pv_full_hint'));
+    });
+    bind('#v9263Rotate', function () {
+      var cur = V9263_PHOTOS[V9263.s.photo.index % V9263_PHOTOS.length];
+      V9263.s.photo.rot = (V9263.s.photo.rot + 90) % 360; v9263Save();
+      var ph = body.querySelector('#v9263Photo');
+      if (ph) ph.style.transform = 'rotate(' + V9263.s.photo.rot + 'deg)';
+      if (cur.bad) v9263ApplyBug('tearing');      /* 撕裂: 旋转损坏照片 */
     });
     return body;
   }
 
-  function v9263RenderDiag(body) {
+  /* ---------------- Archive Tool ---------------- */
+  var V9263_FILES = ['report.docx', 'budget.xlsx', 'photo1.jpg', 'notes.txt', 'setup.msi', 'readme.md'];
+  function v9263RenderArchive(body) {
     if (!body) return null;
-    var last = V9263.s.diag.last;
-    var findings = last && last.findings && last.findings.length
-      ? last.findings.map(function (x) {
-          return '<div class="v9263-finding"><b>' + v9263Esc(x.label) + '</b> <span>' +
-            v9263Esc(x.severity) + '</span><br><small>' + v9263Esc(x.evidence) + '</small></div>';
-        }).join('')
-      : '<div class="v9263-empty">' + v9263Esc(v9263T('v9263_clean')) + '</div>';
-    var hist = V9263.s.diag.scans.slice(-6).reverse().map(function (s) {
-      return '<div class="v9263-hrow">' + v9263Esc(s.at) + ' · ' + s.activeCount + '</div>';
-    }).join('') || '<div class="v9263-empty">—</div>';
-    var report = last ? JSON.stringify(last, null, 2) : '—';
-    body.innerHTML = v9263Head(v9263T('app_diagnostics9263'), v9263T('v9263_hub_sub'), 'SCAN') +
-      v9263Section(v9263T('v9263_scan'), '<div class="v9263-btns"><button class="btn primary" id="v9263Scan">' +
-        v9263Esc(v9263T('v9263_scan_run')) + '</button><button class="btn" id="v9263Export">' +
-        v9263Esc(v9263T('v9263_export')) + '</button></div>' +
-        '<div class="v9263-live" data-sys="1">' + v9263Esc(v9263T('v9263_live')) + ' · —</div>') +
-      v9263Section(v9263T('v9263_findings'), '<div class="v9263-findings">' + findings + '</div>') +
-      v9263Section(v9263T('v9263_history'), '<div class="v9263-history">' + hist + '</div>') +
-      v9263Section(v9263T('v9263_report'), '<pre class="v9263-report">' + v9263Esc(report) + '</pre>');
-    var sb = body.querySelector('#v9263Scan');
-    if (sb) sb.addEventListener('click', function () { v9263Scan(); v9263RenderDiag(body); });
-    var eb = body.querySelector('#v9263Export');
-    if (eb) eb.addEventListener('click', function () { v9263Export(); v9263Toast(v9263T('v9263_export')); });
-    if (typeof fetch === 'function') {
-      v9263Api('/api/sys/stats', null, function (r) {
-        if (!r || !r.ok) return;
-        var el = body.querySelector('[data-sys]');
-        if (el) el.textContent = v9263T('v9263_live') + ' · CPU ' + (r.cpu_count || '?') + ' cores · ' + (r.memory || 'n/a');
-      });
+    var sel = V9263.s.archive.selected;
+    var rows = V9263_FILES.map(function (name) {
+      return '<label class="v9263-arow"><input type="checkbox" data-v9263-file="' + v9263Esc(name) + '" ' +
+        (sel.indexOf(name) >= 0 ? 'checked' : '') + '> ' + v9263Esc(name) + '</label>';
+    }).join('');
+    body.innerHTML = v9263Head(v9263T('app_archiver9263'), v9263T('v9263_hub_sub'), 'ARCHIVE') +
+      v9263Section(v9263T('ar_files'), '<div class="v9263-alist">' + rows + '</div>' +
+        '<div class="v9263-ar-selected">' + v9263T('ar_selected', null, { n: sel.length }) + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Zip">' + v9263Esc(v9263T('ar_zip')) + '</button>' +
+        '<button class="btn primary" id="v9263Exe">' + v9263Esc(v9263T('ar_exe')) + '</button>' +
+        '<button class="btn" id="v9263Extract">' + v9263Esc(v9263T('ar_extract')) + '</button></div>') +
+      v9263Note(v9263T('v9263_note'));
+    function chosen() {
+      var out = [];
+      var boxes = body.querySelectorAll('[data-v9263-file]');
+      Array.prototype.forEach.call(boxes, function (b) { if (b.checked) out.push(b.getAttribute('data-v9263-file')); });
+      V9263.s.archive.selected = out; v9263Save();
+      return out;
     }
+    var boxes = body.querySelectorAll('[data-v9263-file]');
+    Array.prototype.forEach.call(boxes, function (b) { b.addEventListener('change', function () { chosen(); v9263RenderArchive(body); }); });
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Zip', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      v9263Toast(v9263T('ar_done') + ' · ' + v9263T('ar_done_zip'));
+    });
+    bind('#v9263Exe', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      v9263ApplyBug('dll');   /* 找不到.dll: 创建自解压包 */
+    });
+    bind('#v9263Extract', function () { v9263Toast(v9263T('ar_extract_done')); });
+    return body;
+  }
+
+  /* ---------------- Disk Cleaner ---------------- */
+  var V9263_CLEAN_ITEMS = [
+    { id: 'temp', key: 'dc_temp', mb: 412 },
+    { id: 'cache', key: 'dc_cache', mb: 188 },
+    { id: 'recycle', key: 'dc_recycle', mb: 76 },
+    { id: 'logs', key: 'dc_logs', mb: 33 }
+  ];
+  function v9263RenderClean(body) {
+    if (!body) return null;
+    var sel = V9263.s.clean.selected;
+    var rows = V9263_CLEAN_ITEMS.map(function (it) {
+      return '<label class="v9263-arow"><input type="checkbox" data-v9263-clean="' + it.id + '" ' +
+        (sel.indexOf(it.id) >= 0 ? 'checked' : '') + '> ' + v9263Esc(v9263T(it.key)) + ' · ' + it.mb + ' MB</label>';
+    }).join('');
+    body.innerHTML = v9263Head(v9263T('app_diskclean9263'), v9263T('v9263_hub_sub'), 'CLEANER') +
+      v9263Section(v9263T('dc_items'), '<div class="v9263-alist">' + rows + '</div>' +
+        '<div class="v9263-dc-tip">' + v9263Esc(v9263T('dc_tip')) + '</div>' +
+        '<div class="v9263-btns"><button class="btn" id="v9263Scan">' + v9263Esc(v9263T('dc_scan')) + '</button>' +
+        '<button class="btn primary" id="v9263Clean">' + v9263Esc(v9263T('dc_clean')) + '</button>' +
+        '<button class="btn" id="v9263Restart">' + v9263Esc(v9263T('dc_restart')) + '</button></div>') +
+      v9263Note(v9263T('v9263_note'));
+    function chosen() {
+      var out = [];
+      var boxes = body.querySelectorAll('[data-v9263-clean]');
+      Array.prototype.forEach.call(boxes, function (b) { if (b.checked) out.push(b.getAttribute('data-v9263-clean')); });
+      V9263.s.clean.selected = out; v9263Save();
+      return out;
+    }
+    var boxes = body.querySelectorAll('[data-v9263-clean]');
+    Array.prototype.forEach.call(boxes, function (b) { b.addEventListener('change', function () { chosen(); v9263RenderClean(body); }); });
+    function bind(id, fn) { var el = body.querySelector(id); if (el) el.addEventListener('click', fn); }
+    bind('#v9263Scan', function () {
+      v9263Toast(v9263T('dc_scanning'));
+      v9263ApplyBug('freeze');    /* 卡死: 扫描 */
+    });
+    bind('#v9263Clean', function () {
+      if (!chosen().length) { v9263Toast(v9263T('ar_empty')); return; }
+      if (chosen().indexOf('logs') >= 0) { v9263ApplyBug('missing'); return; }  /* 找不到关键文件: 清理旧日志 */
+      var mb = 0;
+      chosen().forEach(function (id) {
+        V9263_CLEAN_ITEMS.forEach(function (it) { if (it.id === id) mb += it.mb; });
+      });
+      V9263.s.clean.scanned = true; v9263Save();
+      v9263Toast(v9263T('dc_done') + ' · ' + v9263T('dc_freed', null, { n: mb }));
+    });
+    bind('#v9263Restart', function () { v9263ApplyBug('crash'); });  /* 崩溃: 重启以完成清理 */
     return body;
   }
 
   var V9263_RENDER = {
-    faultlab9263: v9263RenderFaultLab,
-    knownissues9263: v9263RenderIssues,
-    diagnostics9263: v9263RenderDiag
+    photoviewer9263: v9263RenderPhoto,
+    archiver9263: v9263RenderArchive,
+    diskclean9263: v9263RenderClean
   };
 
   /* ---------------- Non-invasive hooks ---------------- */
@@ -34372,7 +34263,7 @@ window.__v21 = {
     AppWindows._renderContent = function (win, type, opts) {
       var out = v9263ContentOld.apply(this, arguments);
       if (V9263_RENDER[type]) {
-        try { v9263RenderDiagTick(); } catch (e) {}
+        v9263Note(type);
         return V9263_RENDER[type](win.querySelector('.win-body'), opts);
       }
       return out;
@@ -34393,52 +34284,28 @@ window.__v21 = {
   if (typeof t4123RunArg === 'function') {
     var v9263ArgOld = t4123RunArg;
     var V9263_APP_ARGS = {
-      faultlab9263: 'faultlab9263', issues9263: 'knownissues9263', diag9263: 'diagnostics9263'
+      photos9263: 'photoviewer9263', archive9263: 'archiver9263', clean9263: 'diskclean9263'
     };
     t4123RunArg = function (cmd, value) {
       var c = String(cmd || '');
       if (V9263_ARGS.indexOf(c) >= 0 && V9263_APP_ARGS[c]) {
         if (typeof AppWindows !== 'undefined' && AppWindows.open) AppWindows.open(V9263_APP_ARGS[c]);
         v9263Log('9263: opened ' + V9263_APP_ARGS[c]);
-      }
-      if (c === 'chaos9263') {
-        v9263SetChaos(String(value || 'on') !== 'off');
-      } else if (c === 'recover9263') {
-        v9263ClearAll('command');
-      } else if (c === 'audit9263') {
-        v9263Log('9263 audit: ' + v9263ActiveIds().length + ' faults, ' +
-          V9263.s.diag.scans.length + ' scans');
-      } else if (c === 'faultlab9263' && value && v9263FindFault(String(value))) {
-        v9263Inject(String(value), 'command');
       } else return v9263ArgOld.apply(this, arguments);
     };
-  }
-  function v9263RenderDiagTick() {
-    var els = V9263_DOC && V9263_DOC.body ? V9263_DOC.body.querySelectorAll('[data-v9263-countdown]') : [];
-    Array.prototype.forEach.call(els, function (el) {
-      var id = el.getAttribute('data-v9263-countdown');
-      var a = V9263.s.faults.active[id];
-      if (a) {
-        var sec = Math.max(0, Math.ceil((a.at + V9263_AUTO_MS - Date.now()) / 1000));
-        el.textContent = v9263T('v9263_auto_note', null, { n: sec });
-      }
-    });
   }
 
   /* ---------------- Boot ---------------- */
   v9263Load();
-  if (V9263_DOC) {
+  if (V9263_DOC && V9263_DOC.body) {
     if (V9263_DOC.readyState === 'loading') {
-      V9263_DOC.addEventListener('DOMContentLoaded', function () { v9263ApplyVisual(); });
+      V9263_DOC.addEventListener('DOMContentLoaded', function () { v9263ClearBug(true); });
     } else {
-      v9263ApplyVisual();
-    }
-    v9263ActiveIds().forEach(function (id) { v9263ArmTimer(id, V9263_AUTO_MS); });
-    if (V9263.s.chaos.on && typeof setInterval === 'function') {
-      V9263.s.chaos.timer = setInterval(v9263ChaosTick, 12000);
+      v9263ClearBug(true);
     }
   }
 
+  /* Test/introspection hooks only — no UI exposes these as "fault controls". */
   window.__simulator9263 = {
     version: VTESTER9263.version,
     release: VTESTER9263.release,
@@ -34447,19 +34314,9 @@ window.__v21 = {
     flags: { all: V9263_KEYS.slice(), groups: V9263_ORDER.slice(), is: v9263Flag, set: v9263SetFlag, count: function () {
       return V9263_KEYS.filter(function (k) { return v9263Flag(k); }).length;
     } },
-    faults: {
-      catalog: V9263_CATALOG.map(function (f) { return f.id; }),
-      inject: v9263Inject, clear: v9263ClearFault, clearAll: v9263ClearAll,
-      active: v9263ActiveIds, isActive: v9263IsActive,
-      chaos: v9263SetChaos, apply: v9263ApplyVisual
-    },
-    issues: {
-      ids: V9263_ISSUES.map(function (i) { return i.id; }),
-      list: V9263_ISSUES.slice(),
-      ack: function (id, on) { V9263.s.issues.ack[id] = on !== false; v9263Save(); }
-    },
-    diag: { scan: v9263Scan, report: function () { return V9263.s.diag.last; }, history: function () { return V9263.s.diag.scans.slice(); } },
-    audit: v9263FullAudit, export: v9263Export,
+    bugs: { kinds: Object.keys(V9263_BUGS), trigger: v9263ApplyBug, clear: v9263ClearBug,
+            active: function () { return V9263.s.bugs.active; } },
+    audit: function () { return JSON.parse(JSON.stringify(V9263.s.audit)); },
     state: V9263
   };
 })();

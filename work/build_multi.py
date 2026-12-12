@@ -37,7 +37,7 @@ def _all_js_module(name):
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26350.0124"
+VERSION = "36.0.26350.2013"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
@@ -452,6 +452,10 @@ syshub_wn = (PARTS / "82_syshub_whatsnew.html").read_text(encoding="utf-8")
 syshub_banner = (PARTS / "82_syshub_banner.html").read_text(encoding="utf-8")
 syshub_tiles = (PARTS / "82_syshub_tiles.html").read_text(encoding="utf-8")
 t26350_js = _all_js_module('extra_tester26350_web.js')
+t2013_css = (PARTS / "83_tester2013.css").read_text(encoding="utf-8")
+t2013_js = _all_js_module("extra_tester2013_web.js")
+t2013_wn = (PARTS / "83_tester2013_whatsnew.html").read_text(encoding="utf-8")
+t2013_tiles = (PARTS / "83_tester2013_tiles.html").read_text(encoding="utf-8")
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -476,13 +480,13 @@ elif STAGE == "9876":
     new_locale_script = "add_tester9876_locales.py"
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
-    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css + (("\n" + t26350_css) if STAGE == "0123" else "")
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + (("\n\n" + t26350_js + "\n\n" + syshub_js) if STAGE == "0123" else "")
-    new_wn = ((syshub_banner + syshub_wn + t26350_wn) if STAGE == "0123" else "") + (t9263_wn if STAGE in ("9263", "0123") else "") + (t8832_wn if STAGE in ("8832", "9263", "0123") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = ((syshub_tiles + t26350_tiles) if STAGE == "0123" else "") + (t9263_tiles if STAGE in ("9263", "0123") else "") + (t8832_tiles if STAGE in ("8832", "9263", "0123") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css + (("\n" + t26350_css) if STAGE == "0123" else "") + (("\n" + t2013_css) if STAGE == "0123" else "")
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + (("\n\n" + t26350_js + "\n\n" + syshub_js) if STAGE == "0123" else "") + (("\n\n" + t2013_js) if STAGE == "0123" else "")
+    new_wn = ((t2013_wn + syshub_banner + syshub_wn + t26350_wn) if STAGE == "0123" else "") + (t9263_wn if STAGE in ("9263", "0123") else "") + (t8832_wn if STAGE in ("8832", "9263", "0123") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = ((t2013_tiles + syshub_tiles + t26350_tiles) if STAGE == "0123" else "") + (t9263_tiles if STAGE in ("9263", "0123") else "") + (t8832_tiles if STAGE in ("8832", "9263", "0123") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester26350.css" if STAGE == "0123" else "tester0564.css"
     new_locale_script = ("add_tester26350_locales.py" if STAGE == "0123" else ("add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))))
-    new_welcome = ("26350.0124 Danger Update 加入统一系统中心与 Alpha 实验室、发布频道管理器与诊断遥测面板（Alpha 不稳定版）。" if STAGE == "0123" else "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。")
+    new_welcome = ("26350.2013 Power Tools Edition 加入鼠标手势、全局搜索、真实图片画图、Ctrl+C/V/S/Z 快捷键、版本回退、简易编译器与语法纠错。" if STAGE == "0123" else "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。")
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -902,6 +906,7 @@ if STAGE in ("9263", "0123"):
 if STAGE == "0123":
     _ALL_PY.run('add_tester26350_locales.py', ROOT)
     _ALL_PY.run('add_syshub_locales.py', ROOT)
+    _ALL_PY.run('add_tester2013_locales.py', ROOT)
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -2586,7 +2591,7 @@ with httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": f"Windows Simulator Tester {BUILD_ID} — [Danger Update]: unified all.py/all.js sources and System Center, with all earlier releases carried forward",
+    "description": f"Windows Simulator Tester {BUILD_ID} — Power Tools Edition: mouse gestures, global search, real-image Paint, Ctrl+C/V/S/Z, version rollback, mini compiler and syntax check",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

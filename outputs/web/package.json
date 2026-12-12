@@ -1,8 +1,8 @@
 {
   "name": "windows-simulator-tester",
-  "version": "36.0.26350.0124",
+  "version": "36.0.26350.2013",
   "private": true,
-  "description": "Windows Simulator Tester 26350.0124 — [Danger Update]: unified all.py/all.js sources and System Center, with all earlier releases carried forward",
+  "description": "Windows Simulator Tester 26350.2013 — Power Tools Edition: mouse gestures, global search, real-image Paint, Ctrl+C/V/S/Z, version rollback, mini compiler and syntax check",
   "scripts": {
     "start": "serve -l 8765 ."
   },

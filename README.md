@@ -4,13 +4,13 @@ Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature U
 
 |                                                                |                                                                                                                                                               |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current build: \*\*36.0.26350.0124 — [Danger Update]\*\*. The long-promised consolidation: 172 standalone v*/tester py+js modules merged into a single `all.py` / `all.js`, and twenty-five scattered "×× Center / Hub" applications gathered into one System Center. Every earlier release and every original app is carried forward. |
+| Current build: \*\*36.0.26350.2013 — Power Tools Edition\*\*. Mouse gestures, global search, real-image Paint, Ctrl+C/V/S/Z shortcuts, version rollback, a mini compiler and live syntax checking — on top of the merged `all.py` / `all.js` source and System Center. Every earlier release is carried forward. |
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
 - **Channel:** Tester (merged) · Alpha | Unstable
-- **Version:** 36.0.26350.0124 [Danger Update]
+- **Version:** 36.0.26350.2013
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -31,6 +31,18 @@ This is using AI to create project！
 
 |   |   |
 | - | - |
+
+### Tester 26350.2013 — Power Tools Edition
+
+Seven real features, all added without rewriting any existing renderer:
+
+- **Mouse Gesture Lab** — hold the right mouse button and drag in any of eight directions to trigger an action (close window, Start menu, desktop, search, switch window). A live trackpad draws the gesture, and every direction's action is configurable. Global gesture handling is on by default and can be toggled off in the lab.
+- **Search Center** — type once to search every registered app, command and historical release; Enter opens the first result. Version hits jump straight into Rollback.
+- **Paint with real images** — a new "插入图片 / Insert image" button in Paint opens a local file picker (PNG/JPG/GIF/WebP) and draws the chosen image onto the real canvas with `FileReader`.
+- **Ctrl+C / V / S / Z** — copy the Paint canvas, paste it back, save it as PNG, and undo the last stroke. Snap-before-stroke gives a 20-step undo stack; editing fields are never hijacked.
+- **Version Rollback** — snapshot the current state, then switch the simulator identity to any of 14 historical releases (9263, 8832, 9513, Stable 38/37, …). The snapshot is always restorable; no source files are deleted.
+- **Mini Compiler** — a small JavaScript editor with a captured `console` sandbox ("Run code"), plus copy-to-clipboard. Output and errors are shown inline.
+- **Syntax Check** — a lightweight linter that flags unclosed brackets/quotes with line numbers and catches common misspelled keywords (`functon`, `retun`, `cosole`, …).
 
 ### Tester 26350.0124 — [Danger Update]
 

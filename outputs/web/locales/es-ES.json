@@ -6571,5 +6571,19 @@
   "wn26350_honest": "Honest identity",
   "wn26350_honest_d": "Badges, BUILD_INFO, What's New and the local server all report the real 26350.0123 Alpha build.",
   "welcome_body_26350": "Setup complete. Windows Simulator Tester 26350.0123 Alpha Labs Edition — the unstable Alpha opener of the 26350 series.",
-  "c4_g_super26350": "26350: Alpha Labs"
+  "c4_g_super26350": "26350: Alpha Labs",
+  "app_systemhub": "Centro del sistema",
+  "vsh_group_mail": "Correo y notificaciones",
+  "vsh_group_control": "Control y seguridad",
+  "vsh_group_system": "Sistema y diagnóstico",
+  "vsh_group_connect": "Conexiones y dispositivos",
+  "vsh_group_studio": "Estudio y canales",
+  "vsh_hint": "Todos los centros en un lugar. Haz clic para abrir la aplicación original.",
+  "vsh_count": "{n} aplicaciones",
+  "vsh_open": "Abrir",
+  "vsh_danger": "Actualización peligrosa · Entrada unificada",
+  "vsh_empty": "No hay aplicaciones de centro disponibles",
+  "vsh_back": "Volver al centro del sistema",
+  "wn_syshub": "Centro del sistema",
+  "wn_syshub_d": "Todos los centros de correo, notificación, control, versión, diagnóstico y dispositivo se reunieron en una sola entrada."
 }

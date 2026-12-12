@@ -6571,5 +6571,19 @@
   "wn26350_honest": "诚实标注",
   "wn26350_honest_d": "徽标、BUILD_INFO、更新说明与本地服务器均显示真实的 26350.0123 Alpha 构建。",
   "welcome_body_26350": "安装已完成。Windows Simulator Tester 26350.0123 Alpha Labs Edition——26350 系列首发的不稳定实验版。",
-  "c4_g_super26350": "26350：Alpha 实验室"
+  "c4_g_super26350": "26350：Alpha 实验室",
+  "app_systemhub": "系統中心",
+  "vsh_group_mail": "郵件與通知",
+  "vsh_group_control": "控制與安全",
+  "vsh_group_system": "系統與診斷",
+  "vsh_group_connect": "連線與裝置",
+  "vsh_group_studio": "工作室與頻道",
+  "vsh_hint": "所有中心合集於此。點擊任一項目開啟對應應用程式，原有功能完整保留。",
+  "vsh_count": "{n} 個應用程式",
+  "vsh_open": "開啟",
+  "vsh_danger": "危險更新 · 合併入口",
+  "vsh_empty": "沒有可用的中心應用程式",
+  "vsh_back": "返回系統中心",
+  "wn_syshub": "系統中心",
+  "wn_syshub_d": "將各版本的郵件、通知、控制、版本、診斷與裝置中心彙整為統一入口。"
 }

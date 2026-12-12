@@ -35,3 +35,10 @@ body.a26350-glow [class*="taskbar"]{filter:drop-shadow(0 0 5px rgba(124,58,237,.
 body.a26350-ai [class*="copilot"]{outline:1px dashed rgba(219,39,119,.5)}
 body.a26350-motion *{transition-duration:.28s!important}
 body.a26350-contrast{filter:contrast(1.16)}
+/* 26350.0124 Danger Update — unified System Center. */
+.vsh-wrap{scrollbar-width:thin}
+.vsh-app:hover{background:rgba(124,58,237,.10);border-color:rgba(124,58,237,.45);transform:translateY(-1px)}
+.vsh-app:active{transform:translateY(0)}
+.vsh-app .vsh-ico{font-size:14px;flex:0 0 auto}
+.vsh-summary b{color:#7c3aed}
+.vsh-group h3{letter-spacing:.2px}

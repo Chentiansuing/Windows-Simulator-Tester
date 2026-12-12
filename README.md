@@ -2,13 +2,15 @@
 
 Windows Simulator Tester now merges Beta Stable (36.0.26300.1234), Dev Feature Update (36.0.26320.3104) and Tester (36.0.26310.2102). The repository is public.
 
-Current build: **36.0.26350.0123 — Alpha Labs Edition (Alpha | Unstable)**. First build of the 26350 series: an experiment lab, a release-channel board and a diagnostics panel. Every earlier release is carried forward.
+|                                                                |                                                                                                                                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current build: \*\*36.0.26350.0124 — [Danger Update]\*\*. The long-promised consolidation: 172 standalone v*/tester py+js modules merged into a single `all.py` / `all.js`, and twenty-five scattered "×× Center / Hub" applications gathered into one System Center. Every earlier release and every original app is carried forward. |
 
 ## Project identity
 
 - **Product:** Windows Simulator Tester
-- **Channel:** Tester (merged) · Alpha
-- **Version:** 36.0.26350.0123
+- **Channel:** Tester (merged) · Alpha | Unstable
+- **Version:** 36.0.26350.0124 [Danger Update]
 - **Repository:** Windows-Simulator-Tester
 
 ## Quick start
@@ -20,13 +22,26 @@ cd outputs\web
 python serve.py
 ```
 
-Then open **http://127.0.0.1:8765/index.html** — the `:8765` port is required. Visiting `http://127.0.0.1` alone means port 80 and will show `ERR_CONNECTION_REFUSED`. If 8765 is occupied, use `set W11SIM_PORT=8791 && python serve.py` and open `http://127.0.0.1:8791/index.html`.
+Then open **<http://127.0.0.1:8765/index.html>** — the `:8765` port is required. Visiting `http://127.0.0.1` alone means port 80 and will show `ERR_CONNECTION_REFUSED`. If 8765 is occupied, use `set W11SIM_PORT=8791 && python serve.py` and open `http://127.0.0.1:8791/index.html`.
 
-WARNING
+WARNING  
 This is using AI to create project！
 
-
 ## What's New
+
+|   |   |
+| - | - |
+
+### Tester 26350.0124 — [Danger Update]
+
+A deliberately dangerous-looking consolidation release. Everything is functional; the badge is the warning.
+
+- **One source for everything** — 94 locale patches plus 22 extra constant modules now live inside a single `work/all.py`; all 56 web modules plus the System Center live inside `work/all.js`. The 172 original files were `git mv`'d to `oldfiles/archive/com/py/` and `oldfiles/archive/com/js/` with history intact.
+- **Byte-identical build** — before/after SHA-256 of `scripts/app.js` and `index.html` match exactly; all 11 languages keep 6,587 keys and every historical app, tile and CSS file is carried forward.
+- **System Center** — one window groups the mail, notification, control, release, diagnostics, device, connectivity, studio and Alpha-channel centers from every release. Clicking an entry opens the original application through `AppWindows.open()`, so no renderer, setting or saved state was removed.
+- **Archive layout** — `oldfiles/archive/com/<extension>/` keeps the retired sources reviewable without them taking part in the build.
+
+> Danger Update is an identity marker, not a promise of breakage. It marks a large structural change to the codebase.
 
 ### Tester 26350.0123 — Alpha Labs Edition (Alpha | Unstable)
 
@@ -109,6 +124,7 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - **15 feature flags** in five default-on groups; **Debugging API** keeps the 113 existing parameters and adds 8 new 8709 commands (`capture`, `captureProbe`, `aiVision`, `aiKey`, `psRun`, `shopOpen`, `filePreview`, `audit8709`) for 121 total.
 - **85 new interface strings** across all 11 languages.
 
+
 ### Tester 26330.8130 — Games, Devices & Network Edition
 
 - **Arcade** — Snake, Tetris, 2048 and Minesweeper run fully offline with keyboard controls, saved best scores and a play counter.
@@ -169,6 +185,7 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - **Debugging API** — the original 61 parameters are preserved and 12 new 3265 commands are registered in the same console (`bridgeLab`, `runQueue`, `searchLab`, `aiCompanion`, `privacyShield`, `syncCenter`, `gameVault`, `superHub`, `api3265`, `linkProbe`, `secAuditNow`, `cloudSyncNow`). The launcher also writes a local launch log under `%TEMP%\windows-simulator-tester` and supports `DEBUG_NO_OPEN=1`.
 - **Offline i18n hotfix** — all 11 language packs are embedded in `scripts/locales_builtin.js` (2.9 MB). The loader starts from that dictionary and hot-updates through `fetch()` when served over HTTP, so double-clicking `index.html` under `file://` renders real translations instead of raw keys such as `exp_quick` or `upg_title`.
 
+
 ### Tester 26330.2139a — Bridge, Local Runtime & Search
 
 - **Bridge Network Center** — real DNS/proxy status, whitelisted HTTP requests relayed through the localhost server, bypassing browser CORS. 16 allowed hosts, 12-second timeout, 256 KB response cap.
@@ -179,7 +196,9 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - Security boundaries: private-network targets, non-whitelisted hosts and non-whitelisted commands are rejected by the server.
 
 ### Tester 26330.0123 — AI, Security, Cloud & Games
+
 **Added**
+
 - **AI Butler 3.0**: local intent routing with real app actions, theme and time commands, chat memory and suggested prompts; text never leaves the browser.
 - **Security & Privacy Center**: health score, local storage scan, real permission states, firewall rules with allow/block actions and a local privacy vault.
 - **Cloud & Account**: local account profile, device roster from browser-exposed hardware, sync queue and JSON backup; "cloud" is simulated and stays on this device.
@@ -189,7 +208,9 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - 196 strings localized (195 new keys) across all 11 languages.
 
 ### Tester 26312.0123 — Devices & Media Update
+
 **Added**
+
 - **Device Center**: real Bluetooth / USB / MIDI / media-device access via browser APIs, with capability detection and permission feedback.
 - **Audio Player**: import and play local audio with volume, waveform and a generated 660Hz test tone; route output to a chosen headset with `setSinkId`.
 - **Import Hub**: drag-and-drop multi-file import, type classification, local text storage and in-session previews for binary files.
@@ -198,8 +219,13 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - **Connect & Media** overview, six Start tiles, Settings pages, Command Palette entries and six diagnostics.
 - 19 new feature flags, all ON by default; 183 strings localized (182 new keys) across all 11 languages.
 
+|   |   |
+| - | - |
+
 ### Tester 26311.0123 — Second Developer Release | December, 2026
+
 **Added**
+
 - **Icon Pack 3.0**: 37 unified line glyphs applied to Start tiles, with Fluent / outline / soft / mono styles and a searchable icon library.
 - **Lucent Fluent UI**: acrylic, mica, frosted and clear materials for windows, Start, quick settings and notifications, with live corner radius, blur and shadow controls.
 - **Detail micro-interactions**: button ripples, keyboard focus rings, skeleton loading, smooth scrolling and a reduced-motion switch.
@@ -208,13 +234,20 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - Existing 9001 apps, 7130 SimEngine and 6438 feedback/sound/BSOD features remain intact.
 
 ### Tester 26310.9001 — MEGA UPDATE
+
 **Added**
+
 - **Nine new apps**: Notification Center 2.0 (groups/search/pin/DND/export), Quick Settings 2.0 (reorderable tiles + brightness/volume), Virtual Desktops 2.0 (six named desktops), File Manager 3.0 (real local text CRUD, recycle bin, import/export), System Monitor (live FPS/heap/DOM history), Theme Studio 2.0 (accent, wallpaper rotation, contrast, font scale), Key Map (custom Ctrl+Alt combos with conflict detection), Task Automation (event-to-action rules + log) and Epic Overview.
 - **28 new feature flags** across shell, files, system and power-user groups, all ON by default; existing 7130/6438 flag systems remain intact.
 - New Start tiles, nine Settings pages, nine Command Palette entries and six diagnostics; 244 new strings localized across all 11 languages.
 
+|   |   |
+| - | - |
+
 ### Tester 26310.7130 — First Developer Release | December, 2026
+
 **Added / rewritten**
+
 - **Unified feature flag center**: 40 flags across Interface, App Capabilities, Resilience, Developer Tools and Experiments. All ON by default; per-flag toggles, enable-all, restore-defaults and JSON export.
 - **Codebase rewrite (interaction/hardware subsystem)**: sound, motion, 0.5% BSOD rolls, hardware readout and tier profiles are now one `SimEngine` (FX / Hardware / BSOD / Flags / Audit). The legacy 6438 entry points delegate to the new engine; existing power/search/update wrappers remain intact.
 - **Developer Release app** with Flags, Engine and Audit tabs, rewrite verification, Start tile, Settings page, Command Palette entry and 4 diagnostics.
@@ -223,7 +256,9 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - 140 new interface strings localized across all 11 languages.
 
 ### Tester 26310.6438 — Interaction & Hardware Update
+
 **Added**
+
 - **Issue Feedback** app: categorized reports with severity and reproduction steps, optional environment attachment, local-only storage and JSON export.
 - **Motion and sound**: shutdown, restart, update installation and Start menu search now play synthesized sounds (mutable, never auto-played) and transitions.
 - **0.5% BSOD chance**: shutdown, restart and completed update installs may show a simulated blue screen; rolls/triggered/recovered are counted and recovery returns to the lock screen. Can be disabled.
@@ -232,7 +267,9 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - New Start tiles, Settings pages, Command Palette entries and 5 diagnostics; 90 new strings localized across all 11 languages.
 
 ### Tester 26310.6051 — Important & Extensive Fixes
+
 **Fixed**
+
 - **Screen sharing leak**: the snipping tool now stops media tracks on cancel, failure or user stop, with an 8-second fallback timeout.
 - **File-read resilience**: onerror callbacks and exception guards added to real file viewing and Base64 file reading.
 - **Hanging weather requests**: fetch now uses AbortController so timeouts truly cancel the underlying request.
@@ -243,11 +280,14 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - **Unbounded storage**: chats capped at 200 messages and 30 sessions.
 
 **Added**
+
 - **Fix Verification** app with 8 live checks, JSON report export, Start tile, Settings page, Command Palette entry and 4 diagnostics.
 - 54 new interface strings localised across all 11 languages; version identity updated everywhere.
 
 ### Tester 26310.6012 — Reliability & Security Update
+
 **Fixed**
+
 - **Watch expression execution**: Debugging API watches no longer call `eval`; a safe arithmetic-only evaluator handles numbers, `+ - * / %`, parentheses and constants, and blocks invalid input.
 - **External-link protocol bypass**: external-open links in the Edge simulator and real-browser module now accept only http/https and always include `noopener noreferrer`, preventing `javascript:` / `data:` URLs.
 - **URL handling**: address-bar input with a non-web scheme falls back to a safe home page instead of being assigned to a link or frame.
@@ -255,11 +295,15 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - **Embedded frames**: frames missing a `sandbox` attribute are detected and can be hardened in one click.
 
 **Added**
+
 - **Repair Center**: a new app window with six live checks, one-click repair, JSON report export, a Start tile, a Settings page, a Command Palette entry and 4 diagnostics checks.
 - 68 new interface strings localised across all 11 languages; version identity updated in title, welcome page, About, build info, package description and debugger launcher.
 
+
 ### Tester 26310.5647 — Feature Growth Update
+
 **Added**
+
 - **Weather 2.0**: real city search through Open-Meteo geocoding, live current conditions, a 24-hour timeline and a 7-day forecast, Celsius/Fahrenheit switching and a clearly labelled offline simulation fallback.
 - **Date hub**: month calendar with week numbers, live clock and time zone, date selection, day-of-year and days-from-today calculations, plus local events stored in this browser.
 - **Copilot Extreme**: persistent chat sessions, suggested prompts, local intent routing, JSON export and real actions — open apps, switch themes, query weather and dates, queue installations and open browser pages.
@@ -268,20 +312,26 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - 5 new app windows, 5 Start tiles, 5 Command Palette entries, 1 Settings page and 5 diagnostics checks; every new string localised across all 11 languages.
 
 **Changed**
+
 - Build identity `36.0.26310.5647` with `5647` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt`, `package.json` and the debugger launcher were updated.
 
 ### Tester 26310.4123 — Mega Update
+
 **Added**
+
 - **Connectivity Hub**: online status, effective type, downlink and RTT; real `fetch` localhost probing with a 1.8 s timeout plus five-port scanning; enumeration of Web USB, Web Bluetooth, media devices and serial ports; CD content via the file picker; a copyable diagnostic report.
 - **Interface upgrade**: Fluent visual layer with window focus highlight, clearer focus rings, light/dark/high-contrast themes, compact density, acrylic and animation toggles; window cascade and two-pane layouts, temporarily hideable taskbar.
 - **Major performance update**: Performance Center samples FPS, JS heap, DOM nodes and long tasks via `requestAnimationFrame`; a same-frame rAF scheduler and DOM query cache are backed by a 3000-lookup real benchmark, all switchable at runtime.
 - **Debugging API expansion**: 61 parameters in six groups (connectivity, interface, performance, debug, file, build), an interactive terminal with command history, help, batch execution, JSON session import/export, log levels, expression watches and real SHA-256 file hashing.
 
 **Changed**
+
 - Build identity `36.0.26310.4123` with `4123` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt`, `package.json` and the `Debugging API.bat` launcher were updated. 91 new strings localised across all 11 languages.
 
 ### Tester 26310.3105 — Mega Update
+
 **Added**
+
 - **Edge fully available**: multi-tab browser with back/forward/reload/home, address bar and history, favourites, an HTTPS lock that opens Certificate Inspector, external open, and a SimFilter-linked block page with a one-time bypass.
 - **Self-developed SimFilter ad blocker**: a fully in-house rule engine (no third-party lists) with 35 built-in rules across ads / tracking / mining / popups / malware, exception rules, custom rules, URL testing, block logs and JSON rule import/export.
 - **Extended allowlist**: allowed hosts grow from 6 to 50, grouped into Search, Reference, Developer, Tools and Community; sites that refuse embedding are flagged and can be opened externally.
@@ -291,10 +341,13 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - 4 new app windows, 4 Start tiles, 5 Command Palette entries, 1 Settings page, 6 diagnostics checks and 125 new strings localised across all 11 languages.
 
 **Changed**
+
 - Build identity `36.0.26310.3105` with `3105` badge; title, welcome page, About, `project.json`, `BUILD_INFO.txt` and `package.json` updated.
 
 ### 36.0 Beta 1 — Public Beta
+
 **Added**
+
 - **Beta Center** with build info, feedback entry, known issues, update channels and Beta sign-off.
 - **Feedback Hub** to submit bug, feature, UI and other feedback with voting.
 - **Known Issues** with severity and workarounds for the public beta.
@@ -303,10 +356,13 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-beta.1-1` with `B1` badge.
 
 ### 36.0 Build 70a — Thorough Update
+
 **Added**
+
 - **System Refresh** with unified corners, controls, motion, focus rings and compact layout; apply all in one click.
 - **Shortcut Map** with F11, Ctrl+K, Esc, Start and save shortcuts; Ctrl+K focuses Start search and Esc dismisses panels.
 - **Settings Portability** to export, import and reset local settings as JSON.
@@ -314,11 +370,14 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-build.70a+1` with `70a` badge.
 - System-wide focus rings, smoother transitions and refreshed scrollbars.
 
 ### 36.0 Build 60a — Milestone 2
+
 **Added**
+
 - **Snipping Tool** with real screen capture, demo capture and PNG export.
 - **Paint** with brush, eraser, color, size, clear and PNG export.
 - **Desktop Organizer** to sort desktop icons by name or type and restore the original layout.
@@ -329,10 +388,13 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-build.60a-milestone.2+1` with `60a·M2` badge.
 
 ### 36.0 Build 35a — Milestone 1.1a
+
 **Added**
+
 - **Automated Gates** with one-click diagnostics, pass/fail results and a pass-rate summary.
 - **Milestone History** timeline across 23a, 32a and 35a with review notes.
 - Incremental sign-off for Milestone 1.1a.
@@ -340,123 +402,159 @@ First build of the 26350 series, on the Alpha channel and explicitly marked **Un
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-build.35a-milestone.1.1a+1` with `35a·M1.1a` badge.
 
 ### 36.0 Build 32a — Milestone 1a
+
 **Added**
+
 - **Milestone Center** with build overview, gate progress, sign-off and the change list from Pre-Beta 23a to Build 32a.
 - **Release Gates** with seven gates, pass / review / blocked states and review notes.
 - Milestone page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-build.32a-milestone.1a+1` with `32a·M1a` badge.
 
 ### 36.0 Pre-Beta Build 23a
+
 **Added**
+
 - **Pre-beta Dashboard** with build overview, release-readiness checks, feature flags and a change list.
 - **Stability Center** with window count, unread notifications, uptime and a pre-beta build log.
 - Pre-beta page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-pre-beta.23a+1` with `PB23a` badge.
 
 ### 36.0 Alpha 5 — WinUI rewrite & Icon Pack 2.0
+
 **Added**
+
 - **WinUI 2.0 visual system** with unified corners, acrylic materials, refined window chrome, taskbar, Start and Notification Center.
 - **Icon Pack 2.0**: a unified vector icon set covering 50+ app types.
 - **WinUI Gallery** for controls, materials and typography; **Icon Gallery** to search, resize and copy SVG icons.
 - Appearance page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
 
 **Changed**
+
 - Build identity `36.0.0-alpha.5+1` with `α5` badge.
 - New strings localized across the 11 supported languages.
 
 ### 36.0 Alpha 4 — 16 DAYS ANNIVERSARY
+
 **Added**
+
 - **Anniversary Center** with four tabs: overview, milestone timeline, achievement badges and a shareable card.
 - Commemorative desktop theme with gold/violet gradient, Start menu banner and first-run confetti.
 - **Celebration** page in Fluent Settings, Command Palette entry and a Diagnostics check.
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-alpha.4+1` with `α4 · 16D` badge.
 
+
 ### 36.0 Alpha 3 — Mail & Notifications 2.0
+
 **Added**
+
 - **Mail Hub 2.0**: folders, search, unread filter, star, labels, drafts, attachments, reply, forward and quick reply.
 - **Notification Center 2.0**: grouped by app, Do Not Disturb, per-app switches, snooze, history and test notifications.
 - Mail & Notifications page in Fluent Settings, Command Palette entries, Start tiles and two Diagnostics checks.
 - New strings localized across the 11 supported languages.
 
 **Changed**
+
 - Build identity `36.0.0-alpha.3+1` with `α3` badge.
 
 **Why there is no Alpha 2 on `main`**
+
 - Alpha 2 was intentionally released as a separate, clean-room project named **Winexplore** (`Chentiansuing/Winexplore`), per the request to rewrite the whole project without overwriting this repository.
 - That work is not present on this `main` branch. This repository's `main` continues from Alpha 1 directly to Alpha 3, and Alpha 3 brings the validated Mail/Notification experience back into the mainline.
 - The temporary commit in Winexplore explicitly carries a “严重重写” warning; this repository was never overwritten.
 
 ### 36.0 Alpha 1 — Multitasking Foundation
+
 **Added**
+
 - **Workspaces** app: rename virtual desktops, switch desktops, move windows between desktops and focus windows.
 - **Snap Lab**: six visual layout cards that snap the focused window to left, right or a quadrant.
 - **Window Groups**: color-code windows and minimize or restore them by group.
 - Workspaces & Multitasking page in Fluent Settings, Command Palette entries, Start tiles and three Diagnostics checks.
 
 **Changed**
+
 - Build identity `36.0.0-alpha.1+1` with `α1` badge.
 - All new strings localized across the 11 supported languages.
 
 ### 35.0 — AI & Productivity
+
 **Added**
+
 - Local **Assistant** with offline rule-based commands for theme, accent, apps and focus sessions.
 - **Clipboard History**, **Notifications Center**, **Focus Sessions** and **Sticky Notes** apps.
 - Command Palette entries, Start tiles, Fluent-style icons and localized strings for all 11 languages.
 - **AI & Productivity** page in Fluent Settings plus five new Diagnostics Center checks.
 
 **Changed**
+
 - Build identity `35.0.0` with `35.0` badge.
 
 ### 34.0 Release
+
 **Added**
+
 - Enhanced **Disk Management**: visual partition map, capacity/free statistics, health status, and format, shrink, extend, delete and new volume actions.
 - New system apps: **Control Center**, **Performance Monitor** and **Release Hub**, with Start tiles, Fluent-style icons and Command Palette entries.
 - **Storage** page in Fluent Settings with disk usage, temp file count, Storage Sense and a direct link to Disk Management.
 - Diagnostics Center extended with Disk Management, system apps and Storage checks.
 
 **Changed**
+
 - Build identity `34.0.0` with `34.0` badge.
 - All new strings localized across the 11 supported languages.
 
 ### 34.0 Beta 3 — Fluent 11 icons & settings completion
+
 **Hotfix build 4**
+
 - Fixed a startup crash caused by an undefined `V34` namespace in the Beta 3 icon module.
 
 **Hotfix build 5**
+
 - Diagnostics Center now recognizes the Fluent UI 3.0 Settings page and the i18n supported-language list, removing two false failures.
 
 **Added**
+
 - Fluent-style Windows 11 vector icons for common apps (Explorer, Edge, Settings, Store, Mail, Photos, Calculator, Terminal, Recycle Bin and more). No Microsoft binary assets are bundled.
 - Working switches on Bluetooth, Network, Apps and Account settings pages.
 - Build identity `34.0.0-beta.3+3` with `β3` badge.
 
 **Fixed**
+
 - Diagnostics Center entry in Settings.
 - Aero material switching from the Settings page.
 
 ### 34.0 Beta 2 — Fluent UI 3.0 Settings
+
 **Changed**
+
 - Settings has been completely replaced. The old navigation, cards and event handling are no longer used.
 - New Fluent UI 3.0 layout with command bar, search, navigation pane, grouped cards, segmented controls, switches, sliders and color swatches.
 - Changes apply in place with a small inline confirmation; no page jumps.
 - Build identity `34.0.0-beta.2+2` with `β2` badge.
 
 ### 34.0 Beta 1 — A large update
+
 Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 
 **Added**
+
 - Aero 3.0 with five materials including animated Aurora, three depth levels, accent tint and glow in a new **Aero Center**.
 - File Explorer tabs with new/switch/close and `Ctrl+T`.
 - Command Palette history with recently used commands pinned to the top.
@@ -465,51 +563,67 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - All new strings localized across the 11 supported languages.
 
 ### 33.0 — Act Like Real
+
 **Improved**
+
 - **Windows 11 context menus**: right-click the desktop for View, Sort by, New, Refresh and Personalize; right-click the taskbar for Taskbar settings, Task Manager, lock and Show desktop.
 - **Authentic maximize behavior**: hovering the maximize button reveals snap layouts; clicking it really maximizes the window.
 
 **Added**
+
 - Desktop icon size controls, sorting, new folder/text document, refresh feedback and taskbar lock state.
 - Command Palette actions to open desktop and taskbar context menus.
 - All new strings localized across the 11 supported languages.
 
 ### 32.0 — Aero 2.0
+
 **Improved**
+
 - **Aero materials**: choose Glass, Acrylic, Mica or Solid in Personalization; the taskbar, Start menu, notifications, flyouts and windows all respond.
 - More visible window and flyout details: accent-tinted title bars, running-app glow and stronger layered shadows.
 
 **Added**
+
 - **Aero Studio**: live material previews, accent tint intensity, accent glow and visual element samples.
 - Command Palette entries for Aero Studio and quick material switching.
 - All new strings localized across the 11 supported languages.
 
 ### 31.2 — Settings Apply Fix
+
 **Fixed**
+
 - Settings now show a live preview in Personalization: wallpaper, theme, taskbar style, density, Aero and preset update immediately after each change.
 - The taskbar now visibly responds to the Aero switch.
 - Wallpapers are embedded as inline SVG data URIs, removing all external-path dependence.
 
 ### 31.1 — Wallpaper Fix
+
 **Fixed**
+
 - Bloom wallpaper paths in the stylesheet now resolve correctly from `styles/` to `assets/wallpapers/`, so the desktop background and all seven Settings previews display properly.
 
 ### 31.0 — Windows 11 Restoration Complete
+
 **Improved**
+
 - **Bloom wallpapers**: seven original-style Windows 11 Bloom wallpapers replace the old gradients; Settings previews now show the real wallpapers.
 - **Shell polish**: full-width taskbar, centered Start, window corners and flyouts are aligned with Windows 11.
 
 **Added**
+
 - **Windows key shortcuts**: Win+E, I, R, A, N, W, V, G and D (also usable with Ctrl+Alt) now launch Explorer, Settings, Run, quick settings, notifications, widgets, clipboard, Game Bar and the desktop.
 - **Run dialog**: type an app name or system command and press Enter; available from Start, Win+R and Command Palette.
 - All new strings are localized across the 11 supported languages.
 
 ### 30.0 — A plan to become original Windows 11
+
 **Improved**
+
 - **Authentic taskbar**: full-width bottom taskbar with centered icons is now the default; Personalization can switch back to the floating taskbar.
 - **11 locales in sync**: the new shell option and all new app strings are localized across every supported language.
 
 **Added**
+
 - **Xbox**: game library home with a simulated player.
 - **Game Bar**: performance overlay and capture controls.
 - **Quick Assist**: simulated Get help / Give help connection flow.
@@ -517,12 +631,15 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - All four apps are available from Start and Command Palette, with a Windows Tools quick action.
 
 ### 29.0 — Ultra Update
+
 **Improved**
+
 - **Performance & stability**: non-essential animations pause when the page is hidden; new app timers are tracked and cleared when windows close.
 - **Theme presets**: Personalization gains Fluent, Aurora, Sunset, Emerald and Mono presets that apply accent, wallpaper, density and Aero glass together.
 - **Localization phase 2**: the six locales added in 28.1 receive more UI strings, including 29.0 features.
 
 **Added**
+
 - **System Monitor**: live CPU / memory / network chart that pauses sampling on hidden pages.
 - **Clipboard Vault**: locally saved text snippets with copy and delete.
 - **Focus Timer**: focus and short-break countdown with start, pause, reset and duration buttons.
@@ -530,13 +647,17 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - All four apps are available from Start and Command Palette, with two new palette actions.
 
 ### 28.1 — Language Expansion
+
 **Added**
+
 - Six new locales in the top language bar: **English (UK)**, **Français**, **Deutsch**, **Español**, **Português (BR)** and **繁體中文 (香港)**, bringing the total to 11.
 - New locales fully inherit the existing key set, so no translated screen falls back due to a missing key.
 - Core setup, Settings, Start, app names and release notes are localized for the new locales; long-tail strings use the English or Traditional Chinese base.
 
 ### 28.0 — Super Full Update
+
 **Added**
+
 - **Real Files**: choose a local folder or files and browse real names, sizes and dates in a read-only view, with text and image previews. Files are processed in the browser and are never uploaded.
 - **File Analyzer**: summarize the currently selected files by extension, total size and largest items.
 - **Text Tools**: word/character/line counts, case conversion, reverse, Base64 encode/decode, copy and clear.
@@ -545,8 +666,11 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - **More commands**: five new app entries and two quick actions in Command Palette (Ctrl+Shift+K).
 - Full localization of all new strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
+
 ### 27.0 — Super Feature Update
+
 **Added**
+
 - **Command Palette**: press Ctrl+Shift+K (or open it from Start) to search and launch apps or run shortcuts such as Go to desktop, dark mode, Aero Glass and What's new.
 - **Dynamic Lighting**: configure static, breathing, rainbow and wave effects for keyboard, mouse, headset and light strip, with color, brightness and speed controls.
 - **Energy Saver**: battery level, estimated time, Balanced / Saver / Max battery life modes and a power-usage breakdown.
@@ -555,35 +679,45 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Full localization of all five features and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 26.1 — Aero Glass
+
 **Added**
+
 - **Aero Glass toggle**: a new switch under Settings → Personalization controls translucent glass on the taskbar, Start, app windows and notification center.
 - **Two finishes**: On adds stronger blur, glass highlights and an accent outline; Off switches those surfaces to opaque backgrounds for more stable text.
 - **Saved preference**: the Aero state is stored locally together with theme and density settings.
 - Full localization of the new strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 26.0 — UI Update
+
 **Improved**
+
 - **Unified visual language**: dialogs, Start, the taskbar, app windows and the notification center share consistent corners, glass surfaces and softer shadows.
 - **Interface density**: a new Comfortable / Compact switch under Settings → Personalization tightens spacing and Start tiles for smaller screens; the choice persists in local preferences.
 - **Readability and focus**: dark-mode contrast, keyboard focus outlines and reduced-motion behavior are refined without adding background timers.
 - Full localization of the new UI strings and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 25.0 — 20 DAYS ANNIVERSARY
+
 **Added**
+
 - **Anniversary visuals**: a gold ribbon on the welcome screen, an anniversary version badge, and a desktop banner on first entry.
 - **Milestone card**: a lightweight recap of 20 DAYS, version 25.0 and five languages; reopen it any time from the notification center.
 - **Lightweight celebration**: confetti uses only transform/opacity, respects reduced-motion settings, and is cleared immediately on close with no leftover timers.
 - Full localization of the anniversary UI and release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 24.0 — Performance & Responsiveness
+
 **Improved**
+
 - **No memory leaks on window close**: drag/resize listeners attached to `document` are now removed when a window closes, and per-window process caches are released. Repeatedly opening and closing apps no longer accumulates detached DOM.
 - **Timer hygiene**: `clearTimers()` now clears and resets every global timer handle (perf chart, focus, captions, voice, game bar, recorder, boot menu). Toggling features repeatedly can no longer orphan intervals in the background.
 - **Fewer repaints**: Task Manager performance cards, the setup performance chart, the log overlay, Copilot typing, and the install animation now update in place instead of rebuilding whole DOM/SVG subtrees. The clock caches its `Intl.DateTimeFormat` instance, and the install loop stops animating while paused.
 - Full localization of the new release notes in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 23.1 — Start Menu Reset
+
 **Added**
+
 - **Cleaner pinned area**: the Start menu now shows 12 essential apps by default instead of 40+ tiles, making the menu shorter and faster to scan.
 - **Categorized all apps**: every app is grouped into System, Productivity, Creative, Settings and Tools, with instant keyword search across all apps.
 - **Pin control**: pin or unpin any app from the all-apps list; the layout is saved locally and can be restored to the default with one click.
@@ -591,7 +725,9 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Full localization of the new strings in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 23.0 — Advanced System Tools
+
 **Added**
+
 - **Device Manager**: browse hardware by category, check driver health, disable/enable, uninstall devices and rescan hardware.
 - **Disk Management**: visual disk and partition map with new simple volume, format, shrink volume and change drive letter actions.
 - **Registry Editor**: browse the registry tree, add string or DWORD values, edit/delete values and search keys. Simulation only.
@@ -600,7 +736,9 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Full localization for all five new apps in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 22.0 — System Apps Expansion
+
 **Added**
+
 - **Printers & scanners**: add/remove printers and scanners, set default, print a test page, and manage a live print queue window (pause/resume/cancel jobs).
 - **Bluetooth & devices**: toggle Bluetooth, pair or unpair devices with battery levels, and connect/disconnect.
 - **Task Scheduler**: create tasks with triggers and actions, enable/disable, run on demand, and browse the task library.
@@ -609,7 +747,9 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Full localization for all five new apps in zh-CN, zh-TW, en-US, ja-JP and ko-KR.
 
 ### 15.1 — Quality Update
+
 **Fixed**
+
 - Dark mode: Settings text is now readable (dark theme variables and hard-coded colors corrected).
 - Taskbar and tray icons are no longer inverted by the legacy dark-mode filter.
 - Toggle switch thumb no longer overflows the track in the "on" state.
@@ -617,11 +757,13 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - Dark-mode scrollbars are now translucent instead of bright white.
 
 **Added**
+
 - Task Manager: new **Startup** tab with four startup apps, impact level (High/Medium/Low) and per-app enable/disable.
 - Clipboard history: **pin** an entry to the top and **delete** individual entries (kept for the session).
 - Settings search: shows "No matching settings" when nothing matches.
 
 ### 20.0 — System Tools
+
 - **Task Manager**: Processes and Performance tabs, app and system processes, live CPU/memory/disk/network charts, end task.
 - **Clipboard history** (Ctrl+Shift+V): records copied text, click to copy again, up to 12 entries.
 - **Storage Sense**: scans temporary files, Recycle Bin and update cache, then cleans them with a progress animation.
@@ -633,96 +775,49 @@ Rebuilt from the 33.0 baseline; the core Settings handling is unchanged.
 - **Notification cleanup**: unread dot, mark as read on open, clear all at once.
 
 ### 14.0 — Interface Rewrite
+
 - Rewrote the visual language of dialogs, forms, the install page, OOBE and the desktop shell.
 - New motion system: spring easing, staggered entrances, window scale-in, page cross-fade, dock-style taskbar magnification, pointer parallax and button ripples.
 - New Fluent icon pack (inline SVG sprite) across desktop, Start, taskbar, tray and title bars.
 - Performance pass: lower backdrop blur radii, `contain: layout paint` on overlays, passive and rAF-throttled pointer events, and animations paused while the page is hidden.
 - Reduced-motion option in Settings > Personalization, plus OS `prefers-reduced-motion` support.
 
+
 ### Earlier
+
 Versions 3.0–13.0 added the multi-language installer, OOBE, desktop environment, built-in apps, camera recording, local-time-aware apps, and per-version documentation pages.
 
 This program use MIT License!
 
-
--------------------------
+---
 
 MIT License
 
 Copyright (c) 2026 Chentiansuing
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
+Permission is hereby granted, free of charge, to any person obtaining a copy  
+of this software and associated documentation files (the "Software"), to deal  
+in the Software without restriction, including without limitation the rights  
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell  
+copies of the Software, and to permit persons to whom the Software is  
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
+The above copyright notice and this permission notice shall be included in all  
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
----------------------------------
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR  
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,  
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE  
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER  
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,  
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALING
+---------------------------------------------------------------------
 
-How to Use:
+---
 
-1.click \Kb5213479\2026-11-15\windows-installer-sim\outputs .
-2.click \Kb5213479\2026-11-15\windows-installer-sim\outputs\web .
-3.click StartSimu(NeedLocalhost).bat
-4.Enjoy
+No link and copyright to Windows,Microsoft,and all of others.  
+Using AI To create.No obfuscate.  
+Any resemblance to actual persons or events is purely coincidental.
 
-
----------------------------------------
-No link and copyright to Windows,Microsoft,and all of others.
-Using AI To create.No obfuscate.
-Any resemblance to actual persons or events is purely coincidental. 
-
-(c) 2026 Chentiansuing.All rights reserved.
-README is not a part of the project.
-Any new features was in work\extra_v*.py
-Warning:10.0 have chance to display project part name,as is"Sub_*".
+(c) 2026 Chentiansuing.All rights reserved.  
 Any problems please commit in pull ruquest/discussion.
-
-<!--
-KNOWN ISSUES — 36.0.26341.9263 (Unstable Apps Edition)
-These are reproducible in this build. All are simulated in-app and never
-touch the real system; they recover automatically or via the on-screen button.
-
-  KI-9263-01  Interface hang 
-    Repro: Disk Cleaner -> "Scan". The UI freezes at "Not Responding".
-    Recovery: "Force close" button; otherwise auto-recovers in ~12s.
-
-  KI-9263-02  Crash / BSOD 
-    Repro: Disk Cleaner -> "Restart to finish". A blue screen appears with a
-    stop code (DRIVER_IRQL_NOT_LESS_OR_EQUAL / CRITICAL_PROCESS_DIED).
-    Recovery: "Restart" button; otherwise auto-recovers in ~12s.
-
-  KI-9263-03  Missing DLL 
-    Repro: Archive Tool -> check a file -> "Create self-extracting package".
-    A startup error reports a missing msvcp140.dll / vcruntime140.dll, etc.
-    Recovery: "Retry" / "Cancel"; otherwise auto-recovers in ~12s.
-
-  KI-9263-04  Missing critical file 
-    Repro: Disk Cleaner -> check "Old logs" -> "Start cleaning".
-    A boot error reports a missing bootmgr / system configuration hive.
-    Recovery: "OK" button; otherwise auto-recovers in ~12s.
-
-  KI-9263-05  Screen artifacts 
-    Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "View full screen".
-    Coloured blocks, noise and colour shift cover the screen.
-    Recovery: auto-recovers in ~12s.
-
-  KI-9263-06  Screen tearing 
-    Repro: Photo Viewer -> open "corrupt_sample.jpg" -> "Rotate".
-    Horizontal bands shift and scroll as if refresh were out of sync.
-    Recovery: auto-recovers in ~12s.
-
-No fault lab, issue list or diagnostics console is exposed in the UI; the
-rough edges only surface while using the apps as intended.
--->

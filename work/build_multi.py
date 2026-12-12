@@ -18,10 +18,26 @@
 """
 import json, os, pathlib, re, runpy, shutil, sys
 
+import all as _ALL_PY
+
+_ALL_JS_TEXT = ""
+
+def _all_js_module(name):
+    """Slice one module out of all.js by its delimiter markers."""
+    global _ALL_JS_TEXT
+    if not _ALL_JS_TEXT:
+        _ALL_JS_TEXT = (ROOT / "work" / "all.js").read_text(encoding="utf-8")
+    start = "/* <<<MODULE:" + name + ">>> */"
+    end = "/* <<<END:" + name + ">>> */"
+    i = _ALL_JS_TEXT.index(start) + len(start)
+    j = _ALL_JS_TEXT.index(end, i)
+    return _ALL_JS_TEXT[i:j].strip()
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTS = ROOT / "work" / "parts"
 OUT = ROOT / "outputs" / "web"
-VERSION = "36.0.26350.0123"
+VERSION = "36.0.26350.0124"
 # Four releases requested in one pass: 8130 (games/devices/network), 8709
 # (capture/AI/PowerShell/shop/docs), 9876 Final (phone link / charging), then
 # 26340.0564 (smart pen / TLS+HTTP200 / compact start / hidden --dark).
@@ -33,32 +49,32 @@ assert STAGE in ("8130", "8709", "9876", "0564", "2901", "5013", "9513", "0283",
 BUILD_SHORT = VERSION.split(".")[-1]
 BUILD_ID = ".".join(VERSION.split(".")[-2:])
 # 26330.6012 与历史 26310.6012 同号：欢迎页使用独立键，避免覆盖旧语言条目。
-WELCOME_KEY = "welcome_body_6012n" if BUILD_SHORT == "6012" else ("welcome_body_26350" if BUILD_ID == "26350.0123" else "welcome_body_" + BUILD_SHORT)
+WELCOME_KEY = "welcome_body_6012n" if BUILD_SHORT == "6012" else ("welcome_body_26350" if BUILD_ID.startswith("26350.") else "welcome_body_" + BUILD_SHORT)
 
 sys.path.insert(0, str(ROOT / "work"))
 from locales_data import LANG_JSON, LANG_CSS, LANG_LABELS, LANG_ORDER  # noqa: E402
-from extra_v3 import EXTRA_V3  # noqa: E402
-from extra_v4 import EXTRA_V4  # noqa: E402
-from extra_v5 import EXTRA_V5  # noqa: E402
-from extra_v6 import EXTRA_V6  # noqa: E402
-from extra_v7 import EXTRA_V7  # noqa: E402
-from extra_v8 import EXTRA_V8  # noqa: E402
-from extra_v81 import EXTRA_V81  # noqa: E402
-from extra_v9 import EXTRA_V9  # noqa: E402
-from extra_v10 import EXTRA_V10  # noqa: E402
-from extra_v11 import EXTRA_V11  # noqa: E402
-from extra_v12 import EXTRA_V12  # noqa: E402
-from extra_v13 import EXTRA_V13  # noqa: E402
-from extra_v14 import EXTRA_V14  # noqa: E402
-from extra_v15 import EXTRA_V15  # noqa: E402
-from extra_v15_1 import EXTRA_V151  # noqa: E402
-from extra_v16 import EXTRA_V16  # noqa: E402
-from extra_v17 import EXTRA_V17  # noqa: E402
-from extra_v18 import EXTRA_V18  # noqa: E402
-from extra_v19 import EXTRA_V19  # noqa: E402
-from extra_v20 import EXTRA_V20  # noqa: E402
-from extra_v201 import EXTRA_V201  # noqa: E402
-from extra_v21 import EXTRA_V21  # noqa: E402
+from all import EXTRA_V3  # noqa: E402
+from all import EXTRA_V4  # noqa: E402
+from all import EXTRA_V5  # noqa: E402
+from all import EXTRA_V6  # noqa: E402
+from all import EXTRA_V7  # noqa: E402
+from all import EXTRA_V8  # noqa: E402
+from all import EXTRA_V81  # noqa: E402
+from all import EXTRA_V9  # noqa: E402
+from all import EXTRA_V10  # noqa: E402
+from all import EXTRA_V11  # noqa: E402
+from all import EXTRA_V12  # noqa: E402
+from all import EXTRA_V13  # noqa: E402
+from all import EXTRA_V14  # noqa: E402
+from all import EXTRA_V15  # noqa: E402
+from all import EXTRA_V151  # noqa: E402
+from all import EXTRA_V16  # noqa: E402
+from all import EXTRA_V17  # noqa: E402
+from all import EXTRA_V18  # noqa: E402
+from all import EXTRA_V19  # noqa: E402
+from all import EXTRA_V20  # noqa: E402
+from all import EXTRA_V201  # noqa: E402
+from all import EXTRA_V21  # noqa: E402
 from extra_cam import EXTRA_CAM  # noqa: E402
 
 for _code in LANG_ORDER:
@@ -143,23 +159,23 @@ v21_css = (PARTS / "15_v21.css").read_text(encoding="utf-8")
 v21_js = (PARTS / "15_v21.js").read_text(encoding="utf-8").strip()
 
 v22_css = (PARTS / "15_v22.css").read_text(encoding="utf-8")
-v22_js = (ROOT / "work" / "extra_v22_web.js").read_text(encoding="utf-8").strip()
+v22_js = _all_js_module('extra_v22_web.js')
 v22_wn = (PARTS / "15_v22_whatsnew.html").read_text(encoding="utf-8")
 v22_tiles = (PARTS / "15_v22_tiles.html").read_text(encoding="utf-8")
 
 v23_css = (PARTS / "16_v23.css").read_text(encoding="utf-8")
-v23_js = (ROOT / "work" / "extra_v23_web.js").read_text(encoding="utf-8").strip()
+v23_js = _all_js_module('extra_v23_web.js')
 v23_wn = (PARTS / "16_v23_whatsnew.html").read_text(encoding="utf-8")
 v23_tiles = (PARTS / "16_v23_tiles.html").read_text(encoding="utf-8")
 
 v231_css = (PARTS / "17_v231.css").read_text(encoding="utf-8")
-v231_js = (ROOT / "work" / "extra_v231_web.js").read_text(encoding="utf-8").strip()
+v231_js = _all_js_module('extra_v231_web.js')
 v231_wn = (PARTS / "17_v231_whatsnew.html").read_text(encoding="utf-8")
 
 v24_wn = (PARTS / "18_v24_whatsnew.html").read_text(encoding="utf-8")
 
 v25_css = (PARTS / "19_v25.css").read_text(encoding="utf-8")
-v25_js = (ROOT / "work" / "extra_v25_web.js").read_text(encoding="utf-8").strip()
+v25_js = _all_js_module('extra_v25_web.js')
 v25_wn = (PARTS / "19_v25_whatsnew.html").read_text(encoding="utf-8")
 
 v26_css = (PARTS / "20_v26.css").read_text(encoding="utf-8")
@@ -169,29 +185,29 @@ v261_css = (PARTS / "21_v261.css").read_text(encoding="utf-8")
 v261_wn = (PARTS / "21_v261_whatsnew.html").read_text(encoding="utf-8")
 
 v27_css = (PARTS / "22_v27.css").read_text(encoding="utf-8")
-v27_js = (ROOT / "work" / "extra_v27_web.js").read_text(encoding="utf-8").strip()
+v27_js = _all_js_module('extra_v27_web.js')
 v27_wn = (PARTS / "22_v27_whatsnew.html").read_text(encoding="utf-8")
 v27_tiles = (PARTS / "22_v27_tiles.html").read_text(encoding="utf-8")
 
 v28_css = (PARTS / "23_v28.css").read_text(encoding="utf-8")
-v28_js = (ROOT / "work" / "extra_v28_web.js").read_text(encoding="utf-8").strip()
+v28_js = _all_js_module('extra_v28_web.js')
 v28_wn = (PARTS / "23_v28_whatsnew.html").read_text(encoding="utf-8")
 v28_tiles = (PARTS / "23_v28_tiles.html").read_text(encoding="utf-8")
 
 v281_wn = (PARTS / "24_v281_whatsnew.html").read_text(encoding="utf-8")
 
 v29_css = (PARTS / "25_v29.css").read_text(encoding="utf-8")
-v29_js = (ROOT / "work" / "extra_v29_web.js").read_text(encoding="utf-8").strip()
+v29_js = _all_js_module('extra_v29_web.js')
 v29_wn = (PARTS / "25_v29_whatsnew.html").read_text(encoding="utf-8")
 v29_tiles = (PARTS / "25_v29_tiles.html").read_text(encoding="utf-8")
 
 v30_css = (PARTS / "26_v30.css").read_text(encoding="utf-8")
-v30_js = (ROOT / "work" / "extra_v30_web.js").read_text(encoding="utf-8").strip()
+v30_js = _all_js_module('extra_v30_web.js')
 v30_wn = (PARTS / "26_v30_whatsnew.html").read_text(encoding="utf-8")
 v30_tiles = (PARTS / "26_v30_tiles.html").read_text(encoding="utf-8")
 
 v31_css = (PARTS / "27_v31.css").read_text(encoding="utf-8")
-v31_js = (ROOT / "work" / "extra_v31_web.js").read_text(encoding="utf-8").strip()
+v31_js = _all_js_module('extra_v31_web.js')
 v31_wn = (PARTS / "27_v31_whatsnew.html").read_text(encoding="utf-8")
 v31_tiles = (PARTS / "27_v31_tiles.html").read_text(encoding="utf-8")
 
@@ -201,220 +217,220 @@ v312_css = (PARTS / "28_v312.css").read_text(encoding="utf-8")
 v312_wn = (PARTS / "29_v312_whatsnew.html").read_text(encoding="utf-8")
 
 v32_css = (PARTS / "29_v32.css").read_text(encoding="utf-8")
-v32_js = (ROOT / "work" / "extra_v32_web.js").read_text(encoding="utf-8").strip()
+v32_js = _all_js_module('extra_v32_web.js')
 v32_wn = (PARTS / "29_v32_whatsnew.html").read_text(encoding="utf-8")
 v32_tiles = (PARTS / "29_v32_tiles.html").read_text(encoding="utf-8")
 
 v33_css = (PARTS / "30_v33.css").read_text(encoding="utf-8")
-v33_js = (ROOT / "work" / "extra_v33_web.js").read_text(encoding="utf-8").strip()
+v33_js = _all_js_module('extra_v33_web.js')
 v33_wn = (PARTS / "30_v33_whatsnew.html").read_text(encoding="utf-8")
 
 v34b1_css = (PARTS / "34_v34b1.css").read_text(encoding="utf-8")
-v34b1_js = (ROOT / "work" / "extra_v34b1_web.js").read_text(encoding="utf-8").strip()
+v34b1_js = _all_js_module('extra_v34b1_web.js')
 v34b1_wn = (PARTS / "34_v34b1_whatsnew.html").read_text(encoding="utf-8")
 v34b1_tiles = (PARTS / "34_v34b1_tiles.html").read_text(encoding="utf-8")
 
 v34b2_css = (PARTS / "35_v34b2.css").read_text(encoding="utf-8")
-v34b2_js = (ROOT / "work" / "extra_v34b2_web.js").read_text(encoding="utf-8").strip()
+v34b2_js = _all_js_module('extra_v34b2_web.js')
 v34b2_wn = (PARTS / "35_v34b2_whatsnew.html").read_text(encoding="utf-8")
 
 v34b3_css = (PARTS / "36_v34b3.css").read_text(encoding="utf-8")
-v34b3_js = (ROOT / "work" / "extra_v34b3_web.js").read_text(encoding="utf-8").strip()
+v34b3_js = _all_js_module('extra_v34b3_web.js')
 v34b3_wn = (PARTS / "36_v34b3_whatsnew.html").read_text(encoding="utf-8")
 
 v34r_css = (PARTS / "37_v34r.css").read_text(encoding="utf-8")
-v34r_js = (ROOT / "work" / "extra_v34r_web.js").read_text(encoding="utf-8").strip()
+v34r_js = _all_js_module('extra_v34r_web.js')
 v34r_wn = (PARTS / "37_v34r_whatsnew.html").read_text(encoding="utf-8")
 v34r_tiles = (PARTS / "37_v34r_tiles.html").read_text(encoding="utf-8")
 
 v35_css = (PARTS / "38_v35.css").read_text(encoding="utf-8")
-v35_js = (ROOT / "work" / "extra_v35_web.js").read_text(encoding="utf-8").strip()
+v35_js = _all_js_module('extra_v35_web.js')
 v35_wn = (PARTS / "38_v35_whatsnew.html").read_text(encoding="utf-8")
 v35_tiles = (PARTS / "38_v35_tiles.html").read_text(encoding="utf-8")
 
 v36_css = (PARTS / "39_v36.css").read_text(encoding="utf-8")
-v36_js = (ROOT / "work" / "extra_v36_web.js").read_text(encoding="utf-8").strip()
+v36_js = _all_js_module('extra_v36_web.js')
 v36_wn = (PARTS / "39_v36_whatsnew.html").read_text(encoding="utf-8")
 v36_tiles = (PARTS / "39_v36_tiles.html").read_text(encoding="utf-8")
 
 v36a3_css = (PARTS / "40_v36a3.css").read_text(encoding="utf-8")
-v36a3_js = (ROOT / "work" / "extra_v36a3_web.js").read_text(encoding="utf-8").strip()
+v36a3_js = _all_js_module('extra_v36a3_web.js')
 v36a3_wn = (PARTS / "40_v36a3_whatsnew.html").read_text(encoding="utf-8")
 v36a3_tiles = (PARTS / "40_v36a3_tiles.html").read_text(encoding="utf-8")
 
 v36a4_css = (PARTS / "41_v36a4.css").read_text(encoding="utf-8")
-v36a4_js = (ROOT / "work" / "extra_v36a4_web.js").read_text(encoding="utf-8").strip()
+v36a4_js = _all_js_module('extra_v36a4_web.js')
 v36a4_wn = (PARTS / "41_v36a4_whatsnew.html").read_text(encoding="utf-8")
 v36a4_tiles = (PARTS / "41_v36a4_tiles.html").read_text(encoding="utf-8")
 
 v36a5_css = (PARTS / "42_v36a5.css").read_text(encoding="utf-8")
-v36a5_js = (ROOT / "work" / "extra_v36a5_web.js").read_text(encoding="utf-8").strip()
+v36a5_js = _all_js_module('extra_v36a5_web.js')
 v36a5_wn = (PARTS / "42_v36a5_whatsnew.html").read_text(encoding="utf-8")
 v36a5_tiles = (PARTS / "42_v36a5_tiles.html").read_text(encoding="utf-8")
 
 v36pb_css = (PARTS / "43_v36pb.css").read_text(encoding="utf-8")
-v36pb_js = (ROOT / "work" / "extra_v36pb_web.js").read_text(encoding="utf-8").strip()
+v36pb_js = _all_js_module('extra_v36pb_web.js')
 v36pb_wn = (PARTS / "43_v36pb_whatsnew.html").read_text(encoding="utf-8")
 v36pb_tiles = (PARTS / "43_v36pb_tiles.html").read_text(encoding="utf-8")
 
 v36m1a_css = (PARTS / "44_v36m1a.css").read_text(encoding="utf-8")
-v36m1a_js = (ROOT / "work" / "extra_v36m1a_web.js").read_text(encoding="utf-8").strip()
+v36m1a_js = _all_js_module('extra_v36m1a_web.js')
 v36m1a_wn = (PARTS / "44_v36m1a_whatsnew.html").read_text(encoding="utf-8")
 v36m1a_tiles = (PARTS / "44_v36m1a_tiles.html").read_text(encoding="utf-8")
 
 v36m11a_css = (PARTS / "45_v36m11a.css").read_text(encoding="utf-8")
-v36m11a_js = (ROOT / "work" / "extra_v36m11a_web.js").read_text(encoding="utf-8").strip()
+v36m11a_js = _all_js_module('extra_v36m11a_web.js')
 v36m11a_wn = (PARTS / "45_v36m11a_whatsnew.html").read_text(encoding="utf-8")
 v36m11a_tiles = (PARTS / "45_v36m11a_tiles.html").read_text(encoding="utf-8")
 
 v36m2_css = (PARTS / "46_v36m2.css").read_text(encoding="utf-8")
-v36m2_js = (ROOT / "work" / "extra_v36m2_web.js").read_text(encoding="utf-8").strip()
+v36m2_js = _all_js_module('extra_v36m2_web.js')
 v36m2_wn = (PARTS / "46_v36m2_whatsnew.html").read_text(encoding="utf-8")
 v36m2_tiles = (PARTS / "46_v36m2_tiles.html").read_text(encoding="utf-8")
 
 v36m70a_css = (PARTS / "47_v36m70a.css").read_text(encoding="utf-8")
-v36m70a_js = (ROOT / "work" / "extra_v36m70a_web.js").read_text(encoding="utf-8").strip()
+v36m70a_js = _all_js_module('extra_v36m70a_web.js')
 v36m70a_wn = (PARTS / "47_v36m70a_whatsnew.html").read_text(encoding="utf-8")
 v36m70a_tiles = (PARTS / "47_v36m70a_tiles.html").read_text(encoding="utf-8")
 
 v36b1_css = (PARTS / "48_v36b1.css").read_text(encoding="utf-8")
-v36b1_js = (ROOT / "work" / "extra_v36b1_web.js").read_text(encoding="utf-8").strip()
+v36b1_js = _all_js_module('extra_v36b1_web.js')
 v36b1_wn = (PARTS / "48_v36b1_whatsnew.html").read_text(encoding="utf-8")
 v36b1_tiles = (PARTS / "48_v36b1_tiles.html").read_text(encoding="utf-8")
 
 vsplit_css = (PARTS / "49_vsplit.css").read_text(encoding="utf-8")
-vsplit_js = (ROOT / "work" / "extra_vsplit_web.js").read_text(encoding="utf-8").strip()
+vsplit_js = _all_js_module('extra_vsplit_web.js')
 vsplit_wn = (PARTS / "49_vsplit_whatsnew.html").read_text(encoding="utf-8")
 vsplit_tiles = (PARTS / "49_vsplit_tiles.html").read_text(encoding="utf-8")
 
 dev2410_css = (PARTS / "50_dev2410.css").read_text(encoding="utf-8")
-dev2410_js = (ROOT / "work" / "extra_dev2410_web.js").read_text(encoding="utf-8").strip()
+dev2410_js = _all_js_module('extra_dev2410_web.js')
 dev2410_wn = (PARTS / "50_dev2410_whatsnew.html").read_text(encoding="utf-8")
 dev2410_tiles = (PARTS / "50_dev2410_tiles.html").read_text(encoding="utf-8")
 
 dev3104_css = (PARTS / "51_dev3104.css").read_text(encoding="utf-8")
-dev3104_js = (ROOT / "work" / "extra_dev3104_web.js").read_text(encoding="utf-8").strip()
+dev3104_js = _all_js_module('extra_dev3104_web.js')
 dev3104_wn = (PARTS / "51_dev3104_whatsnew.html").read_text(encoding="utf-8")
 dev3104_tiles = (PARTS / "51_dev3104_tiles.html").read_text(encoding="utf-8")
 
 merge_css = (PARTS / "52_merge.css").read_text(encoding="utf-8")
-merge_js = (ROOT / "work" / "extra_merge_web.js").read_text(encoding="utf-8").strip()
+merge_js = _all_js_module('extra_merge_web.js')
 merge_wn = (PARTS / "52_merge_whatsnew.html").read_text(encoding="utf-8")
 merge_tiles = (PARTS / "52_merge_tiles.html").read_text(encoding="utf-8")
 
 t2102_css = (PARTS / "53_tester2102.css").read_text(encoding="utf-8")
-t2102_js = (ROOT / "work" / "extra_tester2102_web.js").read_text(encoding="utf-8").strip()
+t2102_js = _all_js_module('extra_tester2102_web.js')
 t2102_wn = (PARTS / "53_tester2102_whatsnew.html").read_text(encoding="utf-8")
 t2102_tiles = (PARTS / "53_tester2102_tiles.html").read_text(encoding="utf-8")
 
 t3105_css = (PARTS / "54_tester3105.css").read_text(encoding="utf-8")
-t3105_js = (ROOT / "work" / "extra_tester3105_web.js").read_text(encoding="utf-8").strip()
+t3105_js = _all_js_module('extra_tester3105_web.js')
 t3105_wn = (PARTS / "54_tester3105_whatsnew.html").read_text(encoding="utf-8")
 t3105_tiles = (PARTS / "54_tester3105_tiles.html").read_text(encoding="utf-8")
 
 t4123_css = (PARTS / "55_tester4123.css").read_text(encoding="utf-8")
-t4123_js = (ROOT / "work" / "extra_tester4123_web.js").read_text(encoding="utf-8").strip()
+t4123_js = _all_js_module('extra_tester4123_web.js')
 t4123_wn = (PARTS / "55_tester4123_whatsnew.html").read_text(encoding="utf-8")
 t4123_tiles = (PARTS / "55_tester4123_tiles.html").read_text(encoding="utf-8")
 
 t5647_css = (PARTS / "56_tester5647.css").read_text(encoding="utf-8")
-t5647_js = (ROOT / "work" / "extra_tester5647_web.js").read_text(encoding="utf-8").strip()
+t5647_js = _all_js_module('extra_tester5647_web.js')
 t5647_wn = (PARTS / "56_tester5647_whatsnew.html").read_text(encoding="utf-8")
 t5647_tiles = (PARTS / "56_tester5647_tiles.html").read_text(encoding="utf-8")
 
 t6012_css = (PARTS / "57_tester6012.css").read_text(encoding="utf-8")
-t6012_js = (ROOT / "work" / "extra_tester6012_web.js").read_text(encoding="utf-8").strip()
+t6012_js = _all_js_module('extra_tester6012_web.js')
 t6012_wn = (PARTS / "57_tester6012_whatsnew.html").read_text(encoding="utf-8")
 t6012_tiles = (PARTS / "57_tester6012_tiles.html").read_text(encoding="utf-8")
 
 t6051_css = (PARTS / "58_tester6051.css").read_text(encoding="utf-8")
-t6051_js = (ROOT / "work" / "extra_tester6051_web.js").read_text(encoding="utf-8").strip()
+t6051_js = _all_js_module('extra_tester6051_web.js')
 t6051_wn = (PARTS / "58_tester6051_whatsnew.html").read_text(encoding="utf-8")
 t6051_tiles = (PARTS / "58_tester6051_tiles.html").read_text(encoding="utf-8")
 
 t6438_css = (PARTS / "59_tester6438.css").read_text(encoding="utf-8")
-t6438_js = (ROOT / "work" / "extra_tester6438_web.js").read_text(encoding="utf-8").strip()
+t6438_js = _all_js_module('extra_tester6438_web.js')
 t6438_wn = (PARTS / "59_tester6438_whatsnew.html").read_text(encoding="utf-8")
 t6438_tiles = (PARTS / "59_tester6438_tiles.html").read_text(encoding="utf-8")
 
 t7130_css = (PARTS / "60_tester7130.css").read_text(encoding="utf-8")
-t7130_js = (ROOT / "work" / "extra_tester7130_web.js").read_text(encoding="utf-8").strip()
+t7130_js = _all_js_module('extra_tester7130_web.js')
 t7130_wn = (PARTS / "60_tester7130_whatsnew.html").read_text(encoding="utf-8")
 t7130_tiles = (PARTS / "60_tester7130_tiles.html").read_text(encoding="utf-8")
 
 t9001_css = (PARTS / "61_tester9001.css").read_text(encoding="utf-8")
-t9001_js = (ROOT / "work" / "extra_tester9001_web.js").read_text(encoding="utf-8").strip()
+t9001_js = _all_js_module('extra_tester9001_web.js')
 t9001_wn = (PARTS / "61_tester9001_whatsnew.html").read_text(encoding="utf-8")
 t9001_tiles = (PARTS / "61_tester9001_tiles.html").read_text(encoding="utf-8")
 
 t0123_css = (PARTS / "62_tester0123.css").read_text(encoding="utf-8")
-t0123_js = (ROOT / "work" / "extra_tester0123_web.js").read_text(encoding="utf-8").strip()
+t0123_js = _all_js_module('extra_tester0123_web.js')
 t0123_wn = (PARTS / "62_tester0123_whatsnew.html").read_text(encoding="utf-8")
 t0123_tiles = (PARTS / "62_tester0123_tiles.html").read_text(encoding="utf-8")
 
 t26312_css = (PARTS / "63_tester26312.css").read_text(encoding="utf-8")
-t26312_js = (ROOT / "work" / "extra_tester26312_web.js").read_text(encoding="utf-8").strip()
+t26312_js = _all_js_module('extra_tester26312_web.js')
 t26312_wn = (PARTS / "63_tester26312_whatsnew.html").read_text(encoding="utf-8")
 t26312_tiles = (PARTS / "63_tester26312_tiles.html").read_text(encoding="utf-8")
 
 t26330_css = (PARTS / "64_tester26330.css").read_text(encoding="utf-8")
-t26330_js = (ROOT / "work" / "extra_tester26330_web.js").read_text(encoding="utf-8").strip()
+t26330_js = _all_js_module('extra_tester26330_web.js')
 t26330_wn = (PARTS / "64_tester26330_whatsnew.html").read_text(encoding="utf-8")
 t26330_tiles = (PARTS / "64_tester26330_tiles.html").read_text(encoding="utf-8")
 
 t2139a_css = (PARTS / "65_tester2139a.css").read_text(encoding="utf-8")
-t2139a_js = (ROOT / "work" / "extra_tester2139a_web.js").read_text(encoding="utf-8").strip()
+t2139a_js = _all_js_module('extra_tester2139a_web.js')
 t2139a_wn = (PARTS / "65_tester2139a_whatsnew.html").read_text(encoding="utf-8")
 t2139a_tiles = (PARTS / "65_tester2139a_tiles.html").read_text(encoding="utf-8")
 
 t3265_css = (PARTS / "66_tester3265.css").read_text(encoding="utf-8")
-t3265_js = (ROOT / "work" / "extra_tester3265_web.js").read_text(encoding="utf-8").strip()
+t3265_js = _all_js_module('extra_tester3265_web.js')
 t3265_wn = (PARTS / "66_tester3265_whatsnew.html").read_text(encoding="utf-8")
 t3265_tiles = (PARTS / "66_tester3265_tiles.html").read_text(encoding="utf-8")
 
 t5032_css = (PARTS / "67_tester5032.css").read_text(encoding="utf-8")
-t5032_js = (ROOT / "work" / "extra_tester5032_web.js").read_text(encoding="utf-8").strip()
+t5032_js = _all_js_module('extra_tester5032_web.js')
 t5032_wn = (PARTS / "67_tester5032_whatsnew.html").read_text(encoding="utf-8")
 t5032_tiles = (PARTS / "67_tester5032_tiles.html").read_text(encoding="utf-8")
 
 t6012n_css = (PARTS / "68_tester6012n.css").read_text(encoding="utf-8")
-t6012n_js = (ROOT / "work" / "extra_tester6012n_web.js").read_text(encoding="utf-8").strip()
+t6012n_js = _all_js_module('extra_tester6012n_web.js')
 t6012n_wn = (PARTS / "68_tester6012n_whatsnew.html").read_text(encoding="utf-8")
 t6012n_tiles = (PARTS / "68_tester6012n_tiles.html").read_text(encoding="utf-8")
 
 t7001_css = (PARTS / "69_tester7001.css").read_text(encoding="utf-8")
-t7001_js = (ROOT / "work" / "extra_tester7001_web.js").read_text(encoding="utf-8").strip()
+t7001_js = _all_js_module('extra_tester7001_web.js')
 t7001_wn = (PARTS / "69_tester7001_whatsnew.html").read_text(encoding="utf-8")
 t7001_tiles = (PARTS / "69_tester7001_tiles.html").read_text(encoding="utf-8")
 
 t8001_css = (PARTS / "70_tester8001.css").read_text(encoding="utf-8")
-t8001_js = (ROOT / "work" / "extra_tester8001_web.js").read_text(encoding="utf-8").strip()
+t8001_js = _all_js_module('extra_tester8001_web.js')
 t8001_wn = (PARTS / "70_tester8001_whatsnew.html").read_text(encoding="utf-8")
 t8001_tiles = (PARTS / "70_tester8001_tiles.html").read_text(encoding="utf-8")
 
 t8130_css = (PARTS / "71_tester8130.css").read_text(encoding="utf-8")
-t8130_js = (ROOT / "work" / "extra_tester8130_web.js").read_text(encoding="utf-8").strip()
+t8130_js = _all_js_module('extra_tester8130_web.js')
 t8130_wn = (PARTS / "71_tester8130_whatsnew.html").read_text(encoding="utf-8")
 t8130_tiles = (PARTS / "71_tester8130_tiles.html").read_text(encoding="utf-8")
 
 t8709_css = (PARTS / "72_tester8709.css").read_text(encoding="utf-8")
-t8709_js = (ROOT / "work" / "extra_tester8709_web.js").read_text(encoding="utf-8").strip()
+t8709_js = _all_js_module('extra_tester8709_web.js')
 t8709_wn = (PARTS / "72_tester8709_whatsnew.html").read_text(encoding="utf-8")
 t8709_tiles = (PARTS / "72_tester8709_tiles.html").read_text(encoding="utf-8")
 
 t9876_css = (PARTS / "73_tester9876.css").read_text(encoding="utf-8")
-t9876_js = (ROOT / "work" / "extra_tester9876_web.js").read_text(encoding="utf-8").strip()
+t9876_js = _all_js_module('extra_tester9876_web.js')
 t9876_wn = (PARTS / "73_tester9876_whatsnew.html").read_text(encoding="utf-8")
 t9876_tiles = (PARTS / "73_tester9876_tiles.html").read_text(encoding="utf-8")
 
 t0564_css = (PARTS / "74_tester0564.css").read_text(encoding="utf-8")
-t0564_js = (ROOT / "work" / "extra_tester0564_web.js").read_text(encoding="utf-8").strip()
+t0564_js = _all_js_module('extra_tester0564_web.js')
 t0564_wn = (PARTS / "74_tester0564_whatsnew.html").read_text(encoding="utf-8")
 t0564_tiles = (PARTS / "74_tester0564_tiles.html").read_text(encoding="utf-8")
 t2901_wn = (PARTS / "75_tester2901_whatsnew.html").read_text(encoding="utf-8")
 t5013_wn = (PARTS / "76_tester5013_whatsnew.html").read_text(encoding="utf-8")
 t9513_css = (PARTS / "77_tester9513.css").read_text(encoding="utf-8")
-t9513_js = (ROOT / "work" / "extra_tester9513_web.js").read_text(encoding="utf-8").strip()
+t9513_js = _all_js_module('extra_tester9513_web.js')
 t9513_wn = (PARTS / "77_tester9513_whatsnew.html").read_text(encoding="utf-8")
 t9513_tiles = (PARTS / "77_tester9513_tiles.html").read_text(encoding="utf-8")
 t0283_css = (PARTS / "78_tester0283.css").read_text(encoding="utf-8")
@@ -423,15 +439,19 @@ t0283_tiles = (PARTS / "78_tester0283_tiles.html").read_text(encoding="utf-8")
 t8832_css = (PARTS / "79_tester8832.css").read_text(encoding="utf-8")
 t8832_wn = (PARTS / "79_tester8832_whatsnew.html").read_text(encoding="utf-8")
 t8832_tiles = (PARTS / "79_tester8832_tiles.html").read_text(encoding="utf-8")
-t8832_js = (ROOT / "work" / "extra_tester8832_web.js").read_text(encoding="utf-8").strip()
+t8832_js = _all_js_module('extra_tester8832_web.js')
 t9263_css = (PARTS / "80_tester9263.css").read_text(encoding="utf-8")
 t9263_wn = (PARTS / "80_tester9263_whatsnew.html").read_text(encoding="utf-8")
 t9263_tiles = (PARTS / "80_tester9263_tiles.html").read_text(encoding="utf-8")
-t9263_js = (ROOT / "work" / "extra_tester9263_web.js").read_text(encoding="utf-8").strip()
+t9263_js = _all_js_module('extra_tester9263_web.js')
 t26350_css = (PARTS / "81_tester26350.css").read_text(encoding="utf-8")
 t26350_wn = (PARTS / "81_tester26350_whatsnew.html").read_text(encoding="utf-8")
 t26350_tiles = (PARTS / "81_tester26350_tiles.html").read_text(encoding="utf-8")
-t26350_js = (ROOT / "work" / "extra_tester26350_web.js").read_text(encoding="utf-8").strip()
+syshub_js = _all_js_module("extra_syshub_web.js")
+syshub_wn = (PARTS / "82_syshub_whatsnew.html").read_text(encoding="utf-8")
+syshub_banner = (PARTS / "82_syshub_banner.html").read_text(encoding="utf-8")
+syshub_tiles = (PARTS / "82_syshub_tiles.html").read_text(encoding="utf-8")
+t26350_js = _all_js_module('extra_tester26350_web.js')
 
 # Only include the stage currently being released; later stages carry earlier ones forward.
 if STAGE == "8130":
@@ -457,12 +477,12 @@ elif STAGE == "9876":
     new_welcome = "手机连接最终版：真实 USB/ADB 设备读取与明确标注为模拟的充电控制台。"
 else:
     new_css = t8130_css + "\n" + t8709_css + "\n" + t9876_css + "\n" + t0564_css + "\n" + t9513_css + "\n" + t0283_css + "\n" + t8832_css + "\n" + t9263_css + (("\n" + t26350_css) if STAGE == "0123" else "")
-    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + (("\n\n" + t26350_js) if STAGE == "0123" else "")
-    new_wn = (t26350_wn if STAGE == "0123" else "") + (t9263_wn if STAGE in ("9263", "0123") else "") + (t8832_wn if STAGE in ("8832", "9263", "0123") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
-    new_tiles = (t26350_tiles if STAGE == "0123" else "") + (t9263_tiles if STAGE in ("9263", "0123") else "") + (t8832_tiles if STAGE in ("8832", "9263", "0123") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
+    new_js = t8130_js + "\n\n" + t8709_js + "\n\n" + t9876_js + "\n\n" + t0564_js + "\n\n" + t9513_js + "\n\n" + t8832_js + "\n\n" + t9263_js + (("\n\n" + t26350_js + "\n\n" + syshub_js) if STAGE == "0123" else "")
+    new_wn = ((syshub_banner + syshub_wn + t26350_wn) if STAGE == "0123" else "") + (t9263_wn if STAGE in ("9263", "0123") else "") + (t8832_wn if STAGE in ("8832", "9263", "0123") else "") + (t0283_wn if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_wn if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + (t5013_wn if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123") else "") + t2901_wn + t0564_wn + t9876_wn + t8709_wn + t8130_wn
+    new_tiles = ((syshub_tiles + t26350_tiles) if STAGE == "0123" else "") + (t9263_tiles if STAGE in ("9263", "0123") else "") + (t8832_tiles if STAGE in ("8832", "9263", "0123") else "") + (t0283_tiles if STAGE in ("0283", "8832", "9263", "0123") else "") + (t9513_tiles if STAGE in ("9513", "0283", "8832", "9263", "0123") else "") + t0564_tiles + t9876_tiles + t8709_tiles + t8130_tiles
     new_css_file = "tester26350.css" if STAGE == "0123" else "tester0564.css"
     new_locale_script = ("add_tester26350_locales.py" if STAGE == "0123" else ("add_tester9263_locales.py" if STAGE == "9263" else ("add_tester8832_locales.py" if STAGE == "8832" else ("add_tester0283_locales.py" if STAGE == "0283" else "add_tester0564_locales.py"))))
-    new_welcome = ("26350.0123 加入 Alpha 实验室、发布频道管理器与诊断遥测面板（Alpha 不稳定版）。" if STAGE == "0123" else "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。")
+    new_welcome = ("26350.0124 Danger Update 加入统一系统中心与 Alpha 实验室、发布频道管理器与诊断遥测面板（Alpha 不稳定版）。" if STAGE == "0123" else "26341.9263 加入照片查看器、归档工具与磁盘清理三个实用小工具。")
 new_css_link = '<link rel="stylesheet" href="styles/' + new_css_file + '?v={VERSION}">'
 
 # ---------- 2. 拼 body ----------
@@ -778,109 +798,110 @@ for code in LANG_ORDER:
         json.dumps(LANG_JSON[code], ensure_ascii=False, indent=2), encoding="utf-8")
 
 # v22/v23 的语言包补丁脚本以 outputs/web/locales 为目标，构建末尾追加
-runpy.run_path(str(ROOT / "work" / "add_v22_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v23_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v231_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v24_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v25_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v26_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v261_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v27_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v28_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v281_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v29_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v30_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v31_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v32_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v33_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v34b1_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v34b2_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v34b3_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v34r_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v35_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36a3_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36a4_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36a5_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36pb_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36m1a_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36m11a_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36m2_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36m70a_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v36b1_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_vsplit_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_dev2410_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_dev3104_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_merge_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester2102_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_extended.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v29.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v30.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v31.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v311_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_v312_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v32.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v33.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v34b1.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v34b2.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v34b3.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v34r.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v35.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36a3.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36a4.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36a5.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36pb.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36m1a.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36m11a.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36m2.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36m70a.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_v36b1.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_vsplit.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_dev2410.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_dev3104.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_merge.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_tester2102.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester3105_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_tester3105.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester4123_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_locales_tester4123.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester5647_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester6012_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester6051_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester6438_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester7130_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester9001_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester0123_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester26312_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester26330_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester2139a_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester3265_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester5032_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester6012n_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester7001_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester8001_locales.py"), run_name="__main__")
-runpy.run_path(str(ROOT / "work" / "add_tester8130_locales.py"), run_name="__main__")
+_ALL_PY.run('add_v22_locales.py', ROOT)
+_ALL_PY.run('add_v23_locales.py', ROOT)
+_ALL_PY.run('add_v231_locales.py', ROOT)
+_ALL_PY.run('add_v24_locales.py', ROOT)
+_ALL_PY.run('add_v25_locales.py', ROOT)
+_ALL_PY.run('add_v26_locales.py', ROOT)
+_ALL_PY.run('add_v261_locales.py', ROOT)
+_ALL_PY.run('add_v27_locales.py', ROOT)
+_ALL_PY.run('add_v28_locales.py', ROOT)
+_ALL_PY.run('add_v281_locales.py', ROOT)
+_ALL_PY.run('add_v29_locales.py', ROOT)
+_ALL_PY.run('add_v30_locales.py', ROOT)
+_ALL_PY.run('add_v31_locales.py', ROOT)
+_ALL_PY.run('add_v32_locales.py', ROOT)
+_ALL_PY.run('add_v33_locales.py', ROOT)
+_ALL_PY.run('add_v34b1_locales.py', ROOT)
+_ALL_PY.run('add_v34b2_locales.py', ROOT)
+_ALL_PY.run('add_v34b3_locales.py', ROOT)
+_ALL_PY.run('add_v34r_locales.py', ROOT)
+_ALL_PY.run('add_v35_locales.py', ROOT)
+_ALL_PY.run('add_v36_locales.py', ROOT)
+_ALL_PY.run('add_v36a3_locales.py', ROOT)
+_ALL_PY.run('add_v36a4_locales.py', ROOT)
+_ALL_PY.run('add_v36a5_locales.py', ROOT)
+_ALL_PY.run('add_v36pb_locales.py', ROOT)
+_ALL_PY.run('add_v36m1a_locales.py', ROOT)
+_ALL_PY.run('add_v36m11a_locales.py', ROOT)
+_ALL_PY.run('add_v36m2_locales.py', ROOT)
+_ALL_PY.run('add_v36m70a_locales.py', ROOT)
+_ALL_PY.run('add_v36b1_locales.py', ROOT)
+_ALL_PY.run('add_vsplit_locales.py', ROOT)
+_ALL_PY.run('add_dev2410_locales.py', ROOT)
+_ALL_PY.run('add_dev3104_locales.py', ROOT)
+_ALL_PY.run('add_merge_locales.py', ROOT)
+_ALL_PY.run('add_tester2102_locales.py', ROOT)
+_ALL_PY.run('add_locales_extended.py', ROOT)
+_ALL_PY.run('add_locales_v29.py', ROOT)
+_ALL_PY.run('add_locales_v30.py', ROOT)
+_ALL_PY.run('add_locales_v31.py', ROOT)
+_ALL_PY.run('add_v311_locales.py', ROOT)
+_ALL_PY.run('add_v312_locales.py', ROOT)
+_ALL_PY.run('add_locales_v32.py', ROOT)
+_ALL_PY.run('add_locales_v33.py', ROOT)
+_ALL_PY.run('add_locales_v34b1.py', ROOT)
+_ALL_PY.run('add_locales_v34b2.py', ROOT)
+_ALL_PY.run('add_locales_v34b3.py', ROOT)
+_ALL_PY.run('add_locales_v34r.py', ROOT)
+_ALL_PY.run('add_locales_v35.py', ROOT)
+_ALL_PY.run('add_locales_v36.py', ROOT)
+_ALL_PY.run('add_locales_v36a3.py', ROOT)
+_ALL_PY.run('add_locales_v36a4.py', ROOT)
+_ALL_PY.run('add_locales_v36a5.py', ROOT)
+_ALL_PY.run('add_locales_v36pb.py', ROOT)
+_ALL_PY.run('add_locales_v36m1a.py', ROOT)
+_ALL_PY.run('add_locales_v36m11a.py', ROOT)
+_ALL_PY.run('add_locales_v36m2.py', ROOT)
+_ALL_PY.run('add_locales_v36m70a.py', ROOT)
+_ALL_PY.run('add_locales_v36b1.py', ROOT)
+_ALL_PY.run('add_locales_vsplit.py', ROOT)
+_ALL_PY.run('add_locales_dev2410.py', ROOT)
+_ALL_PY.run('add_locales_dev3104.py', ROOT)
+_ALL_PY.run('add_locales_merge.py', ROOT)
+_ALL_PY.run('add_locales_tester2102.py', ROOT)
+_ALL_PY.run('add_tester3105_locales.py', ROOT)
+_ALL_PY.run('add_locales_tester3105.py', ROOT)
+_ALL_PY.run('add_tester4123_locales.py', ROOT)
+_ALL_PY.run('add_locales_tester4123.py', ROOT)
+_ALL_PY.run('add_tester5647_locales.py', ROOT)
+_ALL_PY.run('add_tester6012_locales.py', ROOT)
+_ALL_PY.run('add_tester6051_locales.py', ROOT)
+_ALL_PY.run('add_tester6438_locales.py', ROOT)
+_ALL_PY.run('add_tester7130_locales.py', ROOT)
+_ALL_PY.run('add_tester9001_locales.py', ROOT)
+_ALL_PY.run('add_tester0123_locales.py', ROOT)
+_ALL_PY.run('add_tester26312_locales.py', ROOT)
+_ALL_PY.run('add_tester26330_locales.py', ROOT)
+_ALL_PY.run('add_tester2139a_locales.py', ROOT)
+_ALL_PY.run('add_tester3265_locales.py', ROOT)
+_ALL_PY.run('add_tester5032_locales.py', ROOT)
+_ALL_PY.run('add_tester6012n_locales.py', ROOT)
+_ALL_PY.run('add_tester7001_locales.py', ROOT)
+_ALL_PY.run('add_tester8001_locales.py', ROOT)
+_ALL_PY.run('add_tester8130_locales.py', ROOT)
 if STAGE in ("8709", "9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester8709_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester8709_locales.py', ROOT)
 if STAGE in ("9876", "0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester9876_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester9876_locales.py', ROOT)
 if STAGE in ("0564", "2901", "5013", "9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester0564_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester0564_locales.py', ROOT)
 if STAGE in ("2901", "5013", "9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester2901_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester2901_locales.py', ROOT)
 if STAGE in ("5013", "9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester5013_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester5013_locales.py', ROOT)
 if STAGE in ("9513", "0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester9513_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester9513_locales.py', ROOT)
 if STAGE in ("0283", "8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester0283_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester0283_locales.py', ROOT)
 if STAGE in ("8832", "9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester8832_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester8832_locales.py', ROOT)
 if STAGE in ("9263", "0123"):
-    runpy.run_path(str(ROOT / "work" / "add_tester9263_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester9263_locales.py', ROOT)
 if STAGE == "0123":
-    runpy.run_path(str(ROOT / "work" / "add_tester26350_locales.py"), run_name="__main__")
+    _ALL_PY.run('add_tester26350_locales.py', ROOT)
+    _ALL_PY.run('add_syshub_locales.py', ROOT)
 
 I18N_JS = r"""/* 语言包加载器 v5.0 —— 内嵌字典优先 + 外部 locales/*.json 热更新。
  * file:// 双击打开时用 scripts/locales_builtin.js 的内嵌字典；http 下 fetch 成功后覆盖为最新语言包。
@@ -2565,7 +2586,7 @@ with httpd:
     "name": "windows-simulator-tester",
     "version": VERSION,
     "private": True,
-    "description": f"Windows Simulator Tester {BUILD_ID} — Alpha Labs Edition: experiment lab, release channels and diagnostics, with all earlier releases carried forward",
+    "description": f"Windows Simulator Tester {BUILD_ID} — [Danger Update]: unified all.py/all.js sources and System Center, with all earlier releases carried forward",
     "scripts": {"start": "serve -l 8765 ."},
     "devDependencies": {"serve": "^14.2.1"},
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

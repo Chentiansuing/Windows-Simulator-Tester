@@ -6571,5 +6571,19 @@
   "wn26350_honest": "Honest identity",
   "wn26350_honest_d": "Badges, BUILD_INFO, What's New and the local server all report the real 26350.0123 Alpha build.",
   "welcome_body_26350": "Setup complete. Windows Simulator Tester 26350.0123 Alpha Labs Edition — the unstable Alpha opener of the 26350 series.",
-  "c4_g_super26350": "26350: Alpha Labs"
+  "c4_g_super26350": "26350: Alpha Labs",
+  "app_systemhub": "시스템 센터",
+  "vsh_group_mail": "메일 및 알림",
+  "vsh_group_control": "제어 및 보안",
+  "vsh_group_system": "시스템 및 진단",
+  "vsh_group_connect": "연결 및 장치",
+  "vsh_group_studio": "스튜디오 및 채널",
+  "vsh_hint": "모든 센터가 여기에 모였습니다. 항목을 클릭하면 원래 앱이 열립니다.",
+  "vsh_count": "{n}개 앱",
+  "vsh_open": "열기",
+  "vsh_danger": "위험 업데이트 · 통합 진입점",
+  "vsh_empty": "사용 가능한 센터 앱이 없습니다",
+  "vsh_back": "시스템 센터로 돌아가기",
+  "wn_syshub": "시스템 센터",
+  "wn_syshub_d": "모든 버전의 메일, 알림, 제어, 릴리스, 진단, 장치 센터를 하나의 진입점으로 통합했습니다."
 }

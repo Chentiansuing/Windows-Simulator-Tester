@@ -1,7 +1,7 @@
 Windows Simulator Tester
-Channel: Tester (merged) · Alpha | Unstable
-Stage: 26350 Series Alpha Labs Edition — experiment lab, release channels and diagnostics
-Version: 36.0.26350.0123
+Channel: Tester (merged) · Alpha | Unstable [Danger Update]
+Stage: 26350 Series Danger Update — unified source modules and System Center
+Version: 36.0.26350.0124
 Merged from: Beta 36.0.26300.1234, Dev 36.0.26320.3104, Tester 36.0.26312.0123
-Update: Alpha Labs Edition — (1) Alpha Lab with six live UI experiment switches, local persistence and JSON audit export; (2) Release Channels board with honest build IDs and a clearly simulated channel switch; (3) Diagnostics & telemetry reading browser hardware info plus local /api/sys/stats with an exportable report. Alpha channel, explicitly Unstable. All 9263 tools, 8832 power tools and every earlier release remain. Offline i18n embeds all 11 language packs.
+Update: Danger Update — (1) 94 locale patches + 22 extra constant modules consolidated into work/all.py; all 56 web modules consolidated into work/all.js; the retired 172 sources archived under oldfiles/archive/com/py and oldfiles/archive/com/js with history intact. Build output before/after is byte-identical. (2) New System Center groups the mail, notification, control, release, diagnostics, device, connectivity, studio and Alpha-channel centres from every release into one window; clicking an entry opens the original app through AppWindows.open(), preserving all renderers, settings and state. (3) All earlier releases — 9263, 8832, 0283, 9513, 5013, 2901, 0564, 9876, 8709, 8130 and everything before — remain. Offline i18n embeds all 11 language packs (6,587 keys).
 Repository: Windows-Simulator-Tester (public)
